@@ -5,7 +5,7 @@
 - Vždy se ověřuje nová verze (`must-revalidate`) a service worker portfolia aplikaci nekešuje, takže úprava souborů se projeví hned po nasazení.
 - Katalog: `rovnice/catalog.json` (id 37, platforma `PWA` = tlačítko „Otevřít“, řazení −6 = nahoře), stejný řádek v `data.js`. Řádek `apps` id 37 vložen do Supabase po ověření živé adresy (počet řádků 33 → 34, ostatní beze změny).
 - Publikováno commitem `cee9cee` v `main`, Vercel READY. Na `jenda.cool` ověřeno: `/rovnice` přesměruje na `/rovnice/`, všechny soubory aplikace i snímky se shodují s repozitářem (SHA-256), všech sedm kapitol se v prohlížeči otevře bez chyb a bez cizích serverů.
-- Ověřeno: `build_site.cjs` + `--check`, všechny testy z `BUILD.md` vč. nového `tests/rovnice.cjs`, v Chromiu na počítači a v emulaci telefonu. Skutečný telefon a Safari nezkoušeny.
+- Ověřeno: `build_site.cjs` + `--check`, všechny testy z `BUILD.md` vč. nového `tests/rovnice.cjs`, v Chromiu na počítači a v emulaci telefonu. Autor vyzkoušel na telefonu s Androidem v Chromu, běží plynule. iPhone a Safari nezkoušeny.
 
 ## 2026-10-29 — Ostrov v oblacích 1.2.0-web.1 (pohled shora, výraznější mřížka)
 
