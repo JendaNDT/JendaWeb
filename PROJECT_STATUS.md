@@ -1,4 +1,4 @@
-## 2026-12-27 — Rychlejší posouvání mezi ostrovy (čeká na nasazení)
+## 2026-12-27 — Rychlejší posouvání mezi ostrovy (nasazeno)
 
 - Na ostrov připadá nejvýš 500 px stránky místo jedné a půl obrazovky (`--isle` v `index.html`). Kolečkem po 100 px je to 5 cvaknutí na ostrov (dřív 16 na Full HD a 21 na 2K), celý let 77 místo 231. Kratší jsou i mezery mezi tabulemi pod letem. Na mobilu je ostrov po 86 % obrazovky místo 146 %.
 - Karty sousedních ostrovů se střídají prolnutím, texty úvodu zmizí cestou k lodím. Odkaz na ostrov zastaví přesně u jeho zastávky. Katalog se objeví až za posledním ostrovem.
