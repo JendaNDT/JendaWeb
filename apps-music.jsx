@@ -2,7 +2,7 @@
 const { useState: __useS, useEffect: __useE, useLayoutEffect: __useL, useMemo: __useM, useCallback: __useC, useRef: __useR } = React;
 
 const APP_VISUALS = {
-  'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.1/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
+  'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
   rocker: { src:'/screenshots/rocker/metronome-desktop-v1.jpg', kind:'desktop', cs:'Metronom pro tvoje cvičení.', en:'A metronome for your practice.' },
   bomberman: { src:'/screenshots/bomberman-2.1.1/battle.png', kind:'desktop', cs:'Bomby, bludiště a společná hra v LAN.', en:'Bombs, mazes and LAN multiplayer.' },
@@ -19,6 +19,9 @@ const APP_VISUALS = {
 const APP_SCREENSHOT_CAPTIONS = {
   '/screenshots/rovnice-web.1/higgs.jpg': { cs:'Kulička sjíždí do údolí Higgsova pole a částice dole ztěžknou.', en:'A ball rolls into the valley of the Higgs field and the particles below gain mass.' },
   '/screenshots/rovnice-web.1/vlny.jpg': { cs:'Částice jako vlna v poli, hmotnost nastavíš posuvníkem.', en:'A particle as a wave in a field, with a slider for its mass.' },
+  '/screenshots/rovnice-web.2/higgs.jpg': { cs:'Higgsovo pole ve 3D: v údolí mají částice hmotnost a letí různě rychle.', en:'The Higgs field in 3D: in the valley, particles have mass and move at different speeds.' },
+  '/screenshots/rovnice-web.2/vlny.jpg': { cs:'Závod fotonu s hmotnou částicí, spočítaný přímo z rovnice pole.', en:'A photon races a massive particle, computed directly from the field equation.' },
+  '/screenshots/rovnice-web.2/telefon.jpg': { cs:'Na telefonu: trubice mezi kvarky praskla a vznikl neutron a pion.', en:'On a phone: the tube between quarks snapped into a neutron and a pion.' },
   '/screenshots/rovnice-web.1/rovnice.jpg': { cs:'Celá rovnice po kouscích, na každý jde klepnout.', en:'The whole equation in pieces you can tap.' },
   '/screenshots/rovnice-web.1/telefon.jpg': { cs:'Na telefonu: kvark z protonu samotný nevytáhneš.', en:'On a phone: a quark never comes out of the proton alone.' },
   '/paperlings/game.png': { cs:'Origami postavičky v první misi Paperlings.', en:'Origami characters in the first Paperlings mission.' },

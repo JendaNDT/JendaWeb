@@ -126,6 +126,53 @@ input[type=range]{display:block;margin:0;width:100%;height:44px;accent-color:var
 .gl button{padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:600;text-align:left}
 sub{line-height:0}
 a{color:inherit;text-underline-offset:3px}
+#tri{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);--lit:#ffc93c;--c:var(--higgs);background:var(--c)}
+#tri[data-sec=sila]{--c:var(--sila);--lit:light-dark(#fff,#ffc93c)}#tri[data-sec=gluon]{--c:var(--gluon)}
+#t-ttl{display:none}
+#t-eq{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;background:var(--c)}
+#tri .p{--a:0;flex:1 1 auto;position:relative;border-radius:8px;padding:4px 7px 5px;text-align:center;font-size:13px;line-height:1.25;border:2px solid transparent;isolation:isolate}
+#tri .p::before,#tri .p::after{content:"";position:absolute;inset:0;border-radius:6px;z-index:-1;background:var(--lit);opacity:var(--a)}
+#tri .p::after{z-index:-2;background:var(--ink);opacity:.09}
+#tri .p .katex{font-size:14px;display:block;white-space:nowrap}
+#tri .p.lit{color:#14131a}#tri .p.fo{border-color:var(--ink)}
+#t-st{position:relative;overflow:hidden;background:var(--c)}
+#t-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#t-val{position:absolute;left:16px;top:12px;max-width:calc(100% - 190px);font-weight:700;font-size:20px;line-height:1.15;pointer-events:none;font-variant-numeric:tabular-nums}
+.pills{position:absolute;right:10px;top:8px;display:flex;gap:6px}
+.pills button{display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:99px;background:#14131a;color:#fff;font-size:15px;min-height:40px}
+.pills button[aria-pressed=true]{background:#fff;color:#14131a}
+#t-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:600;pointer-events:none}
+#t-run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--c);border-top:2px solid var(--ink)}
+#t-run div{padding:5px 4px 6px;text-align:center;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+#t-run div+div{border-left:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+#t-run b{display:block;font-size:19px}#t-run em{font-style:normal}
+#t-run i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);margin-right:5px;vertical-align:-1px}
+#t-say{background:var(--ink);color:var(--paper);padding:9px 16px 6px;display:grid;grid-auto-rows:max-content;gap:3px}
+#t-say :focus-visible{outline-color:var(--paper)}
+#t-cap{min-height:5.9em;font-size:16.5px;line-height:1.4;max-width:62ch}
+#t-cap b{display:block;font-size:19px;line-height:1.2;margin-bottom:2px}
+#t-bar{display:flex;gap:4px;align-items:center}
+#t-play{width:46px;display:grid;place-content:center;flex:none}
+#t-seg{flex:1;display:flex;gap:4px}#t-seg button{flex:1;padding:0;display:grid;align-items:center}
+#t-seg i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--paper) var(--f,0%),color-mix(in srgb,var(--paper) 30%,transparent) 0)}
+#t-acts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
+#t-acts button{background:var(--paper);color:var(--ink);border-radius:8px;padding:0 10px;font-weight:600;font-size:14.5px}
+#t-acts .l{background:none;color:var(--paper);border:2px solid var(--paper)}
+.sl{flex:1 0 100%;display:grid;grid-template-columns:auto auto;justify-content:space-between;font-size:15px}.sl input{grid-column:1/3}
+#t-acts input{accent-color:var(--lit);height:40px}
+#t-dlg{border:0;border-radius:14px;padding:22px;max-width:min(560px,92vw);max-height:86vh;overflow:auto;background:var(--paper);color:var(--ink)}
+#t-dlg::backdrop{background:rgba(10,12,24,.6)}
+#t-dlg h2{font-size:22px;margin-bottom:6px;outline:0}#t-dlg h2:not(:first-child){margin-top:18px}
+#t-dlg li{margin-bottom:6px}#t-dlg ul{margin:0;padding-left:20px}#t-dlg .var button{padding:6px 12px;text-align:left;line-height:1.25}#t-dlg .note{margin-block:16px}
+@media(max-width:679px){.d3 h1{display:none}}
+@media(max-height:800px) and (max-width:819px){#t-eq{padding:7px 10px;gap:5px}#tri .p{font-size:12px;padding-block:2px 3px}#t-run .m{display:none}#t-cap{font-size:15.5px}#t-say{gap:0}}
+@media(max-height:680px) and (max-width:819px){#t-eq .s{display:none}}
+@media(min-width:820px){#tri{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) clamp(330px,33vw,470px)}
+#t-ttl{display:block;grid-area:1/2;padding:18px 18px 0;font-size:clamp(24px,2.4vw,32px);border-left:3px solid var(--ink)}#t-st{grid-area:1/1/4/2}#t-run{grid-area:4/1}
+#t-eq{grid-area:2/2;flex-direction:column;flex-wrap:nowrap;padding:14px 16px 16px;gap:8px;border-left:3px solid var(--ink)}#tri .p{padding:8px 12px;font-size:15px}#tri .p .katex{font-size:19px}
+#t-say{grid-area:3/2/5/3;align-content:end;padding:18px 20px;overflow-y:auto}#t-cap{font-size:18px;min-height:0;margin-bottom:10px}#t-cap b{font-size:25px;margin-bottom:8px}#t-run b{font-size:24px}#t-val{font-size:24px}}
+@media(max-height:760px) and (min-width:820px){#t-eq{flex-flow:row wrap;gap:6px;padding:10px 14px 12px}#tri .p{padding:4px 8px;font-size:13px}#tri .p .katex{font-size:15px}#t-ttl{padding-top:12px;font-size:23px}#t-cap{font-size:16px}#t-cap b{font-size:20px;margin-bottom:4px}}
+@media(max-height:520px) and (min-width:680px){#t-run .m,#t-eq .s,#t-ttl{display:none}#t-eq{flex-flow:row wrap;padding:6px;gap:4px}#tri .p{padding:2px 5px}#tri .p .katex{font-size:12.5px}#t-say{align-content:start;padding:8px 14px}#t-cap{font-size:14.5px;margin-bottom:0;min-height:0}#t-cap b{font-size:17px;margin-bottom:0}#t-run b{font-size:18px}}
 #animace{height:100%;display:grid;grid-template-rows:minmax(0,54%) minmax(0,1fr)}
 .stage{display:flex;flex-direction:column;background:var(--c);color:var(--ink)}
 .can{flex:1;min-height:0;position:relative}
@@ -158,6 +205,16 @@ a{color:inherit;text-underline-offset:3px}
 <div class="chips" id="chips" role="group" aria-label="Výběr"></div>
 </header>
 <main>
+<div id="tri" hidden>
+<h2 id="t-ttl"></h2>
+<div id="t-eq" aria-label="Kousky rovnice, které právě působí"></div>
+<div id="t-st"><canvas id="t-cv" role="img"></canvas><div id="t-val"></div>
+<div class="pills"><button id="t-snd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7z"/><path d="M12 6.5a4 4 0 010 5M14 4a7 7 0 010 10"/></svg>Zvuk</button><button id="t-inf">Víc</button></div>
+<div id="t-hint" hidden></div></div>
+<div id="t-run"></div>
+<div id="t-say"><p id="t-cap" aria-live="polite"></p><div id="t-acts" hidden></div><div id="t-bar"><button id="t-play"></button><div id="t-seg"></div></div></div>
+<dialog id="t-dlg" aria-labelledby="t-dt"><h2 id="t-dt" tabindex="-1" autofocus>Co je spočítané</h2><ul id="t-ok"></ul><h2>Co je zjednodušené</h2><ul id="t-no"></ul><h2>Najdi to v rovnici</h2><div class="var" id="t-terms"></div><p class="note">Plynulost na tvém zařízení: <span id="t-fps">měří se</span></p><form method="dialog"><button class="btn">Zavřít</button></form></dialog>
+</div>
 <div id="animace">
 <div class="stage"><div class="can"><canvas id="cv" role="img" tabindex="-1"></canvas></div><div class="strip"><p id="cap"></p><button id="play" aria-label="Pozastavit animaci"></button></div></div>
 <div id="tell"></div><i id="probe" hidden></i>
@@ -221,6 +278,10 @@ a{color:inherit;text-underline-offset:3px}
 
 <script src="vendor/katex.min.js"></script>
 <script src="anim.js"></script>
+<script src="3d/engine.js"></script>
+<script src="3d/higgs.js"></script>
+<script src="3d/vlny.js"></script>
+<script src="3d/kvarky.js"></script>
 <script>
 {
 const r=String.raw, $=i=>document.getElementById(i);
@@ -393,9 +454,10 @@ function pick(i){state.i=(i+T.length)%T.length;state.k=0;mark();panel(true);reve
 function view(v){
   const from=$('rovnice').hidden;
   for(const x of ['animace','rovnice','pokusy','slovnik'])$(x).hidden=x!==v;
+  const d3=v==='animace'&&E3.has(state.sc);$('tri').hidden=!d3;if(d3)$('animace').hidden=true;else E3.hide();document.body.classList.toggle('d3',v==='animace');
   $('chips').hidden=v!=='rovnice'&&v!=='animace';chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
-  if(v==='animace')ANIM.show(state.sc);if(v==='pokusy')labs();if(v==='rovnice')reveal();
+  if(d3){const i=ANIM.LIST.findIndex(s=>s.id===state.sc);E3.show(state.sc,{next:ANIM.LIST[i+1],terms:ANIM.LIST[i].terms.map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('animace')})}else if(v==='animace')ANIM.show(state.sc);if(v==='pokusy')labs();if(v==='rovnice')reveal();
 }
 function route(){
   const h=location.hash.slice(1),i=T.findIndex(t=>t.id===h);

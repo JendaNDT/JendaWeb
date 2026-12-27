@@ -4,9 +4,12 @@ const html=read('rovnice/index.html'),css=read('rovnice/vendor/katex.min.css');
 // Aplikace musí fungovat bez cizích serverů: všechny skripty, styly, písma a obrázky leží ve složce.
 const refs=[...html.matchAll(/<(?:script|link|image)[^>]+(?:src|href)="([^"]+)"/g)].map(m=>m[1]).concat([...html.matchAll(/url\((vendor[^)]+)\)/g)].map(m=>m[1])).filter(u=>u!=='https://jenda.cool/rovnice/');
 for(const u of refs){assert(!/^(https?:)?\/\//.test(u),'cizí server: '+u);assert(fs.existsSync(path.join(dir,u)),u);}
-for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest'])assert(refs.includes(need),need);
+for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest','3d/engine.js','3d/higgs.js','3d/vlny.js','3d/kvarky.js'])assert(refs.includes(need),need);
 const fonts=[...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]);assert.equal(fonts.length,20);for(const f of fonts)assert(fs.existsSync(path.join(dir,'vendor',f)),f);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+for(const f of ['engine','higgs','vlny','kvarky'])new vm.Script(read('rovnice/3d/'+f+'.js'));
+// Každý prvek, na který sahá základ 3D kapitol, musí na stránce být (nebo ho základ sám vytváří).
+const eng=read('rovnice/3d/engine.js');for(const id of new Set([...eng.matchAll(/\$\('([a-z]+)'\)/g)].map(m=>m[1])))assert(html.includes('id="t-'+id+'"')||eng.includes('id="t-'+id+'"'),'prvek t-'+id);
 // Fyzika: pravděpodobnosti neutrin dávají 1, náboj se v každém ději zachová.
 const box={window:{},document:{},Math,Object,Float32Array};vm.runInNewContext(read('rovnice/anim.js'),box);const A=box.window.ANIM;assert.equal(A.LIST.length,7);
 for(const from of [0,1])for(let L=0;L<=1500;L+=50)assert(Math.abs(A.prob(from,L,.6).reduce((a,b)=>a+b,0)-1)<1e-9);

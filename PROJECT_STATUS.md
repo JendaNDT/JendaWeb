@@ -1,3 +1,11 @@
+## 2026-12-27 — Rovnice: kapitoly Vlny, Kvarky a Higgs ve 3D
+
+- Na žádost autora mají tři ze sedmi animovaných kapitol novou podobu: vedený příběh s kamerou a zpomalením, živě se rozsvěcující kousky rovnice, volné hraní prstem, volitelný zvuk a vibrace. Zbývají Setkání, Rozpad, Neutrina a Duchové.
+- Vlastní WebGL 2 bez knihoven v `rovnice/3d/`: `engine.js` (kamera, světlo, příběh, zvuk), `vlny.js`, `kvarky.js`, `higgs.js`, dohromady asi 60 kB. Prvky stránky mají předponu `t-`.
+- Ploché verze v `rovnice/anim.js` zůstávají a použijí se samy tam, kde WebGL 2 není. Při pomalém kreslení si 3D samo sníží rozlišení.
+- Karta: tři nové snímky v `screenshots/rovnice-web.2/`, čtvrtý (celá rovnice) zůstává z `rovnice-web.1`.
+- Ověřeno v Chromiu se softwarovým kreslením (počítač, telefon na výšku i na šířku, zařízení bez WebGL). Rychlost vln odpovídá vzorci do 3 %, u kvarků vychází náboj +1. Zvuk, vibrace a plynulost 3D na skutečném telefonu zatím nepotvrzeny.
+
 ## 2026-12-27 — Rovnice standardního modelu (webová aplikace)
 
 - Na žádost autora přidána interaktivní aplikace **Rovnice standardního modelu** na `/rovnice/`: sedm animovaných kapitol, celá rovnice ve 44 klepacích kouscích, tři pokusy a slovník. Česky, bez ukládání dat a bez vlastního service workeru.
