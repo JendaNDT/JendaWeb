@@ -1,3 +1,12 @@
+## 2026-12-27 — Rovnice: nový Slovník
+
+- Nový soubor `rovnice/slovnik.js`. Záložky Částice, Symboly, Pojmy, O aplikaci a hledání, které nevadí chybějící háčky ani velikost písmen.
+- **Částice:** kartotéka všech 17 (náboj, hmotnost, spin, rok a okolnosti objevu), řazení podle hmotnosti, porovnání dvou částic, skok do rovnice a do animace.
+- **Symboly:** přibylo, jak se čtou. **Pojmy:** 29 hesel s odkazy na animace a pokusy. Čtení nahlas přes hlas prohlížeče (`speechSynthesis`), tlačítko se ukáže jen tam, kde ho prohlížeč umí.
+- **Odkazy v textech:** známé pojmy mají v Rovnici, 3D kapitolách i pokusech tečkované podtržení a výklad se otevře v okně na místě.
+- Oprava: vzorce ve zkrácené rovnici a na kartičkách se kreslily moc malé.
+- Zdroje čísel: Particle Data Group, strop hmotnosti neutrina 0,45 eV z pokusu KATRIN (2025). Čtení nahlas na skutečném telefonu nezkoušeno.
+
 ## 2026-12-27 — Rovnice: rozbor po symbolech, kvíz a nové pokusy
 
 - **Sekce Rovnice:** nahoře zkrácená podoba „na hrnek“ (klepnutí rozsvítí, co se v ní skrývá), každý kousek jde rozebrat po symbolech s barevným rozlišením (`rovnice/rozbor.js`, 692 symbolů), kvíz s osmi otázkami a přehled prošlých kousků.

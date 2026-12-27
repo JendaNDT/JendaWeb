@@ -91,10 +91,29 @@ main{flex:1;min-height:0}
 #found{grid-column:1}#eq{grid-column:1;grid-row:2;height:100%}
 #panel,#panel.big{grid-column:2;grid-row:1/3;height:100%;border-top:0;border-left:3px solid var(--ink)}
 #size{display:none}.pic>div{width:min(100%,400px)}.math{font-size:19px}}
+.gw{display:inline;padding:0;min-height:0;font-weight:inherit;text-align:inherit;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:4px}
+#sl-top{position:sticky;top:0;z-index:3;background:var(--duch);padding:12px max(16px,4vw) 4px}
+.sb{max-width:1160px;margin:auto}#sq{width:100%;max-width:520px;height:48px;font-size:17px;padding:0 14px;border:2px solid var(--ink);border-radius:99px;background:var(--paper);color:var(--ink)}
+#slovnik{background:var(--duch)}#slovnik .lab-s{padding-top:18px}#slovnik .btns{margin-top:14px}#sq:focus-visible{outline-offset:0}
+.gl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 40px;margin-top:18px!important}
+.gl2 article{border-top:1.5px solid var(--ink);padding:14px 0 16px}.gl2 h3,#pd h3{font-size:20px;display:flex;align-items:center;gap:6px}.gl2 p{margin-top:5px;max-width:60ch}
+.gl2 .sy{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}.sx .katex{font-size:24px}.gl2 .rd{display:flex;align-items:center;gap:4px;margin-top:0;font-weight:600}
+.tk{min-width:44px;display:inline-grid;place-content:center;padding:0;flex:none}
+.gb{display:flex;flex-wrap:wrap;gap:4px 18px}.gb button{padding:0;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.pw{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 40px;margin-top:16px!important;align-items:start}@media(min-width:820px){.pw{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.pg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(74px,auto);gap:6px}
+.pt{background:var(--c);border-radius:9px;border:3px solid transparent;padding:4px 1px;display:grid;align-content:center;justify-items:center;line-height:1.15}.pt .katex{font-size:25px}.pt>span:last-child{font-size:13px}.pt[aria-pressed=true]{border-color:var(--ink)}
+.pl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px;font-size:13px;text-align:center}
+.pm button{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.4fr) 92px;gap:10px;align-items:center;width:100%;min-height:44px;padding:0 6px;text-align:left;border-radius:7px;font-variant-numeric:tabular-nums}.pm button[aria-pressed=true]{background:var(--ink);color:var(--paper)}.pm i{display:block}.pm u{display:block;height:16px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--ink)}.pm b{text-align:right;font-size:15px}
+#pd{background:var(--paper);border-radius:12px;padding:16px;display:grid;gap:12px}.ph{display:flex;gap:14px;align-items:center}.px{flex:none;width:74px;height:74px;border-radius:50%;background:var(--c);display:grid;place-content:center;border:2.5px solid var(--ink)}.px .katex{font-size:33px}
+.pf{display:grid;grid-template-columns:repeat(4,auto);gap:4px 12px;margin:0;justify-content:space-between}.pf dt{font-size:13px}.pf dd{margin:0;font-weight:700;font-size:18px;white-space:nowrap}
+.pc{border-top:1.5px solid var(--line);padding-top:12px;display:grid;gap:6px}.pc select{height:46px;font:inherit;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink)}.pc p{font-weight:600}
+#gd{border:0;border-radius:16px;padding:20px 20px 16px;max-width:min(520px,94vw);background:var(--paper);color:var(--ink)}#gd::backdrop{background:rgba(10,12,24,.55)}#gd h2{font-size:24px;outline:0;display:flex;align-items:center;gap:6px}#gd p{margin:8px 0}#gd form{margin-top:12px}
+@media(max-width:679px){#gd{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;padding-bottom:22px}}
 #zk{background:var(--paper)!important;--c:var(--sila)}
 .zk{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:12px}.zk>.katex{font-size:22px}
 .zk button{background:color-mix(in srgb,var(--ink) 8%,transparent);border:2px solid transparent;border-radius:9px;padding:7px 11px 6px;text-align:center}
-.zk button .katex{font-size:19px;display:block}.zk button span:last-child{font-size:13px}
+.zk button .katex{font-size:19px;display:block}.zk button>span:last-child{font-size:13px}
 .zk button[aria-pressed=true]{background:#ffc93c;color:#14131a;border-color:var(--ink)}
 #zkt{margin-top:10px;min-height:1.5em;max-width:62ch}
 .pr{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:15px;font-weight:600}.pr i{flex:1;max-width:260px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}.pr u{display:block;height:100%;background:var(--ink)}
@@ -288,20 +307,15 @@ a{color:inherit;text-underline-offset:3px}
 </section>
 </div>
 
-<div id="slovnik" hidden>
-<section class="lab-s" style="background:var(--duch)">
-<h2>Co znamenají písmena</h2>
-<p><span>U každého symbolu si můžeš nechat rozsvítit všechna místa, kde v rovnici stojí.</span></p>
-<div class="gl" id="gl"></div></section>
-<section class="lab-s" style="background:var(--paper)">
+<div id="slovnik" hidden><div id="sl-top"></div><div id="sl-body"></div><template id="sl-o"><section class="lab-s" style="background:var(--paper)">
 <h2>Odkud to je a co je jisté</h2>
 <div class="two" style="align-items:start">
-<p>Rovnice je přepsaná z obrázku, který vidíš ve výřezech. Porovnej si každý kousek sám. Vysvětlení i animace vycházejí z obecných znalostí fyziky, ne z jednoho článku. U každé animace je napsáno, co je spočítané a co zjednodušené.</p>
+<p>Rovnice je přepsaná z obrázku, který vidíš ve výřezech. Porovnej si každý kousek sám. Vysvětlení i animace vycházejí z obecných znalostí fyziky, ne z jednoho článku. U každé animace a 3D pokusu najdeš pod tlačítkem Víc, co je spočítané a co zjednodušené.</p>
 <p>Verze s hmotnými neutriny a členy M<sup>R</sup> odpovídá tématu odborného článku <a href="https://arxiv.org/abs/hep-th/0610241">Gravity and the standard model with neutrino mixing</a>. Že obrázek pochází právě odtud, je odhad.</p>
 <p>Srozumitelný výklad známější verze má časopis <a href="https://www.symmetrymagazine.org/article/the-deconstructed-standard-model-equation">Symmetry</a> (anglicky). Ta počítá s neutriny bez hmotnosti.</p>
 <p>V rovnici chybí gravitace, temná hmota i temná energie. Členy M<sup>R</sup> jsou rozšíření, které zatím žádný pokus nepotvrdil.</p>
-</div></section>
-</div>
+</div></section></template></div>
+<dialog id="gd"><div id="gd-b"></div><form method="dialog"><button class="btn">Zavřít</button></form></dialog>
 </main>
 
 <script src="vendor/katex.min.js"></script>
@@ -317,6 +331,7 @@ a{color:inherit;text-underline-offset:3px}
 <script src="3d/objev.js"></script>
 <script src="3d/vesmir.js"></script>
 <script src="rozbor.js"></script>
+<script src="slovnik.js"></script>
 <script>
 {
 const r=String.raw, $=i=>document.getElementById(i);
@@ -441,6 +456,7 @@ function mark(){
   if(!$('rovnice').hidden)chips('rovnice');
 }
 function chips(v){
+  if(v==='slovnik'){$('chips').innerHTML=GL.TABS.map(([id,n])=>`<button data-go="slovnik-${id}" aria-pressed="${id===GL.tab}">${n}</button>`).join('');$('chips').scrollLeft=0;return}
   if(v==='animace'){$('chips').innerHTML=ANIM.LIST.map(s=>`<button data-go="anim-${s.id}" aria-pressed="${s.id===state.sc}">${s.chip}</button>`).join('');const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').offsetLeft-60;return}
   if(v==='pokusy'){$('chips').innerHTML=LABS.map(([id,c])=>`<button data-go="pokus-${id}" aria-pressed="${id===state.lab}">${c}</button>`).join('');const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').offsetLeft-60;return}
   if(v==='rovnice')$('chips').innerHTML=`<button aria-pressed="${!state.f&&!state.z}" data-f="-1">Celá rovnice</button><button aria-pressed="${!!state.z}" data-quiz="1">Kvíz</button>`+F.map((f,i)=>`<button aria-pressed="${!!state.f&&state.f[0]==='p'&&state.f[1]===i}" data-f="${i}">${f[0]}</button>`).join('');
@@ -482,10 +498,10 @@ function panel(top){
   $('panel').innerHTML=`<div class="bar"><b>${SEC[t.s][0]}</b><button id="prev" aria-label="Předchozí kousek"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3L6 10l7 7"/></svg></button><button id="next" aria-label="Další kousek"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 3l7 7-7 7"/></svg></button><button id="size">${big?'Zmenšit':'Zvětšit'}</button></div>
 <div class="bod"><h2>${t.n}</h2>
 <div class="rz" id="rz">${KT(px.tex)}</div><p id="rzi" role="status">Klepni na kterýkoli symbol. <span class="lg"><i class="kp">částice</i> <i class="ks">síla</i> <i class="km">hmotnost</i> <i class="kr">pravidla</i></span></p>
-<p>${sub(t.co)}</p>${(q=>q?`<button class="btn play-a" data-go="anim-${q.id}" data-vert="${ANIM.vertFor(t.id)||''}">Animace: ${q.name}</button>`:'')(ANIM.sceneFor(t.id))}</div>
+<p>${LK(t.co)}</p>${(q=>q?`<button class="btn play-a" data-go="anim-${q.id}" data-vert="${ANIM.vertFor(t.id)||''}">Animace: ${q.name}</button>`:'')(ANIM.sceneFor(t.id))}</div>
 <div class="pic">${vertex(v)}</div>
 <div class="bod">${t.v.length>1?`<div class="var" role="group" aria-label="Varianty setkání">${t.v.map((x,i)=>`<button data-k="${i}" aria-pressed="${i===state.k}" aria-label="${x.map(p=>P[p][1]).join(', ')}">${K(nm(x))}</button>`).join('')}</div>`:''}
-<div><h3>Ověř si to</h3><p>${sub(t.ov)}</p></div>
+<div><h3>Ověř si to</h3><p>${LK(t.ov)}</p></div>
 <div><h3>Součet nábojů, když všechno vstupuje</h3><p class="sum">${sum(v)}</p></div>
 <div><h3>Původní obrázek, řádek ${t.a===t.b?t.a:t.a+' až '+t.b}</h3><div class="crop" tabindex="0" role="img" aria-label="Výřez z původního obrázku"><svg viewBox="40 ${y0} 1000 ${y1-y0}"><image href="original.jpg" width="1080" height="1306"/></svg></div></div></div>`;
   $('rz').querySelectorAll('.katex-html .k').forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');const q=TK[+e.className.match(/ q(\d+)/)[1]];if(q)e.setAttribute('aria-label',q.n)});
@@ -514,7 +530,7 @@ function view(v){
   const from=$('rovnice').hidden;
   for(const x of ['animace','rovnice','pokusy','slovnik'])$(x).hidden=x!==v;
   const id3=v==='animace'?state.sc:v==='pokusy'?state.lab:'',d3=E3.has(id3);$('tri').hidden=!d3;if(d3)$(v).hidden=true;else E3.hide();
-  $('chips').hidden=v==='slovnik';chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
+  $('chips').hidden=false;chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
   if(d3&&v==='pokusy'){const i=LABS.findIndex(l=>l[0]===state.lab),n=LABS[i+1];E3.show(state.lab,{next:{go:'pokus-'+n[0],chip:n[1]},terms:LABS[i][2].map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('pokusy')});return}
   if(d3){const i=ANIM.LIST.findIndex(s=>s.id===state.sc);E3.show(state.sc,{next:ANIM.LIST[i+1],terms:ANIM.LIST[i].terms.map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('animace')})}else if(v==='animace')ANIM.show(state.sc);if(v==='pokusy'){if(['objev','vesmir'].includes(state.lab)){state.lab='slozit';chips(v)}document.querySelectorAll('[data-lab]').forEach(e=>e.hidden=e.dataset.lab!==state.lab);$('pokusy').scrollTop=0;labs()}if(v==='rovnice'&&!from)return;if(v==='rovnice'&&state.z===null)reveal();
@@ -522,9 +538,9 @@ function view(v){
 function route(){
   const h=location.hash.slice(1),i=T.findIndex(t=>t.id===h);
   if(i>=0&&!seen.has(h)){seen.add(h);store('prosel',[...seen]);if(i===state.i)mark()}
-  if(i>=0){if(i!==state.i){state.i=i;state.k=0;mark();panel(true)}view('rovnice')}
-  else if(h==='slovnik')view(h);
-  else if(h==='cela'||h==='rovnice'){if($('panel').classList.contains('big')){$('panel').classList.remove('big');panel(true)}view('rovnice');$('eq').scrollTo(0,0)}
+  if(i>=0){if(i!==state.i){state.i=i;state.k=0;mark();panel(true)}const w=$('rovnice').hidden;view('rovnice');if(!w&&!state.z)reveal()}
+  else if(h.startsWith('slovnik')){GL.clear();GL.draw(h.slice(8));view('slovnik')}
+  else if(h==='cela'||h==='rovnice'){if($('panel').classList.contains('big')){$('panel').classList.remove('big');panel(true)}view('rovnice');const up=()=>{if(location.hash==='#cela'||location.hash==='#rovnice')$('eq').scrollTo({top:0,behavior:'instant'})};up();setTimeout(up,120);setTimeout(up,420)}
   else if(h.startsWith('pokus')){const l=LABS.find(l=>'pokus-'+l[0]===h);if(l)state.lab=l[0];view('pokusy')}
   else{const s=ANIM.LIST.find(q=>'anim-'+q.id===h);if(s)state.sc=s.id;view('animace')}
 }
@@ -565,7 +581,8 @@ function labs(){quarks();hat();masses()}
 function fill(){['mw','mz','mh'].forEach((k,i)=>$(k).value=state.m[i])}
 
 /* ---------- slovník ---------- */
-function gloss(){$('gl').innerHTML=S.map((s,i)=>{const n=T.filter(t=>s[1].test(t.x)).length;return `<div><span>${K(s[0])}</span><span><b>${s[2]}</b><br>${sub(s[3])}${n?`<br><button data-s="${i}">Ukázat v rovnici (${n}×)</button>`:''}</span></div>`}).join('')}
+const GL=window.SLOVNIK,LK=x=>GL.link(sub(x));
+function gloss(){GL.init({K,sub,S,count:i=>T.filter(t=>S[i][1].test(t.x)).length,tab:()=>{hash('slovnik-'+GL.tab)},part:n=>{state.z=null;state.f=['p',F.findIndex(f=>f[0]===n)];const m=matches();state.i=m.indexOf(true);state.k=0;mark();panel(true);hash(T[state.i].id);save()}})}
 
 /* ---------- ovládání ---------- */
 const save=()=>window.claude?.hot?.snapshot(()=>state);
@@ -576,8 +593,8 @@ document.addEventListener('click',e=>{
   if(d.quiz!==undefined)return quizDo(+d.quiz);
   if(d.z!==undefined){state.z=null;state.f=state.f&&state.f[0]==='z'&&state.f[1]===+d.z?null:['z',+d.z];mark();panel();return save()}
   if(d.vert)ANIM.setVert(d.vert);
-  if(d.go)return hash(d.go==='rovnice'?(seen.size||state.f?T[state.i].id:'cela'):d.go==='animace'?'anim-'+state.sc:d.go==='pokusy'?'pokus-'+state.lab:d.go);
-  if(d.f!==undefined){if(state.z)quizDo(0);const l=$('chips').scrollLeft;state.f=+d.f<0?null:['p',+d.f];mark();$('chips').scrollLeft=l;const m=matches();if(m&&!m[state.i])pick(m.indexOf(true));save()}
+  if(d.go)return hash(d.go==='rovnice'?(seen.size||state.f?T[state.i].id:'cela'):d.go==='animace'?'anim-'+state.sc:d.go==='pokusy'?'pokus-'+state.lab:d.go==='slovnik'?'slovnik-'+GL.tab:d.go);
+  if(d.f!==undefined){if(state.z)quizDo(0);else if(d.f==='-1'&&!state.f)return hash('cela');const l=$('chips').scrollLeft;state.f=+d.f<0?null:['p',+d.f];mark();$('chips').scrollLeft=l;const m=matches();if(m&&!m[state.i])pick(m.indexOf(true));save()}
   if(d.s!==undefined){state.f=['s',+d.s];const m=matches();state.i=m.indexOf(true);state.k=0;mark();panel(true);hash(T[state.i].id);save()}
   if(d.k!==undefined){const y=$('panel').scrollTop;state.k=+d.k;panel();$('panel').scrollTop=y;save()}
   if(d.q&&state.q.length<3){state.q.push(d.q);quarks();save()}
@@ -599,7 +616,7 @@ $('hs').addEventListener('input',e=>{state.H=+e.target.value;hat();save()});
 addEventListener('hashchange',route);
 /* stránka sama se neposouvá, posouvají se jen její části */
 const fix=()=>{const s=document.scrollingElement;if(s&&s.scrollTop)s.scrollTop=0;if(document.body.scrollTop)document.body.scrollTop=0};addEventListener('scroll',fix,true);addEventListener('load',()=>setTimeout(fix,50));
-window.APP={K,T,go:id=>{state.f=null;state.z=null;state.i=T.findIndex(t=>t.id===id);state.k=0;mark();panel(true);hash(id)}};
+window.APP={K,T,link:x=>GL.link(x,2),go:id=>{state.f=null;state.z=null;state.i=T.findIndex(t=>t.id===id);state.k=0;mark();panel(true);hash(id)}};
 const ro=new ResizeObserver(()=>{if(!$('pokusy').hidden)hat()});ro.observe($('hat'));
 function start(d){if(d&&Array.isArray(d.m))Object.assign(state,d);drawEq();fill();gloss();mark();panel(true);ANIM.boot();route()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

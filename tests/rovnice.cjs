@@ -4,7 +4,7 @@ const html=read('rovnice/index.html'),css=read('rovnice/vendor/katex.min.css');
 // Aplikace musí fungovat bez cizích serverů: všechny skripty, styly, písma a obrázky leží ve složce.
 const refs=[...html.matchAll(/<(?:script|link|image)[^>]+(?:src|href)="([^"]+)"/g)].map(m=>m[1]).concat([...html.matchAll(/url\((vendor[^)]+)\)/g)].map(m=>m[1])).filter(u=>u!=='https://jenda.cool/rovnice/');
 for(const u of refs){assert(!/^(https?:)?\/\//.test(u),'cizí server: '+u);assert(fs.existsSync(path.join(dir,u)),u);}
-for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest','3d/engine.js','3d/higgs.js','3d/vlny.js','3d/kvarky.js','3d/setkani.js','3d/rozpad.js','3d/neutrina.js','3d/duchove.js','3d/objev.js','3d/vesmir.js','rozbor.js'])assert(refs.includes(need),need);
+for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest','3d/engine.js','3d/higgs.js','3d/vlny.js','3d/kvarky.js','3d/setkani.js','3d/rozpad.js','3d/neutrina.js','3d/duchove.js','3d/objev.js','3d/vesmir.js','rozbor.js','slovnik.js'])assert(refs.includes(need),need);
 const fonts=[...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]);assert.equal(fonts.length,20);for(const f of fonts)assert(fs.existsSync(path.join(dir,'vendor',f)),f);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const f of ['engine','higgs','vlny','kvarky','setkani','rozpad','neutrina','duchove','objev','vesmir'])new vm.Script(read('rovnice/3d/'+f+'.js'));
@@ -20,10 +20,16 @@ const map=eng.match(/const MAP = \{([^}]*)\}/)[1];for(const c of A.LIST){const m
 const rb={window:{}};vm.runInNewContext(read('rovnice/rozbor.js'),rb);const R=rb.window.ROZBOR,ids=[],r=String.raw;let sy=0;
 for(const m of html.match(/const T=\[([\s\S]*?)\n\]\.map\(/)[1].matchAll(/^\['([a-z0-9-]+)','[a-z]+',\d+,\d+,'[^']+',r`([^`]+)`/gm)){ids.push(m[1]);const p=R.parse(m[2]);assert(p.list.length>0,m[1]);sy+=p.list.length;assert.equal(p.tex.replace(/\{\\htmlClass\{k k[psmr] q\d+\}\{/g,'').replace(/[{}\s]/g,''),m[2].replace(/[{}\s]/g,''),'beze změny '+m[1]);}
 assert.equal(ids.length,44);const cover=new Set([...R.SHORT.flatMap(s=>s[3]),...R.EXTRA]);for(const id of ids)assert(cover.has(id),'zkratka '+id);for(const id of cover)assert(ids.includes(id),id);for(const q of R.QUIZ)assert(ids.includes(q[1]),q[1]);
+// Slovník: 17 částic, jedinečné pojmy, výslovnost pro každý symbol a odkazy jen na existující místa.
+const wb={window:{},document:{}};vm.runInNewContext(read('rovnice/slovnik.js'),wb);const D=wb.window.SLOVNIK;assert.equal(D.PART.length,17);assert.equal(new Set(D.PART.map(p=>p.id)).size,17);assert.equal(new Set(D.WORDS.map(w=>w.id)).size,D.WORDS.length);
+const labs=[...html.match(/const LABS=\[(.*?)\];/)[1].matchAll(/\['([a-z]+)','/g)].map(m=>'pokus-'+m[1]),places=new Set([...ids,...labs,...A.LIST.map(s=>'anim-'+s.id),...D.TABS.map(t=>'slovnik-'+t[0]),'cela']);
+for(const w of D.WORDS)for(const [h] of w.go)assert(places.has(h),w.id+' -> '+h);for(const p of D.PART)assert(!p.go||places.has((['objev','vesmir'].includes(p.go)?'pokus-':'anim-')+p.go),p.id);
+const names=[...html.match(/const S=\[([\s\S]*?)\]\];/)[1].matchAll(/\},?'([^']+)','|\/,'([^']+)','/g)].map(m=>m[1]||m[2]);assert(names.length>=19,'symboly '+names.length);for(const n of names)assert(D.READ[n],'výslovnost '+n);
+assert.equal(D.link('<b>spin</b> a spin a spin'),'<b><button class="gw" data-w="spin">spin</button></b> a spin a spin');
 const config=JSON.parse(read('vercel.json'));
 assert(config.redirects.some(x=>x.source==='/rovnice'&&x.destination==='/rovnice/'));
 assert(config.headers.find(x=>x.source==='/rovnice/:path*').headers.some(x=>x.key==='Cache-Control'&&x.value.includes('must-revalidate')));
 const row=JSON.parse(read('rovnice/catalog.json'));assert.equal(row.link,'/rovnice/');for(const f of [row.icon_url,...row.screenshots])assert(fs.existsSync(path.join(root,f)),f);
 assert(read('data.js').includes(JSON.stringify(row.name))&&read('data.js').includes('"link": "/rovnice/"'),'řádek v data.js');
 assert(read('sw.js').includes("startsWith('/rovnice/')"),'service worker aplikaci nekešuje');
-console.log(`Rovnice: ${refs.length} odkazů a ${fonts.length} písem v místní složce, ${n} dějů zachovává náboj, ${sy} symbolů pojmenováno, neutrina, katalog, pravidla a service worker ověřeny.`);
+console.log(`Rovnice: ${refs.length} odkazů a ${fonts.length} písem v místní složce, ${n} dějů zachovává náboj, ${sy} symbolů pojmenováno, slovník má ${D.PART.length} částic a ${D.WORDS.length} pojmů, neutrina, katalog, pravidla a service worker ověřeny.`);
