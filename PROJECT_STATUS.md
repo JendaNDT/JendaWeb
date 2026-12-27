@@ -1,4 +1,10 @@
-## 2026-12-27 — Loď pustí hudbu jen v liště (čeká na nasazení)
+## 2026-12-27 — Delfíni skáčou častěji a všude (čeká na nasazení)
+
+- Dřív u 13 ze 14 ostrovů nevyskočili nikdy, protože hledání místa vyžadovalo moc volné vody. Teď se místo hledá přímo podle obrazovky (`jump` v `uvod3d/let.js`): ne pod textem, ne v ostrově, jeden konec skoku smí zmizet za ostrovem nebo kartou. Pokus uspěje zhruba v 50 až 100 % případů, jinak se za 0,6 s opakuje.
+- Skáčou po 5 až 9 sekundách (dřív 7 až 14) a s dostatkem místa dvakrát za sebou.
+- U lodí, Rovnice a Ostrova v oblacích na mobilu a nad katalogem se místo většinou nenajde, tam nevyskočí.
+
+## 2026-12-27 — Loď pustí hudbu jen v liště (nasazeno)
 
 - Klepnutí na loď, její popisek nebo tlačítko na kartě „Hudba na vlnách“ pustí album ve spodní liště a stránka zůstane, kde je. Hudba hraje dál i při posouvání na ostrovy. Druhé klepnutí ji pozastaví, ikona na tlačítku se podle toho mění.
 - Velký přehrávač se dál otevírá z obalu alba v oddílu Hudba a z lišty.

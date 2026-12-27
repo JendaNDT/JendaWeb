@@ -43,7 +43,7 @@ function create(fail) {
   const cv = document.createElement('canvas'), test = new URLSearchParams(location.search).get('uvodtest'); cv.className = 'sea-canvas'; cv.setAttribute('aria-hidden', 'true');
   const R = new THREE.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' }); if (!R.capabilities.isWebGL2) throw new Error('WebGL 2'); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog;
-  const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 5;
+  const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 2;
   const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
   let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, lv = test ? clamp(+test, 0, 5) : matchMedia('(pointer:coarse)').matches ? 1 : 0, live = false, dead = false, paused = false, held = false, built = false, cover = 0;
   let u = 0, t = 0, T = 0, last = 0, slow = 16, n = 0, tickN = 0, dirty = 1, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, shown = '', drag = null, moved = 0, raf = 0, cur = '';
@@ -101,7 +101,7 @@ function create(fail) {
     if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
     if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t, dt); } }
     const out = clamp(u, 0, 1).toFixed(2); if (out !== shown) root.style.setProperty('--sea-u', shown = out); // texty úvodu zmizí dřív, než kamera dopluje k lodím
-    if (birds.pod) { birds.air.near(cam.position.z); birds.air.tick(t); birds.pod.tick(t, dt); if ((leap -= dt) < 0 && !birds.pod.busy()) { leap = 7 + Math.random() * 7; jump(); } }
+    if (birds.pod) { birds.air.near(cam.position.z); birds.air.tick(t); birds.pod.tick(t, dt); if ((leap -= dt) < 0 && !birds.pod.busy()) leap = jump() ? 5 + Math.random() * 4 : .6; }
     if (opt.labels && ships.o) { const on0 = u < .14 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
     sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t, shine);
     if (near.id !== cur && Math.abs(goal - u) < .5) { cur = near.id; opt.onStop?.(cur); }
@@ -134,9 +134,17 @@ function create(fail) {
   function life() {
     birds.o = ptaci(); birds.air = Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); birds.pod = delfini(); scene.add(birds.o.g, birds.air.g, birds.pod.g);
   }
+  // Delfíni skáčou asi po pěti až devíti sekundách, bez volné vody to za chvilku zkusí znovu.
+  // Hledá volnou vodu, na kterou je vidět: ne za ostrovem, ne pod kartou a celou na obrazovce. Bližší místo má přednost.
   function jump() {
-    eu.setFromQuaternion(cam.quaternion, 'YXZ'); const clear = (x, z) => V.every(s => { if (!s.at) return true; const r = s === hero ? 19 : s === ships ? 13 : (s.r || 8) + 5, dx = s.at[0] - cam.position.x, dz = s.at[2] - cam.position.z, px = x - cam.position.x, pz = z - cam.position.z, D = Math.hypot(px, pz), k = clamp((dx * px + dz * pz) / D, 0, D); return Math.hypot(dx - px / D * k, dz - pz / D * k) > r; }) && [-6, 0, 6].every(o => !document.elementFromPoint(...at(x + Math.cos(eu.y) * o, z - Math.sin(eu.y) * o))?.closest('.sea-card,.sea-copy,.sea-panel,.sea-boat,nav')), at = (x, z) => { a3.set(x, 2.5, z).project(cam); return [clamp((a3.x + 1) / 2, .02, .98) * innerWidth, clamp((1 - a3.y) / 2, .02, .98) * innerHeight]; };
-    for (let i = 0; i < 24; i++) { const d = (tall ? 34 : 27) + Math.random() * 34, a = eu.y + (Math.random() - .5) * Math.min(1.25, cam.aspect * .62), x = cam.position.x - Math.sin(a) * d, z = cam.position.z - Math.cos(a) * d; if (clear(x, z)) return birds.pod.go(x, z, eu.y + (Math.random() - .5) * .7, Math.random() > .5 ? 1 : -1); }
+    eu.setFromQuaternion(cam.quaternion, 'YXZ'); const cx = cam.position.x, cz = cam.position.z, seen = (x, z) => { a3.set(x, 2, z).project(cam); return a3.z < 1 && Math.abs(a3.x) < .93 && a3.y > -.86 && a3.y < .74; }, free = () => !document.elementFromPoint((a3.x + 1) / 2 * innerWidth, (1 - a3.y) / 2 * h)?.closest('.sea-card,.sea-copy,.sea-panel,.sea-boat,.sea-tools,.player-grid');
+    const open = (x, z) => V.every(s => { if (!s.at) return true; const r = s === hero ? 18 : s === ships ? 12 : (s.r || 7) + 2.5, dx = s.at[0] - cx, dz = s.at[2] - cz, px = x - cx, pz = z - cz, D = Math.hypot(px, pz), k = clamp((dx * px + dz * pz) / D, 0, D + 3); return Math.hypot(dx - px / D * k, dz - pz / D * k) > r; }), ok = (x, z) => seen(x, z) && open(x, z) && free(), dry = (x, z) => V.some(s => s.at && Math.hypot(x - s.at[0], z - s.at[2]) < (s === hero ? 16 : s.r || 9) + 2.5); let best = null;
+    for (let i = 0; i < 70; i++) {
+      // náhodný bod obrazovky promítnutý na hladinu
+      a3.set(Math.random() * 1.8 - .9, Math.random() * 1.5 - .84, .5).unproject(cam).sub(cam.position); if (a3.y > -.002) continue; a3.multiplyScalar((2 - cam.position.y) / a3.y); const d = Math.hypot(a3.x, a3.z), x = cx + a3.x, z = cz + a3.z; if (d < (tall ? 22 : 15) || d > 105 || best && best.d < d || !ok(x, z)) continue;
+      const yaw = eu.y + (Math.random() - .5) * .7, c = Math.cos(yaw) * 5, s = Math.sin(yaw) * 5; if (dry(x + c, z - s) || dry(x - c, z + s)) continue; const A = ok(x + c, z - s), B = ok(x - c, z + s); if (A && B || (A || B) && u > .5) best = { d, x, z, yaw, hops:A && B && !dry(x + c * 2, z - s * 2) && !dry(x - c * 2, z + s * 2) ? 2 : 1 }; // jeden konec skoku smí zmizet za ostrovem nebo za kartou, v úvodu ne, tam by plaval pod textem
+    }
+    if (best) birds.pod.go(best.x, best.z, best.yaw, Math.random() > .5 ? 1 : -1, best.hops); return !!best;
   }
 
   // Nejdřív se postaví to, co je vidět. Zbytek přibývá po jednom, aby se úvod nezasekával.

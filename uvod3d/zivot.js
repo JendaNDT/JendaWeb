@@ -38,9 +38,11 @@ const spray = (x, z, p) => { for (let i = 0; i < 22 * p; i++) { const a = Math.r
 export function delfini() {
   const g = new THREE.Group(), geo = shape(ZVIRATA.delfin), pod = Array.from({ length:3 }, (_, i) => {
     const uB = { value:new THREE.Vector2() }, m = bend(mat({ name:'delfin' + i, phys:1, vertexColors:true, roughness:.3, clearcoat:.9, clearcoatRoughness:.12 }, { rim:.7 }), 'd', 'uniform vec2 uB;\n', 'float dt0=max(0.,-position.x-.2),ds=-2.*uB.x*position.x-2.*uB.y*dt0;objectNormal=normalize(vec3(objectNormal.x-ds*objectNormal.y,objectNormal.y,objectNormal.z));', 'transformed.y+=uB.y*dt0*dt0-uB.x*position.x*position.x;', { uB }), o = mesh(geo, m); o.frustumCulled = false; o.visible = false; o.rotation.order = 'YXZ'; o.scale.setScalar([1.15, 1, .84][i]); g.add(o); return { o, uB, d:i * .42, x:[0, -1.9, 1.7][i], z:[0, 2.1, 3.4][i], in:0, out:0 };
-  }); let C = 9, P = V(0, 0, 0), dir = 1, ry = 0;
-  return { g, pod, busy:() => C < 2.8, go(x, z, yaw, s) { P.set(x, 0, z); ry = yaw; dir = s; C = 0; pod.forEach(q => { q.in = q.out = 0; }); }, tick(t, dt) { C += dt; pod.forEach((q, i) => {
-    const s = (C - q.d) / 1.75, on = s > 0 && s < 1; if (q.o.visible !== on) q.o.visible = on; if (!on) return; const L = 10, a = (s - .5) * L * dir, cx = Math.cos(ry), sx = Math.sin(ry), X = P.x + cx * (a + q.x) + sx * q.z, Z = P.z - sx * (a + q.x) + cx * q.z, y = -1.6 + Math.sin(s * PI) * 4.2;
+  }); let C = 99, P = V(0, 0, 0), dir = 1, ry = 0, hops = 1; const D = 1.75, L = 10;
+  return { g, pod, busy:() => C < D * hops + 1.05, go(x, z, yaw, s, n = 1) { P.set(x, 0, z); ry = yaw; dir = s; hops = n; C = 0; pod.forEach(q => { q.in = q.out = 0; q.n = -1; }); }, tick(t, dt) { C += dt; pod.forEach((q, i) => {
+    // S místem kolem skočí dvakrát za sebou, mezi skoky se na chvíli ztratí pod hladinou.
+    const all = (C - q.d) / D, on = all > 0 && all < hops, n = Math.floor(all), s = all - n; if (q.o.visible !== on) q.o.visible = on; if (!on) return; if (q.n !== n) { q.n = n; q.in = q.out = 0; }
+    const a = (all - hops / 2) * L * dir, cx = Math.cos(ry), sx = Math.sin(ry), X = P.x + cx * (a + q.x) + sx * q.z, Z = P.z - sx * (a + q.x) + cx * q.z, y = -1.6 + Math.sin(s * PI) * 4.2;
     q.o.position.set(X, y, Z); q.o.rotation.set(Math.sin(s * 5 + i) * .22, ry + (dir < 0 ? PI : 0), Math.atan2(Math.cos(s * PI) * PI * 4.2, L)); q.uB.value.set(.02 + Math.sin(s * PI) * .085, Math.sin(C * 11 + i * 2) * .07 * (1 - s * .4)); if (!q.in && y > -.2) { q.in = 1; spray(X, Z, .85); } if (q.in && !q.out && s > .5 && y < .5) { q.out = 1; spray(X, Z, 1.25); }
   }); } };
 }
