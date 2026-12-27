@@ -58,7 +58,7 @@ assert(html.includes('.field-err:empty { background: transparent; }')); assert.e
 
 const studies = fs.readdirSync(path.join(root, 'case-studies')).filter(f => f.endsWith('.html')); assert.equal(studies.length, 20);
 for (const f of studies) {
-  const t = read('case-studies/' + f); assert(!/Výsledek|data-en="Result"|Case Study/.test(t), f);
+  const t = read('case-studies/' + f); assert(!/Výsledek|data-en="Result"|Case Study|20\d\d · \d+ týdn/.test(t), f);
   assert(t.includes('class="concept-note"') && t.includes('data-cs="Koncept"') && t.includes('— Koncept · Jenda</title>') && t.includes('data-cs="Stack"'), f);
 }
 const urls = [...read('sitemap.xml').matchAll(/<loc>https:\/\/jenda\.cool(\/[^<]*)<\/loc>/g)].map(m => m[1]); assert.equal(new Set(urls).size, urls.length);

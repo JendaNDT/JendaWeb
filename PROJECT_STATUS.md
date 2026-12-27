@@ -6,7 +6,7 @@
 
 ## 2026-12-27 — Koncepty bez ohlasů, lehčí obrázky, nový katalog (čeká na nasazení)
 
-- **Studie:** všech 20 stránek má štítek Koncept a větu, že aplikace není ke stažení. Oddíl Výsledek s vymyšlenými ohlasy je pryč. V hledání a v deníku se jim říká koncepty. Štítky typu „2024 · 3 týdny“ zůstaly.
+- **Studie:** všech 20 stránek má štítek Koncept a větu, že aplikace není ke stažení. Oddíl Výsledek s vymyšlenými ohlasy je pryč. V hledání a v deníku se jim říká koncepty. Štítky s dobou vývoje („2024 · 3 týdny“) jsou také pryč.
 - **Obrázky:** 41 úsporných kopií `.webp` vedle originálů (17,1 → 2,5 MB), vyrábí je `tools/obrazky/zmensi.py`. Seznam je v `shared.jsx` (`WEBP_IMAGES`), převod adresy dělá `webImage`. Databáze dál odkazuje na originály a odkaz „Originál“ v galerii vede na ně.
 - **Katalog:** první jsou BomberMan, Fyzika pastelkou a Škoda Racer (`featuredAppSlugs`), dál platí pořadí z adminu. Na úvod šest aplikací a tlačítko „Zobrazit všechny aplikace“. Filtr nebo hledání ukáže vždy všechny shody.
 - **Filtry:** Hry, Učení, Nástroje a Hned v prohlížeči místo platforem (platformu najde hledání). Místo „PWA“ a „Web“ se ukazuje Webová aplikace a Webová hra. **Každou novou aplikaci je potřeba přidat do `APP_CATEGORIES` v `shared.jsx`.**
