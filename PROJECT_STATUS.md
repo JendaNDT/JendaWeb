@@ -1,4 +1,4 @@
-## 2026-12-27 — Dopilovaný vzhled 3D světa (čeká na nasazení)
+## 2026-12-27 — Dopilovaný vzhled 3D světa (nasazeno)
 
 - **Nápis Jenda:** sytější přechod od zlaté po červenou, světlá zkosená hrana a tmavé boky, takže nesplývá s oblohou.
 - **Světlo:** paprsky slunce a měsíce, které zastiňují lodě a maják (`ray` v `efekty.js`, síla `shine.k` ve `svet.js`). Jemně teplejší světla a chladnější stíny.
