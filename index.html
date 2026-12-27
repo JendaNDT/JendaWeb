@@ -602,12 +602,13 @@
     .sea-isle { align-items:center; padding:90px max(20px,5vw) 70px; margin-bottom:46svh; }
     #ostrovy .sea-isle:last-child { margin-bottom:0; }
     .sea-isle.is-right { justify-content:flex-end; }
-    .sea-card { width:min(27em,40vw); padding:1.6em; border-radius:1.5em; color:var(--text); background:color-mix(in srgb,var(--bg) 88%,transparent); border:1px solid color-mix(in srgb,var(--text) 12%,transparent); box-shadow:0 1.5em 3.6em rgba(2,6,12,.34); cursor:auto; touch-action:auto; }
+    .sea-card { width:min(27em,40vw); padding:1.6em; border-radius:1.5em; color:var(--text); background:linear-gradient(155deg,color-mix(in srgb,var(--app,var(--a1)) 20%,color-mix(in srgb,var(--bg) 90%,transparent)),color-mix(in srgb,var(--bg) 88%,transparent) 58%); border:1px solid color-mix(in srgb,var(--text) 13%,transparent); border-top-color:color-mix(in srgb,var(--app,var(--a1)) 60%,color-mix(in srgb,var(--text) 20%,transparent)); box-shadow:0 1.5em 3.6em rgba(2,6,12,.34),inset 0 1px 0 rgba(255,255,255,.1); cursor:auto; touch-action:auto; }
     .sea-card h2 { font:800 1.55em/1.12 'Syne',sans-serif; letter-spacing:-.03em; text-wrap:balance; overflow-wrap:break-word; }
     .sea-card .sea-app h2 { font-size:1.42em; }
     .sea-app { display:flex; align-items:center; gap:.9em; }
     .sea-app img, .sea-app b { width:3.4em; height:3.4em; border-radius:.85em; flex:none; object-fit:cover; }
     .sea-app b { display:grid; place-items:center; font:800 1em 'Syne',sans-serif; background:color-mix(in srgb,var(--a1) 18%,transparent); color:var(--a1); }
+    .sea-app img { box-shadow:0 .5em 1.4em color-mix(in srgb,var(--app,transparent) 34%,transparent); }
     .sea-app span { display:block; margin-top:.25em; font-size:.86em; color:var(--muted); }
     .sea-card p { margin-top:.8em; line-height:1.55; color:var(--muted); }
     .sea-intro { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
@@ -636,12 +637,14 @@
     .sea3d .studio-section::before { display:none; }
     .sea3d main section:not([data-sea]) { padding:0 max(16px,3vw) !important; margin-bottom:24svh; }
     @media (min-width:901px) { .sea3d main section:not([data-sea]) { padding:0 max(58px,3vw) !important; } }
-    .sea3d .sea-panel { padding:clamp(22px,3.4vw,54px) !important; border-radius:28px; border:1px solid color-mix(in srgb,var(--text) 10%,transparent); background:color-mix(in srgb,var(--bg) 88%,transparent); box-shadow:0 34px 90px rgba(2,6,12,.34); }
+    .sea3d .sea-panel { padding:clamp(22px,3.4vw,54px) !important; border-radius:28px; border:1px solid color-mix(in srgb,var(--text) 10%,transparent); background:color-mix(in srgb,var(--bg) 88%,transparent); box-shadow:0 34px 90px rgba(2,6,12,.34),inset 0 1px 0 rgba(255,255,255,.09); }
     .sea3d .studio-section > .sea-panel { max-width:1290px !important; }
     .sea3d #contact > .sea-panel { max-width:760px !important; }
     .sea3d #contact { margin-bottom:0; padding-bottom:9svh !important; }
     .sea3d footer { background:color-mix(in srgb,var(--bg) 88%,transparent); }
     .sea3d .site-nav, .sea3d .player-grid { backdrop-filter:none !important; }
+    .sea3d .site-nav.is-clear, .sea3d .site-nav.is-scrolled.is-clear { background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 58%,transparent) !important; border-bottom:0 !important; }
+    .sea3d .site-nav.is-clear .nav-link { text-shadow:0 1px 10px color-mix(in srgb,var(--bg) 90%,transparent); }
     .sea3d .site-nav.is-scrolled { background:color-mix(in srgb,var(--bg) 93%,transparent) !important; }
     .sea3d .player-grid { background:color-mix(in srgb,var(--bg) 97%,transparent) !important; }
     @media (min-width:1100px) { .sea3d #contact > .sea-panel { margin-left:max(4vw,calc((100vw - 1290px) / 2)) !important; } }
@@ -653,6 +656,8 @@
     @supports (animation-timeline:view()) {
       @media (prefers-reduced-motion:no-preference) {
         @keyframes sea-rise { from { opacity:.25; transform:perspective(1100px) rotateX(-20deg) translateY(56px); } to { opacity:1; transform:none; } }
+        @keyframes sea-card { 0% { opacity:0; transform:translateY(70px) scale(.96); } 22%, 78% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-60px) scale(.97); } }
+        .sea-live .sea-card { animation:sea-card linear both; animation-timeline:view(); animation-range:cover 12% cover 88%; }
         .sea3d .app-slot, .sea3d .album-card { animation:sea-rise linear both; animation-timeline:view(); animation-range:entry 0% entry 62%; transform-origin:50% 100%; }
       }
     }
@@ -670,6 +675,7 @@
       .sea-links { margin-top:.85em; }
       .has-player .sea-isle { padding-bottom:98px; }
       .sea-window { height:92svh; }
+      .sea-live .sea-card { animation-range:cover 4% cover 96% !important; }
       .sea-app > div { min-width:0; }
     }
     @media (max-aspect-ratio:19/20) and (max-height:620px) {
@@ -707,6 +713,7 @@
     }
     @media (max-width:640px) {
       .site-nav:not(.is-scrolled) { background:transparent !important; backdrop-filter:none !important; }
+      .sea3d .site-nav.is-clear, .sea3d .site-nav.is-scrolled.is-clear { background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 62%,transparent) 62%,transparent) !important; }
       .sea-hero::before { height:150px; background:linear-gradient(color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent); }
       .sea3d main section:not([data-sea]) { padding:0 8px !important; margin-bottom:20svh; }
       .sea3d .sea-panel { padding:24px 14px !important; border-radius:22px; background:color-mix(in srgb,var(--bg) 90%,transparent); }
@@ -1168,8 +1175,8 @@
     }
   </script>
   <!-- site-runtime:start -->
-  <meta name="jw-release" content="jw-v109-fdc3559c6b35dd05">
-  <meta name="jw-uvod3d" content="/site-assets/uvod3d.de8c39122a70ca62.js">
+  <meta name="jw-release" content="jw-v109-dd26db15a804e495">
+  <meta name="jw-uvod3d" content="/site-assets/uvod3d.65c6d5abe79a423d.js">
   <script>
 // Small startup guard, embedded into HTML by build_site.cjs (no extra request).
 (() => {
@@ -1216,7 +1223,7 @@
 </script>
   <script src="/site-assets/data.58856746d9a2a1cf.js" data-jw-required defer></script>
   <script src="/site-assets/supabase-data.4d8170e487cb9876.js" data-jw-required defer></script>
-  <script src="/site-assets/app.563c57fa2b781238.js" data-jw-required defer></script>
+  <script src="/site-assets/app.9ba207f56f7269f5.js" data-jw-required defer></script>
   <!-- site-runtime:end -->
 </body>
 </html>

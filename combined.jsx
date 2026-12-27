@@ -1468,6 +1468,7 @@ function BackgroundFX() {
 
 function Nav({ lang, setLang, mode, setMode }) {
   const [scrolled, setScrolled] = __useState_nh(false);
+  const [clear, setClear] = __useState_nh(false); // nad volnou 3D scénou je lišta průhledná
   const [active, setActive]     = __useState_nh('hero');
 
   // Skrytý vstup do administrace: 5× rychle kliknout na logo (do 1,2 s) → /admin
@@ -1489,6 +1490,10 @@ function Nav({ lang, setLang, mode, setMode }) {
     const ids = ['music', 'apps', 'contact'];
     const fn = () => {
       setScrolled(window.scrollY > 50);
+      const edge = window.innerWidth <= 640 ? 100 : 66;
+      setClear(document.documentElement.classList.contains('sea-live') && ![...document.querySelectorAll('.sea-panel,.sea-card,footer')].some(el => {
+        const r = el.getBoundingClientRect(); return r.top < edge && r.bottom > 0;
+      }));
       const y = window.scrollY + window.innerHeight * 0.35;
       let cur = 'hero';
       for (const id of ids) {
@@ -1549,7 +1554,7 @@ function Nav({ lang, setLang, mode, setMode }) {
   ];
 
   return (
-    <nav className={`site-nav${scrolled ? ' is-scrolled' : ''}`} aria-label={lang === 'cs' ? 'Hlavní navigace' : 'Main navigation'} style={s.nav}>
+    <nav className={`site-nav${scrolled ? ' is-scrolled' : ''}${clear ? ' is-clear' : ''}`} aria-label={lang === 'cs' ? 'Hlavní navigace' : 'Main navigation'} style={s.nav}>
       <a href="#hero" className="brand-motion" style={s.logo} onClick={onLogoTap}>jenda.cool</a>
       <div className="nav-desktop" style={{ display:'flex', gap:36, alignItems:'center' }}>
         {links.map(l => {
@@ -1762,7 +1767,7 @@ function SeaFlight({ lang, onOpen }) {
   return (
     <div id="ostrovy">
       {isles.map(({ slug, app, cs:hintCs, en:hintEn }, i) => (
-        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug}>
+        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug} style={{ '--app':app.color || 'var(--a1)' }}>
           <div className="sea-card">
             <div className="sea-app">
               {app.icon_url ? <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />

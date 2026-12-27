@@ -1,7 +1,7 @@
 // 3D svět celé stránky: kamera letí podle posouvání nad mořem od nápisu přes lodě a ostrovy k majáku.
 // Načítá se až po zobrazení stránky (viz SeaWorld v nav-hero.jsx). Plátno žije mimo React,
 // takže překreslení obsahu po načtení databáze svět nespustí znovu.
-import { THREE, U, beat, key, accent, makeWorld, setDay } from './svet.js';
+import { THREE, U, beat, key, accent, shine, makeWorld, setDay } from './svet.js';
 import { makePost, sparks, smoke } from './efekty.js';
 import { begin } from './modely.js';
 import * as O from './ostrovy.js';
@@ -42,7 +42,7 @@ function create(fail) {
   const cv = document.createElement('canvas'), test = new URLSearchParams(location.search).get('uvodtest'); cv.className = 'sea-canvas'; cv.setAttribute('aria-hidden', 'true');
   const R = new THREE.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' }); if (!R.capabilities.isWebGL2) throw new Error('WebGL 2'); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog;
-  const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 };
+  const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 5;
   const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
   let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, lv = test ? clamp(+test, 0, 5) : matchMedia('(pointer:coarse)').matches ? 1 : 0, live = false, dead = false, paused = false, held = false, built = false, cover = 0;
   let u = 0, t = 0, T = 0, last = 0, slow = 16, n = 0, tickN = 0, dirty = 1, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, drag = null, moved = 0, raf = 0, cur = '';
@@ -66,12 +66,12 @@ function create(fail) {
     const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); post.resize(W2, H2, W2 * H2 > 5e6 ? Math.min(2, q.ms) : q.ms, q.bloom); W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
     const L = new THREE.Object3D(), flip = new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), rad = Math.PI / 180, tv = Math.tan(cam.fov / 2 * rad), th = tv * cam.aspect, aim = (s, x, y, z) => { L.position.copy(s.pos); L.lookAt(x, y, z); s.q.copy(L.quaternion).multiply(flip); };
     S.forEach(s => {
-      if (s === hero) { const el = (tall ? 7.6 : 3.4) * rad, d = Math.max(15.4 / (th * (tall ? .95 : .64)), 4.2 / (tv * .5)), y = tall ? 3 : 2.4; s.pv.set(0, y, 0); s.pos.set(0, y + Math.sin(el) * d, Math.cos(el) * d); aim(s, 0, y, 0); s.off = [0, tall ? .125 : .1]; s.dist = d; return; }
-      if (s.all) { s.pos.set(tall ? 26 : 38, tall ? 44 : 32, END - (tall ? 72 : 60)); s.pv.set(-3, 0, END + (tall ? 76 : 56)); aim(s, s.pv.x, 0, s.pv.z); s.off = [0, tall ? .16 : .1]; return; }
+      if (s === hero) { const el = (tall ? 7.6 : 3.4) * rad, d = Math.max(15.4 / (th * (tall ? .95 : .61)), 4.2 / (tv * .5)), y = tall ? 3 : 2.4; s.pv.set(0, y, 0); s.pos.set(0, y + Math.sin(el) * d, Math.cos(el) * d); aim(s, 0, y, 0); s.off = [0, tall ? .125 : .1]; s.dist = d; return; }
+      if (s.all) { s.pv.set(0, 3, END + 64); s.pos.set(tall ? 62 : 55, tall ? 44 : 27, END + 64 + (tall ? 92 : 55)); aim(s, s.pv.x, 0, s.pv.z); s.off = [0, tall ? .16 : .1]; return; }
       const d = Math.max(s.hw / (th * (tall ? .95 : .53)), s.hh / (tv * (tall ? .5 : .76))), el = (tall ? Math.min(s.el, 13) : s.el) * rad, az = s.az * rad;
       s.pv.set(...s.look); s.pos.set(s.look[0] + Math.sin(az) * Math.cos(el) * d, s.look[1] + Math.sin(el) * d, s.look[2] + Math.cos(az) * Math.cos(el) * d); aim(s, ...s.look); s.off = tall ? [0, s.id === 'kontakt' ? .1 : .18] : [s.side * .21, 0];
     });
-    if (hero.o) hero.o.g.scale.y = tall ? 1.45 : 1; if (ships.o) ships.o.g.userData.far = tall ? 90 : 46; ships.o?.dock(tall ? (hero.dist + 66) * th * .56 : clamp((hero.dist + 16) * th * .81, 19, 46), tall ? -66 : -16); measure(); dirty = 1;
+    if (hero.o) hero.o.g.scale.y = tall ? 1.45 : 1; if (ships.o) ships.o.g.userData.far = tall ? 90 : 46; ships.o?.dock(tall ? (hero.dist + 66) * th * .56 : clamp((hero.dist + 16) * th * .77, 19, 46), tall ? -66 : -16); measure(); dirty = 1;
   }
   const want = () => { const y = scrollY; for (let i = 0; i < V.length; i++) { const s = V[i]; s.goal = clamp((y - s.a) / (s.b - s.a || 1), 0, 1); } for (let i = V.length - 1; i >= 0; i--) if (y >= V[i].a || !i) { const s = V[i], x = V[i + 1]; if (!x || y <= s.b) return i; const e = clamp(((y - s.b) / (x.a - s.b) - .08) / .84, 0, 1); return i + e * e * e * (e * (e * 6 - 15) + 10); } return 0; };
 
@@ -86,25 +86,26 @@ function create(fail) {
     const i = clamp(Math.floor(u), 0, V.length - 2), k = clamp(u - i, 0, 1), A = V[i], B = V[i + 1], arc = Math.sin(k * Math.PI), e = V.findIndex(s => s.all), nearE = 1 - clamp(Math.abs(u - e), 0, 1); V.forEach(s => { s.p = test ? s.goal : s.p + (s.goal - s.p) * (1 - Math.exp(-raw * 3)); });
     // Dlouhý přeskok přes několik zastávek jde horem, ne skrz ostrovy.
     lift += (Math.min(36, Math.max(0, Math.abs(goal - u) - 1.1) * 11) - lift) * (1 - Math.exp(-raw * 5));
-    cam.position.lerpVectors(A.pos, B.pos, k); cam.position.y += arc * (B.all ? 24 : A.all ? 3 : 4.6) + lift; if (A.r) cam.position.x -= Math.sign(A.at[0]) * arc * 11; cam.quaternion.slerpQuaternions(A.q, B.q, k); pv.lerpVectors(A.pv, B.pv, k);
+    cam.position.lerpVectors(A.pos, B.pos, k); cam.position.y += arc * (B.all || A.all ? 5 : 4.6) + lift; if (A.r) cam.position.x -= Math.sign(A.at[0]) * arc * 11; cam.quaternion.slerpQuaternions(A.q, B.q, k); pv.lerpVectors(A.pv, B.pv, k);
     const ie = intro ? 1 - Math.pow(1 - clamp(T / 3.4, 0, 1), 3) : 1; if (ie < 1) { cam.position.y += (1 - ie) * 5; cam.position.z += (1 - ie) * 9; cam.quaternion.premultiply(yq.setFromAxisAngle(a3.set(1, 0, 0), -.09 * (1 - ie))); }
     orbT *= drag ? 1 : Math.exp(-raw * 1.1); orb += (orbT - orb) * (1 - Math.exp(-raw * 7)); mx += (px - mx) * .05; my += (py - my) * .05; const sw = s => (s.swing || 0) * (s.p - .5) * (s.all ? 1 : s.p), yaw = (orb - mx * .09 * f + Math.sin(t * .17) * .022 * f) * (1 - nearE * .7) + lerp(sw(A), sw(B), k);
     yq.setFromAxisAngle(UP, yaw); cam.position.sub(pv).applyQuaternion(yq).add(pv); cam.quaternion.premultiply(yq); const sk = V.reduce((m, s, j) => Math.max(m, Math.abs(j - u) < .5 && s.o?.shake || 0), 0) * f;
     a3.set(Math.sin(t * 47) * sk * .22, (-my * .7 + Math.sin(t * .27) * .18) * f + Math.sin(t * 61) * sk * .22, 0).applyQuaternion(cam.quaternion); cam.position.add(a3); cam.position.y = Math.max(1.5, cam.position.y); cam.setViewOffset(w, h, -lerp(A.off[0], B.off[0], k) * w, lerp(A.off[1], B.off[1], k) * h, w, h); cam.updateMatrixWorld();
-    const near = V[clamp(Math.round(u), 0, V.length - 1)], all = nearE > .28, seen = (s, j) => all && j > 1 && j > e - 7 || Math.abs(j - u) < 1.3 || s === ships && u < 1.5; let n = 0;
+    const near = V[clamp(Math.round(u), 0, V.length - 1)], all = nearE > .28, seen = (s, j) => all && j > 1 && j > e - 6 || Math.abs(j - u) < 1.3 || s === ships && u < 1.5; let n = 0;
     V.forEach((s, j) => { if (!s.o) return; const v = seen(s, j); if (s.root.visible !== v) s.root.visible = v; if (!v) return; tone(s, en); if (s.r && n < W.isles.length) W.isles[n++].set(s.at[0], s.at[2], s.r, s.seed); }); while (n < W.isles.length) W.isles[n++].set(0, 9999, .001, 0); // pěna u břehů jen tam, kde je co vidět
     if (birds.o) tone(birds, en); const at = near.at || [cam.position.x, 0, cam.position.z]; foc.set(at[0], 2, at[2]); eu.setFromQuaternion(cam.quaternion, 'YXZ'); const day = s => s.day + (s.all ? s.p * .8 : 0);
-    setDay(lerp(day(A), day(B), k), light * light * (3 - 2 * light), foc, { yaw:eu.y * smoothstep(1 - nearE, .8, 1), low:tall ? lerp(.62, 1, clamp(u, 0, 1)) : 1, far:smoothstep(nearE, .05, .8) }); W.follow(cam);
+    setDay(lerp(day(A), day(B), k), light * light * (3 - 2 * light), foc, { yaw:eu.y, low:tall ? lerp(.62, 1, clamp(u, 0, 1)) : 1, far:smoothstep(nearE, .05, .8) }); W.follow(cam);
     ships.o?.sail(clamp(u / Math.max(1, V.indexOf(ships)), 0, 1), intro ? 1 - Math.pow(1 - clamp((T - 1) / 8, 0, 1), 2.4) : 1); V.forEach((s, j) => { if (s.o && s.root.visible && (Math.abs(j - u) < 1.05 || all || s === ships)) s.o.tick(t, dt); });
     [[hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3])));
     if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
     if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t); } }
+    if (birds.pod) { birds.air.near(cam.position.z); birds.air.tick(t); birds.pod.tick(t, dt); if ((leap -= dt) < 0 && !birds.pod.busy()) { leap = 7 + Math.random() * 7; jump(); } }
     if (opt.labels && ships.o) { const on0 = u < .3 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
-    sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t);
+    sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t, shine);
     if (near.id !== cur && Math.abs(goal - u) < .5) { cur = near.id; opt.onStop?.(cur); }
   }
 
-  function kill(why) { if (dead) return; dead = true; live = false; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); host = null; cv.remove(); fail(why); try { R.dispose(); R.forceContextLoss(); } catch {} }
+  function kill(why) { if (dead) return; dead = true; live = false; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); host = null; cv.remove(); fail(why); setTimeout(() => { try { R.dispose(); R.forceContextLoss(); } catch {} }, built ? 0 : 5000); } // rozdělaný překlad materiálů musí nejdřív doběhnout
   const busy = () => { if (tickN % 12 === 0) { cover = 0; document.querySelectorAll('.sea-panel').forEach(q => { const r = q.getBoundingClientRect(); cover += Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / innerHeight * Math.min(1, r.width / innerWidth); }); } return cover; };
   const idle = () => paused && !dirty && !drag && Math.abs(orb) < .002 && Math.abs(isLight() - light) < .002 && Math.abs(want() - u) < 5e-4 && V.every(s => Math.abs(s.p - s.goal) < .002);
   function frame(now) {
@@ -127,10 +128,19 @@ function create(fail) {
   addEventListener('pointerdown', e => { moved = 0; if (free(e)) drag = { id:e.pointerId, x:e.clientX, y:e.clientY, o:orb, m:0 }; }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (drag) { moved = drag.m; drag = null; } });
   addEventListener('click', e => { if (moved > 9 || !free(e)) return; const o = hitAt(e), s = o && owner(o); if (!s) return; if (!paused) s.o.tap(o); if (s === ships && o.userData.boat !== undefined) opt.onBoat?.(o.userData.boat); });
 
+  // Racci, balony nad trasou a delfíni, kteří občas vyskočí tam, kde zrovna není ostrov.
+  function life() {
+    birds.o = O.ptaci(); birds.air = Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); birds.pod = Q.delfini(); scene.add(birds.o.g, birds.air.g, birds.pod.g);
+  }
+  function jump() {
+    eu.setFromQuaternion(cam.quaternion, 'YXZ'); const clear = (x, z) => V.every(s => { if (!s.at) return true; const r = s === hero ? 19 : s === ships ? 13 : (s.r || 8) + 5, dx = s.at[0] - cam.position.x, dz = s.at[2] - cam.position.z, px = x - cam.position.x, pz = z - cam.position.z, D = Math.hypot(px, pz), k = clamp((dx * px + dz * pz) / D, 0, D); return Math.hypot(dx - px / D * k, dz - pz / D * k) > r; }) && [-6, 0, 6].every(o => !document.elementFromPoint(...at(x + Math.cos(eu.y) * o, z - Math.sin(eu.y) * o))?.closest('.sea-card,.sea-copy,.sea-panel,.sea-boat,nav')), at = (x, z) => { a3.set(x, 2.5, z).project(cam); return [clamp((a3.x + 1) / 2, .02, .98) * innerWidth, clamp((1 - a3.y) / 2, .02, .98) * innerHeight]; };
+    for (let i = 0; i < 24; i++) { const d = (tall ? 34 : 27) + Math.random() * 34, a = eu.y + (Math.random() - .5) * Math.min(1.25, cam.aspect * .62), x = cam.position.x - Math.sin(a) * d, z = cam.position.z - Math.cos(a) * d; if (clear(x, z)) return birds.pod.go(x, z, eu.y + (Math.random() - .5) * .7, Math.random() > .5 ? 1 : -1); }
+  }
+
   // Nejdřív se postaví to, co je vidět. Zbytek přibývá po jednom, aby se úvod nezasekával.
   const pause = ms => new Promise(r => setTimeout(r, ms)); let working = false;
   async function rest() {
-    if (working) return; working = true; built = false; const birdsUp = () => { if (birds.o) return; const l = light > .5 ? 1 : 0; begin(birds.env[l] = W.envFor(1, l), birds.mats); birds.tone = l; birds.o = O.ptaci(); scene.add(birds.o.g); };
+    if (working) return; working = true; built = false; const birdsUp = () => { if (birds.o) return; const l = light > .5 ? 1 : 0; begin(birds.env[l] = W.envFor(1, l), birds.mats); birds.tone = l; life(); };
     while (intro && T < 4.4 && want() < .25 && !dead) await pause(120); if (dead) return; birdsUp();
     for (let s; (s = V.filter(q => q.make && !q.o).sort((a, b) => Math.abs(V.indexOf(a) - want()) - Math.abs(V.indexOf(b) - want()))[0]);) { await new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 60)))(r, { timeout:want() > .25 ? 60 : 500 })); if (dead) return; build(s); try { await R.compileAsync(s.root, cam, scene); } catch {} dirty = 1; await pause(want() > .25 ? 20 : 160); }
     built = true; working = false; n = 0; slow = 16;
@@ -142,11 +152,11 @@ function create(fail) {
     pause(v) { paused = v; dirty = 1; wake(); }, hold(v) { held = v; dirty = 1; wake(); },
     async start() {
       const y = want(), first = V.filter(s => s.make).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y)).slice(0, 2); u = y; for (const s of first) build(s); if (!test && first.reduce((m, s) => m + s.ms, 0) < 140) for (const s of V.slice(0, 7)) { await pause(0); if (dead) return; build(s); } layout(); try { await R.compileAsync(scene, cam); } catch {} if (dead) return;
-      intro = !paused && u < .2; if (intro) { T = 0; hero.o.intro = 1; } light = isLight(); if (test) { begin(birds.env[light] = W.envFor(1, light), birds.mats); birds.tone = light; birds.o = O.ptaci(); scene.add(birds.o.g); for (const s of V) build(s); built = true; intro = false; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
+      intro = !paused && u < .2; if (intro) { T = 0; hero.o.intro = 1; } light = isLight(); if (test) { begin(birds.env[light] = W.envFor(1, light), birds.mats); birds.tone = light; life(); for (const s of V) build(s); built = true; intro = false; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
       live = true; const keep = paused; paused = false; draw(.001); paused = keep; dirty = 1; wake(); rest();
     },
   };
-  if (test) { R.info.autoReset = false; window.__uvod = { S, R, cam, draw, api, get V() { return V; }, get u() { return u; }, step(k) { for (let i = 0; i < k; i++) { t += .04; T += .04; U.t.value = t; V.forEach((s, j) => s.o && Math.abs(j - want()) < 1.1 && s.o.tick(t, .04)); sparks.tick(.04); smoke.tick(.04); } }, set intro(v) { intro = v; hero.o.intro = +v; T = 0; }, hide(v) { V.forEach(s => { if (s.o) s.o.g.visible = !v; }); birds.o.g.visible = !v; if (v) { hero.o.foam.forEach(q => { q[2] = q[3] = -3; }); ships.o.foam.forEach(q => { q[2] = q[3] = -3; }); } } }; }
+  if (test) { R.info.autoReset = false; window.__uvod = { birds, jump, S, R, cam, draw, api, get V() { return V; }, get u() { return u; }, step(k) { for (let i = 0; i < k; i++) { t += .04; T += .04; U.t.value = t; V.forEach((s, j) => s.o && Math.abs(j - want()) < 1.1 && s.o.tick(t, .04)); sparks.tick(.04); smoke.tick(.04); } }, set intro(v) { intro = v; hero.o.intro = +v; T = 0; }, hide(v) { V.forEach(s => { if (s.o) s.o.g.visible = !v; }); birds.o.g.visible = birds.air.g.visible = !v; if (v) { hero.o.foam.forEach(q => { q[2] = q[3] = -3; }); ships.o.foam.forEach(q => { q[2] = q[3] = -3; }); } } }; }
   return api;
 }
 

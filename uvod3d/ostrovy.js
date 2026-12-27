@@ -9,11 +9,11 @@ const show = (g, on) => { if (g.visible !== on) g.visible = on; };
 
 export function napis(at) {
   const g = new THREE.Group(), K = 5.4, total = Object.values(GLYFY).reduce((s, q) => s + q.w, 0), L = [], foam = []; let x = -total / 2;
-  const m = mat({ phys:1, vertexColors:true, roughness:.34, clearcoat:1, clearcoatRoughness:.12, emissive:'#ff3a00', emissiveIntensity:.05, envMapIntensity:.9 }, { rim:.7, self:.5 });
+  const m = mat({ phys:1, vertexColors:true, roughness:.3, clearcoat:1, clearcoatRoughness:.07, envMapIntensity:.62 }, { rim:.16, self:.4 });
   for (const ch of 'Jenda') {
     const path = new THREE.ShapePath(); for (const [o, ...a] of GLYFY[ch].d) o === 'M' ? path.moveTo(...a) : o === 'L' ? path.lineTo(...a) : o === 'Q' ? path.quadraticCurveTo(...a) : 0;
-    const geo = new THREE.ExtrudeGeometry(path.toShapes(false), { depth:.3, bevelEnabled:true, bevelThickness:.035, bevelSize:.02, bevelSegments:6, curveSegments:18 }), p = geo.attributes.position, col = [], a = new THREE.Color('#e02a00'), b = new THREE.Color('#ff8a1c'), e = new THREE.Color('#fff6dc'), k = new THREE.Color();
-    for (let i = 0; i < p.count; i++) { const y = clamp((p.getY(i) + .03) / .72, 0, 1); y < .3 ? k.lerpColors(a, b, y / .3) : k.lerpColors(b, e, smoothstep(y, .3, .74)); if (p.getY(i) < .045) k.multiplyScalar(.55); col.push(k.r, k.g, k.b); }
+    const geo = new THREE.ExtrudeGeometry(path.toShapes(false), { depth:.3, bevelEnabled:true, bevelThickness:.05, bevelSize:.03, bevelSegments:6, curveSegments:20 }), p = geo.attributes.position, nm = geo.attributes.normal, col = [], a = new THREE.Color('#c41400'), b = new THREE.Color('#ff5a00'), e = new THREE.Color('#ffd25a'), side = new THREE.Color('#7a1400'), edge = new THREE.Color('#fff3c8'), k = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { const y = clamp((p.getY(i) + .03) / .72, 0, 1); y < .38 ? k.lerpColors(a, b, y / .38) : k.lerpColors(b, e, smoothstep(y, .38, 1.02)); const z = Math.abs(nm.getZ(i)); if (z < .3) k.lerp(side, .72); else if (z < .94) k.lerp(edge, .55); if (p.getY(i) < .045) k.multiplyScalar(.6); col.push(k.r, k.g, k.b); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.translate(-GLYFY[ch].w / 2, 0, -.15); geo.scale(K, K, K); const o = mesh(geo, m); x += GLYFY[ch].w / 2; o.position.x = x * K; foam.push([x * K, 0, GLYFY[ch].w * K * .45, .9]); x += GLYFY[ch].w / 2; o.userData.i = L.length; g.add(o); L.push({ o, v:0, y:0, spin:0, up:0, wet:0 });
   }
   let T = 0, S = 1;

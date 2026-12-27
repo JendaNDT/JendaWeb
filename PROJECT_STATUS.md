@@ -1,3 +1,13 @@
+## 2026-12-27 — Dopilovaný vzhled 3D světa (čeká na nasazení)
+
+- **Nápis Jenda:** sytější přechod od zlaté po červenou, světlá zkosená hrana a tmavé boky, takže nesplývá s oblohou.
+- **Světlo:** paprsky slunce a měsíce, které zastiňují lodě a maják (`ray` v `efekty.js`, síla `shine.k` ve `svet.js`). Jemně teplejší světla a chladnější stíny.
+- **Moře:** vzdálené vlnky se už nerozpadají do tenkých čar, zblízka voda prosvítá, shora má víc kresby.
+- **Život:** občas vyskočí tři delfíni (jen tam, kde nejsou pod textem ani za ostrovem), nad trasou visí šest balonů.
+- **Přehled nad katalogem:** kamera se dívá na ostrovy zepředu, dřív byly vidět jejich zadní strany.
+- **Lišta:** nad scénou je průhledná, nad textem plná. **Karty** mají nádech barvy aplikace a při posouvání připlují a odplují.
+- Ověřeno v Chromiu se softwarovým kreslením: 1600 × 900 a mobil 390 px, tmavý i světlý režim. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
 ## 2026-12-27 — Ostrov pro každou aplikaci (nasazeno)
 
 - Let má všech 14 aplikací z katalogu, předtím jich mělo ostrov jen šest.

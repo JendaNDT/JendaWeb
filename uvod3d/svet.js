@@ -42,13 +42,14 @@ key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0
 Object.assign(key.shadow.camera, { left:-17, right:17, top:17, bottom:-17, near:1, far:90 });
 
 // d = místo na denní dráze, light = 0 tmavý režim, 1 světlý; mezi nimi se plynule přechází.
-const ca = c('#000'), cb = c('#000'), lerp = THREE.MathUtils.lerp, { DEFAULT_UP } = THREE.Object3D;
-export const mood = { light:0 };
+const ca = c('#000'), cb = c('#000'), warm = c('#ffe6c0'), lerp = THREE.MathUtils.lerp, { DEFAULT_UP } = THREE.Object3D;
+export const mood = { light:0 }, shine = { dir:new THREE.Vector3(), k:0, color:new THREE.Color() }; // shine = odkud a jak silně jdou paprsky
 export function setDay(d, light, focus, { yaw = 0, low = 1, far = 0 } = {}) {
   const i = Math.max(0, Math.min(DAY[0].length - 2, Math.floor(d))), k = d - i, [[a, b], [e, f]] = DAY.map(p => [p[i], p[i + 1]]), n = q => lerp(lerp(a[q], b[q], k), lerp(e[q], f[q], k), light), mix = (o, q) => o.copy(ca.lerpColors(a[q], b[q], k)).lerp(cb.lerpColors(e[q], f[q], k), light);
   for (const [q, s] of [['top', 'top'], ['mid', 'mid'], ['hor', 'hor'], ['deep', 'deep'], ['sunC', 'sun'], ['disc', 'disc']]) mix(P[q].value, s);
   const e0 = n('el'), el = (e0 > 0 ? e0 * low : e0) * Math.PI / 180, az = n('az') * Math.PI / 180; mood.light = light;
   P.sunD.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); P.sunI.value = n('sunI'); P.moonI.value = n('moon'); P.star.value = n('star'); P.aur.value = n('aur');
+  if (P.sunI.value > .15 && e0 > -1) { shine.dir.copy(P.sunD.value); shine.k = P.sunI.value * lerp(.3, .17, light); shine.color.copy(P.sunC.value).lerp(warm, .4); } else { shine.dir.copy(P.moonD.value); shine.k = P.moonI.value * .22; shine.color.set('#9fd8e8'); }
   if (!focus) return;
   // Hlavní světlo jde šikmo z boku a zezadu: dává tvar i dlouhé stíny.
   mix(key.color, 'key'); key.intensity = n('keyI'); key.position.set(-19, 24, -7).applyAxisAngle(DEFAULT_UP, yaw).add(focus); key.target.position.copy(focus);
@@ -105,12 +106,12 @@ p.y+=amp*h;g=vec3(amp*vec2(.22*cos(a)+.06*cos(b)+.068*cos(e),.186*cos(b)+.068*co
 vec3 W(vec2 p){return texture2D(wt,p).xyz*2.-1.;}
 void main(){vec3 e=cameraPosition-w;float d=length(e);vec3 V=e/d;vec2 p=w.xz;
 vec3 a=W(p*vec2(.014,.031)+t*vec2(.006,.009)),b=W(p*vec2(.043,.076)+t*vec2(-.013,.011)),f=W(p*.163+t*vec2(.026,-.021)),q4=W(p*.41-t*vec2(.04,.05));
-float nr=1./(1.+d*.02);vec2 n=a.xy*.42+b.xy*.46+f.xy*.46*(.35+nr)+q4.xy*.34*nr;float k=.34*(.8+amp)/(1.+d*.0045);
-vec3 N=normalize(vec3(-g.x-n.x*k,1.,-g.y-n.y*k)),Q=reflect(-V,N);Q.y=abs(Q.y)+.004;Q=normalize(Q);
+float nr=1./(1.+d*.02);float gz=1.-clamp(V.y*2.4,0.,1.);vec3 h=W(p*.092+vec2(-.3,.2)+t*vec2(-.012,-.016));vec2 n=a.xy*.4+b.xy*.42+h.xy*.34*(1.-gz*.7)+f.xy*.5*(.2+nr)+q4.xy*.4*nr*nr;float k=.32*(.8+amp)/(1.+d*mix(.002,.0125,gz));
+vec3 N=normalize(vec3(-g.x-n.x*k,1.,-g.y-n.y*k)),Q=reflect(-V,N);Q.y=abs(Q.y)+.004+.1*gz*smoothstep(6.,90.,d);Q=normalize(Q);
 float F=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 ref=sky(Q);
 if(refOn>.5){vec4 rc=refM*vec4(w.x,0.,w.z,1.);vec2 uv=rc.xy/rc.w,o=vec2(N.x*.075,N.z*.13)/(1.+d*.006);vec4 r=vec4(0.);
 for(int i=0;i<4;i++){float fi=float(i)-1.5;r+=texture2D(refl,clamp(uv+o*(1.+fi*.22)+vec2(0.,fi*.0045),.002,.998));}r*=.25;ref=ref*(1.-r.a)+r.rgb;}
-float crest=clamp(g.z*.28+a.z*.3+.35,0.,1.);vec3 body=mix(deep*.55,deep*1.5+vec3(0.,.035,.04),crest);body+=sunC*sunI*.09*crest*pow(max(dot(-V,sunD),0.),3.);
+float crest=clamp(g.z*.28+a.z*.2+(h.z*.26+f.z*.12*nr)*(1.-gz*.6)+.36,0.,1.);vec3 body=mix(deep*.6,deep*1.7+vec3(0.,.045,.05),crest);float thin=pow(clamp(g.z*.5+.2+n.y*.35,0.,1.),2.)*nr;body+=(deep*2.2+vec3(0.,.07,.07))*thin*.55;body+=sunC*sunI*.16*thin*pow(max(dot(-V,sunD)*.5+.5,0.),3.);
 float fo=0.,sh=0.,lace=texture2D(nt,p*.19+n*.05+t*.004).g*.6+texture2D(nt,p*.55-n*.03-t*.006).g*.4;
 for(int i=0;i<7;i++){vec2 c=p-isles[i].xy;float l=length(c);if(l<isles[i].z*1.7){float an=atan(c.y,c.x),s=isles[i].w,x=l-isles[i].z*(1.+.06*sin(an*3.+s)+.045*sin(an*5.+s*2.1)+.025*sin(an*9.+s*3.7));
 sh=max(sh,smoothstep(5.,-.4,x));float ph=x*1.05+t*.55+lace*1.6,roll=pow(.5+.5*sin(ph),5.)*smoothstep(4.6,.6,x);float edge=smoothstep(.95,.05,abs(x-.15-.22*sin(t*.7+an*2.)));fo=max(fo,max(edge*1.25,roll*.85));}}
