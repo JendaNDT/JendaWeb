@@ -1,3 +1,9 @@
+## 2026-12-27 — Návrh 3D podoby webu (jen ukázka)
+
+- Funkční ukázka v `tools/navrh-3d/`, na web se nenasazuje. Let nad mořem řízený posouváním: nápis Jenda ve vodě, dvě plachetnice s obaly alb, šest ostrovů s aplikacemi, od západu slunce přes noc k ránu. Popis a spuštění v `tools/navrh-3d/CTI-ME.md`.
+- Čeká na rozhodnutí autora: celý web takhle, jen úvod, nebo nic.
+- Ověřeno v Chromiu se softwarovým kreslením (počítač, mobil na výšku i na šířku, omezený pohyb, bez WebGL). Plynulost na skutečném telefonu nezkoušena.
+
 ## 2026-12-27 — Fyzika pastelkou odebrána z webu
 
 - Na žádost autora pryč z databáze (řádek `apps` id 29), záložního seznamu v `data.js`, katalogu, vyhledávání, filtrů, service workeru a hlaviček ve `vercel.json`. Soubory ke stažení a obrázky zůstávají v GitHubu, ale `.vercelignore` je na web nepustí.
