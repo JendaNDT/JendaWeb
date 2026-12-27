@@ -1,4 +1,4 @@
-## 2026-12-27 — Celý web ve 3D (čeká na nasazení)
+## 2026-12-27 — Celý web ve 3D (nasazeno)
 
 - **Let přes celou stránku:** nápis Jenda, dvě lodě s alby (hudba), šest ostrovů s aplikacemi, katalog nad celým souostrovím a nový maják u kontaktu. Kamera letí podle posouvání, svět zůstává i za katalogem, statistikami a formulářem.
 - **Ostrovy:** BomberMan, Škoda Racer, Živý sešit, Rovnice, Ostrov v oblacích, Paperlings. Na každý jde klepnout, karta vedle otevře podrobnosti aplikace. Zmizí-li aplikace z katalogu, let její ostrov vynechá.
