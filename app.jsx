@@ -399,7 +399,7 @@ function App() {
       <BackgroundFX />
       <Nav lang={lang} setLang={setLang} mode={tw.mode || 'auto'} setMode={(v) => setTweak('mode', v)} />
       <main>
-        <Hero lang={lang} onPlay={handlePlay} />
+        <Hero lang={lang} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
         <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
         <AppsSection lang={lang} onOpen={handleOpenAppModal} />
         <ComparisonSection lang={lang} />

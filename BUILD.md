@@ -19,6 +19,7 @@ node tests/lost-signal.cjs
 node tests/tower-defense.cjs
 node tests/rovnice.cjs
 node tests/catalog.cjs
+node tests/uvod3d.cjs
 ```
 
 `python3 build_jsx.py` remains a compatibility entry point and invokes the same
@@ -61,3 +62,13 @@ adding or replacing an icon, cover or screenshot, run `python3 tools/obrazky/zme
 (needs Pillow) and then the build. An image without a copy still works, only larger.
 Every newly published app also needs a category in `APP_CATEGORIES` in `shared.jsx`,
 otherwise it is missing from the catalog filters; `tests/catalog.cjs` checks this.
+
+The 3D intro is one module, `uvod3d/uvod3d.js`. The build minifies it into
+`site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; the `Hero`
+component loads it only after the page has finished loading. It imports the
+versioned `vendor/three-0.160.1.module.min.js`. The page first shows a still image
+(`uvod3d/*.webp`) with a text heading, and that is also what remains without WebGL,
+with reduced motion, with data saving on, or on a device that is too slow. After a
+visual change regenerate the stills: `node tools/uvod3d/snimky.cjs`, then
+`python3 tools/uvod3d/webp.py` (needs Playwright and Pillow), then run the build.
+`?uvodtest=0` to `?uvodtest=5` in the address starts a fixed quality step for screenshots.

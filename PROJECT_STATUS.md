@@ -1,9 +1,18 @@
+## 2026-12-27 — Nový 3D úvod webu (čeká na nasazení)
+
+- **Úvod:** přes celou obrazovku moře, ze kterého se vynoří nápis Jenda, a dvě lodě s obaly prvních dvou alb. Klepnutí na loď album otevře a pustí, klepnutí na písmeno ho nadhodí, tažením se scéna natočí. Texty, tlačítka a počty jsou pod nápisem. Hudba, aplikace a zbytek stránky se neměnily.
+- **Režimy:** tmavý má západ slunce, světlý ráno. Vlny na počítači reagují na hranou hudbu, na mobilu je to jen klidný pohyb.
+- **Načítání:** nejdřív obrázek moře s nadpisem (`uvod3d/*.webp`), 3D (asi 36 kB + knihovna three.js) až po načtení stránky. Obrázek zůstane při omezeném pohybu, šetření dat, bez WebGL nebo na příliš pomalém zařízení. Pohyb jde vypnout tlačítkem vpravo dole.
+- **Kvalita:** šest stupňů, nejvyšší kreslí plné 4K, při pomalém běhu se sama sníží (`LV` v `uvod3d/uvod3d.js`).
+- **Soubory:** `uvod3d/uvod3d.js` scéna, `Hero` v `nav-hero.jsx`, styly `.sea-*` v `index.html`, `tools/uvod3d/` výroba obrázků, `tests/uvod3d.cjs` test. Postup je v `BUILD.md`.
+- Ověřeno v Chromiu se softwarovým kreslením: 1920 × 1080, 2560 × 1440, 3840 × 2160, notebook, tablet, mobil na výšku i na šířku, česky a anglicky, ztráta grafiky, omezený pohyb. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
 ## 2026-12-27 — Návrh 3D podoby webu (jen ukázka)
 
 - Funkční ukázka v `tools/navrh-3d/`, na web se nenasazuje. Let nad mořem řízený posouváním: nápis Jenda se vynoří z vody, dvě plachetnice s obaly alb, šest ostrovů s aplikacemi, od západu slunce přes noc k ránu. Popis a spuštění v `tools/navrh-3d/CTI-ME.md`.
 - Druhá verze ve vyšší kvalitě: stíny, odrazy ve vodě, záře, polární záře, nové modely, otáčení scény tažením, lišta zastávek a načítání s průběhem.
 - Rozlišení: texty rostou s obrazovkou, scéna se kreslí až v plném 4K a při pomalém běhu sama ubírá (`LV` v `scena.js`).
-- Čeká na rozhodnutí autora: celý web takhle, jen úvod, nebo samostatná stránka.
+- Autor vybral jen úvod, katalog zůstává pod ním (viz výše).
 - Ověřeno v Chromiu se softwarovým kreslením: 1920 × 1080, 2560 × 1440, 3840 × 2160 (i měřítko 150 %), 3440 × 1440, mobil na výšku i na šířku, omezený pohyb, bez WebGL. Plynulost na skutečné grafické kartě a telefonu nezkoušena.
 
 ## 2026-12-27 — Fyzika pastelkou odebrána z webu

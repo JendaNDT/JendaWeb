@@ -17,14 +17,18 @@ function outputs() {
   const assets = {};
   for (const [name, content] of [['app', compiled], ['data', read('data.js')], ['supabase-data', read('supabase-data.js')]]) assets['site-assets/' + name + '.' + hash(content) + '.js'] = content;
   const names = Object.keys(assets);
+  // 3D úvod je samostatný modul: stahuje se až po stránce, proto není v PWA shellu.
+  const sea = Babel.transform(read('uvod3d/uvod3d.js'), {sourceType:'module', comments:false, compact:true, minified:true}).code + '\n';
+  const stills = fs.readdirSync(path.join(root, 'uvod3d')).filter(name => name.endsWith('.webp')).sort().map(name => name + hash(fs.readFileSync(path.join(root, 'uvod3d', name))));
+  const seaUrl = 'site-assets/uvod3d.' + hash(sea) + '.js'; assets[seaUrl] = sea;
   const boot = read('boot.js');
   const htmlPattern = /<!-- site-runtime:start -->[\s\S]*?<!-- site-runtime:end -->/;
   const swPattern = /\/\/ site-runtime:start[\s\S]*?\/\/ site-runtime:end/;
   const htmlBase = replaceBlock(read('index.html'), htmlPattern, '<!-- site-runtime:start --><!-- site-runtime:end -->');
   const swBase = replaceBlock(read('sw.js'), swPattern, '// site-runtime:start\n// site-runtime:end');
   // Include HTML, worker and startup code so CSS/loader-only changes also update the PWA cache.
-  const version = 'jw-v109-' + hash(JSON.stringify([assets, boot, htmlBase, swBase]));
-  const runtime = '<!-- site-runtime:start -->\n  <meta name="jw-release" content="' + version + '">\n  <script>\n' + boot.replace(/<\/script/gi, '<\\/script') + '</script>\n' +
+  const version = 'jw-v109-' + hash(JSON.stringify([assets, boot, htmlBase, swBase, stills]));
+  const runtime = '<!-- site-runtime:start -->\n  <meta name="jw-release" content="' + version + '">\n  <meta name="jw-uvod3d" content="/' + seaUrl + '">\n  <script>\n' + boot.replace(/<\/script/gi, '<\\/script') + '</script>\n' +
     [names[1], names[2], names[0]].map(name => '  <script src="/' + name + '" data-jw-required defer></script>').join('\n') + '\n  <!-- site-runtime:end -->';
   return {
     ...assets,
@@ -46,7 +50,7 @@ function build(check = false) {
   }
   // Only our generated files; never touch application assets or other scopes.
   if (!check) for (const name of fs.readdirSync(path.join(root, 'site-assets'))) {
-    if (/^(app|data|supabase-data)\.[a-f0-9]{16}\.js$/.test(name) && !Object.hasOwn(result, 'site-assets/' + name)) fs.unlinkSync(path.join(root, 'site-assets', name));
+    if (/^(app|data|supabase-data|uvod3d)\.[a-f0-9]{16}\.js$/.test(name) && !Object.hasOwn(result, 'site-assets/' + name)) fs.unlinkSync(path.join(root, 'site-assets', name));
   }
   return result;
 }

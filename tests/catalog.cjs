@@ -52,7 +52,7 @@ for (const src of copies) {
   assert(file.length < fs.statSync(path.join(root, src)).size * 0.7, webp + ' nešetří místo');
 }
 assert.equal(get('webImage')('/novy/obrazek.png'), '/novy/obrazek.png', 'neznámý obrázek zůstane beze změny');
-const html = read('index.html'); for (const m of html.matchAll(/hero-sleeve-\d"><img src="([^"]+)"/g)) assert(m[1].endsWith('.webp') && exists(m[1]), m[1]);
+const html = read('index.html');
 for (const m of read('sw.js').matchAll(/'(\/icons\/[^']+)'/g)) assert(exists(m[1]), m[1]);
 assert(html.includes('.field-err:empty { background: transparent; }')); assert.equal(walk(ctx.SocialIco({ id:'facebook' }))[0].type, 'svg');
 

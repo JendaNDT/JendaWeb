@@ -65,6 +65,8 @@
   <!-- Zachycení nabídky instalace co nejdřív (než se připojí React) -->
   <script>
     (function () {
+      // Barevný režim hned, ať ve světlém režimu neproblikne večerní moře.
+      try { document.documentElement.dataset.mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; } catch (_) {}
       window.__jwBIP = null;
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault(); window.__jwBIP = e;
@@ -548,33 +550,72 @@
 
     /* Creative studio — artwork, quiet surfaces, real product previews. */
     .studio-section { padding:72px 32px; position:relative; isolation:isolate; }
-    .studio-hero { min-height:760px; padding:140px 40px 90px; position:relative; overflow:hidden; display:flex; align-items:center; }
-    .studio-hero { isolation:isolate; }
-    .studio-section::before, .studio-hero::before {
+    .studio-section::before {
       content:''; position:absolute; z-index:-1; pointer-events:none;
       top:0; left:0; width:100%; height:620px; max-height:100%;
       background:radial-gradient(ellipse at 50% 18%, var(--depth-spot), transparent 68%);
       mask-image:linear-gradient(180deg, transparent, #000 22%, #000 62%, transparent);
     }
-    .hero-layout { max-width:1200px; margin:auto; width:100%; display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:64px; }
-    .hero-copy { min-width:0; position:relative; z-index:1; }
-    .hero-name { font-size:clamp(70px,8.8vw,116px) !important; letter-spacing:-0.055em !important; }
-    .hero-description { margin:0 0 30px !important; font-weight:400 !important; max-width:440px !important; }
-    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
-    .hero-actions > * { padding:13px 21px !important; }
-    .hero-stats { display:flex; gap:34px; margin-top:40px; flex-wrap:wrap; }
-    .hero-stats > a { text-align:left !important; }
-    .hero-stats > a > div:first-child { font-size:27px !important; }
-    .hero-stats > a > div:last-child { font-size:11px !important; }
-    .hero-sleeves { position:relative; height:470px; min-width:0; }
-    .hero-sleeve { position:absolute; display:block; width:69%; padding:9px; background:#e5dfd1; color:#252720; box-shadow:0 20px 60px #0005; transition:transform .3s ease; }
-    .hero-sleeve img { width:100%; height:auto; aspect-ratio:1; object-fit:cover; display:block; }
-    .hero-sleeve > span { display:flex; justify-content:space-between; align-items:center; padding:9px 4px 2px; font-size:13px; }
-    .hero-sleeve-1 { top:0; left:0; transform:rotate(-7deg); }
-    .hero-sleeve-2 { top:100px; width:63%; right:-4px; transform:rotate(8deg); }
-    .hero-sleeve:hover { transform:translateY(-6px) rotate(0); z-index:2; }
-    .hero-art-note { position:absolute; bottom:-18px; left:0; font-size:12px; color:var(--muted); letter-spacing:.04em; }
-    .studio-hero .scroll-cue { animation:none !important; bottom:16px !important; }
+    /* Úvod: moře, 3D nápis a lodě s alby. Obrázek je hned, živá scéna se přes něj prolne. */
+    .sea-hero { position:relative; isolation:isolate; height:100svh; min-height:600px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:clamp(16px,min(1.02vw,1.86vh),34px); color:#fdf6ea; }
+    .sea-stage { position:absolute; inset:0; z-index:-1; background:#3a2230 url(/uvod3d/vecer-sirka.webp) center/cover; }
+    html[data-mode="light"] .sea-stage { background:#6fb0cf url(/uvod3d/rano-sirka.webp) center/cover; }
+    @media (max-aspect-ratio:19/20) {
+      .sea-stage { background-image:url(/uvod3d/vecer-vyska.webp); }
+      html[data-mode="light"] .sea-stage { background-image:url(/uvod3d/rano-vyska.webp); }
+    }
+    .sea-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity 1.1s ease; touch-action:pan-y; }
+    .is-live .sea-canvas { opacity:1; }
+    .sea-hero::before, .sea-hero::after { content:''; position:absolute; left:0; right:0; pointer-events:none; }
+    .sea-hero::before { top:0; height:120px; background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 45%,transparent) 55%,transparent); }
+    .sea-hero::after { bottom:0; height:9svh; background:linear-gradient(transparent,var(--bg)); }
+    .sea-name { position:absolute; top:40%; left:50%; margin:0; transform:translate(-50%,-50%); font:800 min(12.4vw,32svh)/.9 'Syne',sans-serif; letter-spacing:-.02em; background:linear-gradient(#fff6dc 25%,#ff8a1c 72%,#e23a06); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; pointer-events:none; transition:opacity .55s ease,transform .7s ease-in; }
+    .is-live .sea-name { opacity:0; transform:translate(-50%,-10%); }
+    .sea-copy { position:relative; z-index:1; width:min(42em,100%); padding:2.2em 1.5em calc(9svh + .3em); text-align:center; pointer-events:none; }
+    .sea-copy::before { content:''; position:absolute; z-index:-1; inset:-12% -14% 0; background:radial-gradient(closest-side,rgba(5,15,25,.74) 25%,rgba(5,15,25,0)); }
+    html[data-mode="light"] .sea-copy::before { background:radial-gradient(closest-side,rgba(3,44,66,.66) 25%,rgba(3,44,66,0)); }
+    .sea-copy a, .sea-copy button { pointer-events:auto; }
+    .sea-tag { margin:0; font-size:.8em; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#ffd79c; text-shadow:0 1px 8px rgba(4,12,20,.9); }
+    html[data-mode="light"] .sea-tag { color:#fff0cc; }
+    .sea-desc { margin:.55em auto 0; max-width:29em; font-size:1.16em; line-height:1.5; text-wrap:balance; text-shadow:0 1px 10px rgba(4,12,20,.8); }
+    .sea-actions { display:flex; gap:.7em; flex-wrap:wrap; justify-content:center; margin-top:1.15em; }
+    .sea-actions > * { font-size:.97em !important; padding:.8em 1.45em !important; min-height:44px; }
+    .sea-actions > :first-child { background:linear-gradient(#ff9236,#f56a0c) !important; color:#190b02 !important; border-color:#ff9a45 !important; }
+    .sea-actions > :last-child { background:rgba(8,15,24,.62) !important; color:#fdf6ea !important; border-color:rgba(253,246,234,.34) !important; }
+    .sea-actions > :last-child:hover { border-color:#ffcf8a !important; }
+    .sea-stats { display:flex; justify-content:center; flex-wrap:wrap; gap:.2em 1.7em; margin-top:.7em; font-size:.95em; }
+    .sea-stats a { display:inline-flex; align-items:baseline; gap:.4em; min-height:44px; padding-top:.75em; text-shadow:0 1px 10px rgba(4,12,20,.8); }
+    .sea-stats a:hover { color:#ffcf8a; }
+    .sea-stats strong { font:800 1.35em/1 'Syne',sans-serif; color:#ffb347; font-variant-numeric:tabular-nums; }
+    .sea-boat { position:absolute; top:0; left:0; z-index:1; display:inline-flex; align-items:center; gap:.45em; min-height:40px; padding:.45em 1em .45em .75em; border-radius:99px; font-size:.88em; font-weight:600; white-space:nowrap; color:#fdf6ea; background:rgba(8,15,24,.66); border:1px solid rgba(253,246,234,.26); opacity:0; visibility:hidden; transition:opacity .5s ease,background .2s ease,visibility .5s; }
+    .sea-boat svg { width:1.15em; height:1.15em; }
+    .is-live .sea-boat.is-on { opacity:1; visibility:visible; }
+    .sea-boat:hover { background:#f97316; color:#190b02; }
+    .sea-pause { position:absolute; z-index:2; right:max(16px,2vw); bottom:max(18px,3svh); width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:#fdf6ea; background:rgba(8,15,24,.62); border:1px solid rgba(253,246,234,.26); }
+    .sea-pause:hover { border-color:#ffcf8a; color:#ffcf8a; }
+    .sea-hero :focus-visible { outline:3px solid #ffcf8a; outline-offset:3px; }
+    @media (max-aspect-ratio:19/20) {
+      .sea-hero { font-size:clamp(16px,2.1vw,28px); }
+      .sea-name { top:37.5%; font-size:17.2vw; }
+      .sea-copy { padding-bottom:calc(6svh + .4em); }
+      .sea-hero::after { height:7svh; }
+      .sea-stats { gap:.2em 1.15em; }
+      .sea-pause { right:12px; bottom:10px; }
+    }
+    @media (max-height:520px) and (min-aspect-ratio:19/20) {
+      .sea-hero { min-height:340px; font-size:14px; }
+      .sea-tag, .sea-stats { display:none; }
+      .sea-copy { padding:1em 1em 1.6em; }
+      .sea-desc { font-size:1em; max-width:40em; }
+      .sea-actions { margin-top:.6em; }
+      .sea-hero::after { height:5svh; }
+    }
+    .site-nav:not(.is-scrolled) .nav-link { color:var(--text) !important; }
+    @media (min-width:3000px) { .sea-pause { width:64px; height:64px; } }
+    @media (max-width:640px) {
+      .site-nav:not(.is-scrolled) { background:transparent !important; backdrop-filter:none !important; }
+      .sea-hero::before { height:150px; background:linear-gradient(color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent); }
+    }
     .albums-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; margin-bottom:46px; }
     .album-card { min-width:0; }
     .album-cover-button { width:100%; aspect-ratio:1; display:block; border-radius:12px; overflow:hidden; position:relative; background:var(--card); border:1px solid var(--border); cursor:pointer; }
@@ -688,34 +729,13 @@
       .app-sheen:hover::after,.app-showcase:hover .app-stage::before,.app-study:hover::before { opacity:1; }
       .app-sheen:hover .app-card-action > span:last-child { transform:translate(3px,-3px); }
     }
-    .app-card:focus-visible, .album-cover-button:focus-visible, .hero-sleeve:focus-visible { outline:3px solid var(--a1); outline-offset:5px; }
+    .app-card:focus-visible, .album-cover-button:focus-visible { outline:3px solid var(--a1); outline-offset:5px; }
     .mesh-orb { animation:none; }
     @media (max-width:1000px) {
-      .studio-hero { padding-left:28px; padding-right:28px; min-height:720px; }
-      .hero-layout { gap:30px; }
-      .hero-sleeves { height:390px; }
-      .hero-sleeve-2 { top:95px; }
-      .hero-art-note { bottom:-14px; }
-      .hero-actions { gap:10px; }
-      .hero-actions > * { padding:12px 17px !important; font-size:14px !important; }
       .app-card-body { padding:20px; }
     }
     @media (max-width:760px) {
-      .studio-section::before, .studio-hero::before { opacity:0.7; }
-      .studio-hero { padding:140px 24px 54px; min-height:0; }
-      .hero-layout { grid-template-columns:1fr; gap:44px; }
-      .hero-copy { text-align:center; }
-      .hero-name { font-size:clamp(48px,16.6vw,112px) !important; }
-      .hero-description { margin:0 auto 26px !important; }
-      .hero-actions,.hero-stats { justify-content:center; }
-      .hero-stats { margin-top:30px; }
-      .hero-stats > a { text-align:center !important; }
-      .hero-sleeves { height:420px; max-width:410px; width:100%; margin:0 auto; }
-      .hero-sleeve { width:59%; }
-      .hero-sleeve-1 { left:6%; }
-      .hero-sleeve-2 { right:6%; top:80px; width:59%; }
-      .hero-art-note { bottom:-2px; text-align:center; width:100%; }
-      .studio-hero .scroll-cue { display:none !important; }
+      .studio-section::before { opacity:0.7; }
       .studio-section { padding:52px 20px; }
       .albums-grid { gap:24px; }
       .album-heading { display:block; }
@@ -725,8 +745,6 @@
       .app-stage { height:290px; }
     }
     @media (max-width:480px) {
-      .hero-sleeves { height:calc(65vw + 120px); }
-      .hero-stats { gap:30px; }
       .albums-grid { grid-template-columns:1fr; gap:38px; }
       .album-cover-button { max-height:460px; }
       .album-heading { display:flex; }
@@ -740,7 +758,7 @@
       html { scroll-behavior:auto; }
       .fade-up { transition:none !important; }
       .album-playing .album-play,.brand-motion { animation:none !important; }
-      .hero-sleeve,.album-cover-button > img,.album-play,.app-card,.app-stage img { transition:none !important; }
+      .album-cover-button > img,.album-play,.app-card,.app-stage img { transition:none !important; }
       .album-cover-button:hover > img,.app-card:hover { transform:none; }
       .app-showcase:hover .app-stage img,.app-showcase:focus-visible .app-stage img { transform:none !important; }
       .app-sheen::after,.app-showcase .app-stage::before,.app-study::before,.app-card-action > span:last-child { transition:none !important; }
@@ -857,7 +875,6 @@
       .nav-settings { margin-left:auto; }
       .app-gallery-slide { height:auto !important; aspect-ratio:16 / 10; }
       section[id], #tracks { scroll-margin-top:116px; }
-      #hero { padding-top:132px !important; }
       .app-detail { max-height:90dvh !important; }
       .app-detail-scroll { padding:18px !important; max-height:calc(90dvh - 2px) !important; }
       #app-detail-title { font-family:'DM Sans',sans-serif !important; font-size:18px !important; }
@@ -1027,20 +1044,14 @@
         <div style="padding: 4px 11px; border-radius: 6px; font-size: 13px; font-weight: 700; background: transparent; color: var(--muted); border: 1px solid var(--border);">EN</div>
       </div>
     </nav>
-    <section class="studio-hero" aria-label="Načítání webu">
-      <div class="hero-layout">
-        <div class="hero-copy">
-          <div style="color:var(--a1); font-size:12px; letter-spacing:.14em; margin-bottom:36px;">VIBE CODER & AI MUSIC</div>
-          <h1 class="hero-name" style="font-family:'Syne',sans-serif; font-weight:800; line-height:.88; margin-bottom:32px;">Jenda</h1>
-          <p class="hero-description" style="font-size:20px; color:var(--muted); line-height:1.65;">Tvořím experimentální elektronickou hudbu pomocí AI — a k tomu vlastní appky.</p>
-          <div class="hero-actions"><a href="#tracks" style="background:var(--a1); color:var(--bg); border-radius:50px;">Poslechnout hudbu</a><a href="#apps" style="border:1px solid var(--border); border-radius:50px;">Prozkoumat aplikace</a></div>
-          <div class="hero-stats" style="color:var(--muted); font-size:13px;">Načítám tvorbu…</div>
-        </div>
-        <div class="hero-sleeves" aria-hidden="true">
-          <div class="hero-sleeve hero-sleeve-1"><img src="/artwork/relax-v1.webp" alt="" width="1024" height="1024"><span><strong>Relax</strong>↗</span></div>
-          <div class="hero-sleeve hero-sleeve-2"><img src="/artwork/celtic-code-v1.webp" alt="" width="1024" height="1024"><span><strong>Celtic Code</strong>↗</span></div>
-          <div class="hero-art-note">Vlastní hudba. Vlastní svět.</div>
-        </div>
+    <section class="sea-hero" aria-label="Načítání webu">
+      <div class="sea-stage"></div>
+      <h1 class="sea-name">Jenda</h1>
+      <div class="sea-copy">
+        <p class="sea-tag">Vibe coder &amp; AI hudebník</p>
+        <p class="sea-desc">Tvořím experimentální elektronickou hudbu pomocí AI — a k tomu vlastní appky.</p>
+        <div class="sea-actions"><a href="#tracks" style="display:inline-flex; align-items:center; font-weight:600; border-radius:50px; border:1px solid;">Poslechnout hudbu</a><a href="#apps" style="display:inline-flex; align-items:center; font-weight:600; border-radius:50px; border:1px solid;">Prozkoumat aplikace</a></div>
+        <div class="sea-stats" style="min-height:44px; align-items:center;">Načítám tvorbu…</div>
       </div>
     </section>
     <div class="boot-basics">
@@ -1062,7 +1073,8 @@
     }
   </script>
   <!-- site-runtime:start -->
-  <meta name="jw-release" content="jw-v109-5ef1ecd399378167">
+  <meta name="jw-release" content="jw-v109-fe0154df730a2b09">
+  <meta name="jw-uvod3d" content="/site-assets/uvod3d.22d7fec18883e7bb.js">
   <script>
 // Small startup guard, embedded into HTML by build_site.cjs (no extra request).
 (() => {
@@ -1109,7 +1121,7 @@
 </script>
   <script src="/site-assets/data.58856746d9a2a1cf.js" data-jw-required defer></script>
   <script src="/site-assets/supabase-data.4d8170e487cb9876.js" data-jw-required defer></script>
-  <script src="/site-assets/app.6ba016f3092e66e8.js" data-jw-required defer></script>
+  <script src="/site-assets/app.002dbcf334da2ef3.js" data-jw-required defer></script>
   <!-- site-runtime:end -->
 </body>
 </html>

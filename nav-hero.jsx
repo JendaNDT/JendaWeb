@@ -82,6 +82,8 @@ function BackgroundFX() {
       } catch (e) { return null; }
     }
     function draw() {
+      // Celou obrazovku zakrývá moře v úvodu: částice pod ním nejsou vidět, šetří se výkon.
+      if (window.__jwHeroCovers) { if (running) raf = requestAnimationFrame(draw); return; }
       t += 0.016; frame++;
       if (frame % 45 === 0) sampleTheme();
       ctx.clearRect(0,0,W,H);
@@ -280,7 +282,7 @@ function Nav({ lang, setLang, mode, setMode }) {
   ];
 
   return (
-    <nav className="site-nav" aria-label={lang === 'cs' ? 'Hlavní navigace' : 'Main navigation'} style={s.nav}>
+    <nav className={`site-nav${scrolled ? ' is-scrolled' : ''}`} aria-label={lang === 'cs' ? 'Hlavní navigace' : 'Main navigation'} style={s.nav}>
       <a href="#hero" className="brand-motion" style={s.logo} onClick={onLogoTap}>jenda.cool</a>
       <div className="nav-desktop" style={{ display:'flex', gap:36, alignItems:'center' }}>
         {links.map(l => {
@@ -318,7 +320,42 @@ function Nav({ lang, setLang, mode, setMode }) {
   );
 }
 
-function Hero({ lang, onPlay }) {
+// 3D scéna úvodu (uvod3d/uvod3d.js) se stahuje až po načtení stránky. Když ji zařízení
+// neumí, nestíhá, šetří data nebo má omezený pohyb, zůstane obrázek moře s nadpisem.
+function loadSea() {
+  if (window.__jwSea) return window.__jwSea;
+  const url = document.querySelector('meta[name="jw-uvod3d"]')?.content;
+  const skip = !url || navigator.connection?.saveData || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.__jwSea = skip ? Promise.reject(new Error('still image')) : new Promise(done => {
+    const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(done, { timeout:1500 });
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once:true });
+  }).then(() => import(url));
+  window.__jwSea.catch(() => {});
+  return window.__jwSea;
+}
+const SEA_PAUSE_KEY = 'jw_sea_paused';
+
+function Hero({ lang, onPlay, onOpenAlbum }) {
+  const cs = lang === 'cs';
+  const albums = publishedAlbums().slice(0, 2);
+  const stage = __useRef_nh(null), labels = __useRef_nh([]), sea = __useRef_nh(null), open = __useRef_nh(null);
+  const [live, setLive] = __useState_nh(false);
+  const [paused, setPaused] = __useState_nh(() => { try { return localStorage.getItem(SEA_PAUSE_KEY) === '1'; } catch { return false; } });
+  open.current = i => { if (albums[i]) onOpenAlbum(albums[i], labels.current[i]); };
+
+  __useEffect_nh(() => {
+    const el = stage.current; let gone = false;
+    loadSea().then(m => gone ? null : m.mount(el, {
+      albums:albums.map(a => albumArt(a)), labels:labels.current, paused,
+      onBoat:i => open.current(i), onLive:() => { if (!gone) setLive(true); }, onFail:() => { if (!gone) setLive(false); },
+    })).then(api => { sea.current = api; if (gone) api?.detach(el); }).catch(() => {});
+    return () => { gone = true; sea.current?.detach(el); };
+  }, []);
+
+  const togglePause = () => {
+    const next = !paused; setPaused(next); sea.current?.pause(next);
+    try { localStorage.setItem(SEA_PAUSE_KEY, next ? '1' : '0'); } catch {}
+  };
   const playFeatured = () => {
     const tracks = (window.TRACKS_DATA || []).filter(isPlayableTrack);
     const featured = tracks[0];
@@ -326,87 +363,44 @@ function Hero({ lang, onPlay }) {
     scrollToSection('tracks');
   };
   return (
-    <section id="hero" className="studio-hero">
-      <div className="hero-layout">
-      <div className="hero-copy">
-        <div style={{
-          display:'inline-flex', alignItems:'center', gap:8,
-          fontSize:12, fontWeight:600, letterSpacing:'0.14em', textTransform:'uppercase',
-          color:'var(--a1)', padding:'7px 18px', borderRadius:30,
-          border:'1px solid color-mix(in srgb, var(--a1) 40%, transparent)',
-          background:'color-mix(in srgb, var(--a1) 8%, transparent)',
-          marginBottom:36,
-        }}>
-          {tx(lang, 'hero_tag')}
-        </div>
-
-        <h1 className="hero-name brand-motion" style={{
-          fontFamily:"'Syne', sans-serif",
-          fontSize:'clamp(48px, 16vw, 160px)',
-          fontWeight:800, lineHeight:0.88,
-          letterSpacing:'-0.05em',
-          WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text',
-          marginBottom:32,
-        }}>
-          Jenda
-        </h1>
-
-        <p className="hero-description" style={{
-          fontSize:'clamp(16px, 2.2vw, 20px)', color:'var(--muted)',
-          maxWidth:500, margin:'0 auto 52px', lineHeight:1.65, fontWeight:300,
-        }}>
-          {tx(lang, 'hero_desc')}
-        </p>
-
-        <div className="hero-actions">
+    <section id="hero" className={`sea-hero${live ? ' is-live' : ''}`}>
+      <div className="sea-stage" ref={stage} aria-hidden="true" />
+      <h1 className="sea-name">Jenda</h1>
+      {albums.map((album, i) => (
+        <button key={album.id} type="button" className="sea-boat" ref={el => { labels.current[i] = el; }}
+          aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`} onClick={() => open.current(i)}>
+          <PlayIco />{album.title}
+        </button>
+      ))}
+      <div className="sea-copy">
+        <p className="sea-tag">{tx(lang, 'hero_tag')}</p>
+        <p className="sea-desc">{tx(lang, 'hero_desc')}</p>
+        <div className="sea-actions">
           <Btn primary onClick={playFeatured}>{tx(lang, 'cta_music')}</Btn>
           <Btn href="#apps" outline>{tx(lang, 'cta_apps')}</Btn>
         </div>
-
-        <div className="hero-stats">
+        <div className="sea-stats">
           {[
             (() => {
               const count = (window.APPS_DATA || []).filter(isLiveApp).length;
-              const lbl = lang === 'cs'
+              const lbl = cs
                 ? (count >= 1 && count <= 4 ? 'aplikace' : 'aplikací')
                 : (count === 1 ? 'app' : 'apps');
-              return { num: count, suffix: '', lbl, href: '#apps' };
+              return { num: count, lbl, href: '#apps' };
             })(),
-            { num:(window.TRACKS_DATA||[]).filter(isPlayableTrack).length, suffix:'', lbl: tx(lang,'stat_tracks'), href:'#tracks' },
-            { num:publishedAlbums().length, suffix:'', lbl: lang === 'cs' ? (publishedAlbums().length === 1 ? 'album' : publishedAlbums().length >= 2 && publishedAlbums().length <= 4 ? 'alba' : 'alb') : tx(lang,'stat_albums'), href:'#music' },
-          ].map(({ num, suffix, lbl, href }) => {
+            { num:(window.TRACKS_DATA||[]).filter(isPlayableTrack).length, lbl: tx(lang,'stat_tracks'), href:'#tracks' },
+            { num:publishedAlbums().length, lbl: cs ? (publishedAlbums().length === 1 ? 'album' : publishedAlbums().length >= 2 && publishedAlbums().length <= 4 ? 'alba' : 'alb') : tx(lang,'stat_albums'), href:'#music' },
+          ].map(({ num, lbl, href }) => {
             const [r, v] = useCountUp(num);
-            return (
-              <a key={lbl} ref={r} href={href} style={{ textAlign:'center', display:'block', transition:'transform 0.2s', cursor:'pointer' }}
-                 onMouseEnter={e => e.currentTarget.style.transform='translateY(-3px)'}
-                 onMouseLeave={e => e.currentTarget.style.transform='none'}>
-                <div style={{ fontFamily:"'Syne',sans-serif", fontSize:38, fontWeight:800, color:'var(--a1)', lineHeight:1, fontVariantNumeric:'tabular-nums' }}>
-                  {Math.round(v)}{suffix}
-                </div>
-                <div style={{ fontSize:12, color:'var(--muted)', textTransform:'uppercase', letterSpacing:'0.12em', marginTop:6 }}>{lbl}</div>
-              </a>
-            );
+            return <a key={href} ref={r} href={href}><strong>{Math.round(v)}</strong> {lbl}</a>;
           })}
         </div>
       </div>
-
-      <div className="hero-sleeves" aria-label={lang === 'cs' ? 'Moje alba' : 'My albums'}>
-        {publishedAlbums().slice(0, 2).map((album, i) => (
-          <a className={`hero-sleeve hero-sleeve-${i + 1}`} href="#music" key={album.id}>
-            <img src={albumArt(album)} alt={album.title} width="1024" height="1024" decoding="async" />
-            <span><strong>{album.title}</strong><span aria-hidden="true">↗</span></span>
-          </a>
-        ))}
-        <div className="hero-art-note">{lang === 'cs' ? 'Vlastní hudba. Vlastní svět.' : 'My music. My world.'}</div>
-      </div>
-      </div>
-      <a href="#music" className="scroll-cue" aria-label="Scroll" style={{
-        position:'absolute', bottom:30, left:'50%', transform:'translateX(-50%)',
-        zIndex:1, color:'var(--muted)', display:'flex',
-        animation:'scrollBob 2.2s ease-in-out infinite',
-      }}>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M7 10l5 5 5-5"/></svg>
-      </a>
+      {live && <button type="button" className="sea-pause" aria-pressed={paused} onClick={togglePause}
+        aria-label={paused ? (cs ? 'Spustit pohyb moře' : 'Resume the sea animation') : (cs ? 'Zastavit pohyb moře' : 'Pause the sea animation')}
+        title={paused ? (cs ? 'Spustit pohyb' : 'Resume motion') : (cs ? 'Zastavit pohyb' : 'Pause motion')}>
+        {paused ? <PlayIco /> : <PauseIco />}
+      </button>}
     </section>
   );
 }
