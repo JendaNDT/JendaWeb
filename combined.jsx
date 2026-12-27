@@ -1625,6 +1625,7 @@ Object.assign(window, { Nav, Hero, BackgroundFX });
 const { useState: __useS, useEffect: __useE, useLayoutEffect: __useL, useMemo: __useM, useCallback: __useC, useRef: __useR } = React;
 
 const APP_VISUALS = {
+  'zivy-sesit': { src:'/screenshots/zivy-sesit-0.18/stroj.jpg', kind:'landscape', cs:'Nakresli to a pusť to.', en:'Draw it and set it going.' },
   'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
   rocker: { src:'/screenshots/rocker/metronome-desktop-v1.jpg', kind:'desktop', cs:'Metronom pro tvoje cvičení.', en:'A metronome for your practice.' },
@@ -1640,6 +1641,12 @@ const APP_VISUALS = {
 
 // Captions follow the image URL, including when a catalog changes its order.
 const APP_SCREENSHOT_CAPTIONS = {
+  '/screenshots/zivy-sesit-0.18/mapa.jpg': { cs:'Mapa se všemi devíti třídami a volným kreslením.', en:'The map with all nine grades and free drawing.' },
+  '/screenshots/zivy-sesit-0.18/stroj.jpg': { cs:'Kladivo strčí do kuličky, ta sepne vypínač a žárovka se rozsvítí.', en:'A hammer hits the ball, the ball closes the switch and the bulb lights up.' },
+  '/screenshots/zivy-sesit-0.18/kapaliny.jpg': { cs:'Volná stránka: med, voda a olej se usadí podle hustoty.', en:'A free page: honey, water and oil settle by density.' },
+  '/screenshots/zivy-sesit-0.18/cesta.jpg': { cs:'Prkna přibitá hřebíky dovedou kuličku přes hvězdy do koše.', en:'Planks held by nails lead the ball past the stars into the basket.' },
+  '/screenshots/zivy-sesit-0.18/duha.jpg': { cs:'Hranol rozloží bílé světlo na barvy duhy.', en:'A prism splits white light into the colours of the rainbow.' },
+  '/screenshots/zivy-sesit-0.18/trida.jpg': { cs:'Mise pro 3. třídu, velké mise jsou zvýrazněné.', en:'Missions for grade 3, with the big ones highlighted.' },
   '/screenshots/rovnice-web.1/higgs.jpg': { cs:'Kulička sjíždí do údolí Higgsova pole a částice dole ztěžknou.', en:'A ball rolls into the valley of the Higgs field and the particles below gain mass.' },
   '/screenshots/rovnice-web.1/vlny.jpg': { cs:'Částice jako vlna v poli, hmotnost nastavíš posuvníkem.', en:'A particle as a wave in a field, with a slider for its mass.' },
   '/screenshots/rovnice-web.2/higgs.jpg': { cs:'Higgsovo pole ve 3D: v údolí mají částice hmotnost a letí různě rychle.', en:'The Higgs field in 3D: in the valley, particles have mass and move at different speeds.' },

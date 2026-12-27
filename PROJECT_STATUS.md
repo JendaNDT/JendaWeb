@@ -1,3 +1,7 @@
+## 2026-12-27 — Živý sešit 0.18.3 v katalogu
+
+- Nová aplikace pro Android tablet: APK ke stažení, ikona, šest snímků, český a anglický popis, označená jako zkušební verze. Podrobnosti v `ZIVY_SESIT_RELEASE.md`.
+
 ## 2026-12-27 — Rovnice: nový náhled odkazu
 
 - Popis pro sdílení a vyhledávače nově zmiňuje pokusy a mluvený komentář. Nový obrázek `rovnice/nahled.jpg` (1200 × 630, skutečná scéna z kapitoly Kvarky) nahradil `og.jpg`. Jiný název proto, aby sociální sítě neukazovaly starý uložený obrázek.
