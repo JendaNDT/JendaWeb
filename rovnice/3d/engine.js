@@ -113,6 +113,22 @@ E.hit = (f0, f1, vol, len, type = 'sine') => { if (!E.sOn) return; const { A, m 
 E.buzz = ms => { if (E.sOn && navigator.vibrate) try { navigator.vibrate(ms); } catch (_) { } };
 function voices() { for (const s of E.scenes) if (s.voices && !s.vo) { s.out = E.au.A.createGain(); s.out.gain.value = 0; s.out.connect(E.au.m); s.vo = s.voices(E, s.out); } for (const s of E.scenes) if (s.out) E.to(s.out.gain, s === S ? 1 : 0, .08); }
 
+/* ---------- mluvený komentář: jedna nahrávka na každou část příběhu ---------- */
+const HL = window.HLAS || {}, vx = typeof Audio === 'undefined' ? null : new Audio(), V = { on: false, key: '', done: true, bad: false, wait: false, busy: false, end: 0 };
+try { V.on = !!vx && localStorage.getItem('rovnice-hlas') === '1'; } catch (_) { }
+const pre = new Set(), vkey = () => S.id + '-' + (E.mode === 'free' ? 'f' : E.step), vlen = () => V.on && !V.bad && !V.wait && HL[V.key] ? HL[V.key][0] : 0;
+function hush() { V.key = ''; V.done = true; if (vx && !vx.paused) vx.pause(); }
+function speak() { hush(); if (!V.on || !vx) return; const k = vkey(); if (!HL[k]) return; Object.assign(V, { key: k, done: false, bad: false, wait: false, busy: false }); vx.src = 'hlas/' + k + '.mp3'; const n = HL[S.id + '-' + (E.step + 1)] ? S.id + '-' + (E.step + 1) : S.id + '-f'; if (E.mode === 'story' && !pre.has(n)) { pre.add(n); const p = document.createElement('link'); p.rel = 'prefetch'; p.href = 'hlas/' + n + '.mp3'; document.head.append(p); } }
+/* volá se každý snímek: hlas běží, jen když běží příběh a stránka je vidět */
+function voiceSync() {
+  if (!vx || !V.key || V.done || V.bad) return; const go = on && E.playing && !document.hidden && V.on;
+  if (go && vx.paused && !V.busy && !V.wait) { V.busy = true; vx.play().then(() => { V.busy = false; }, e => { V.busy = false; if (e.name === 'NotAllowedError') V.wait = true; else if (e.name !== 'AbortError') V.bad = true; }); }
+  if (!go && !vx.paused) vx.pause();
+}
+if (vx) { vx.preload = 'auto'; vx.onended = () => { V.done = true; V.end = E.st; }; vx.onerror = () => { if (V.key) V.bad = true; }; addEventListener('pointerdown', () => { V.wait = false; }, true); }
+const talking = () => !!vx && !!V.key && !V.done && !V.bad && !vx.paused, loud = () => E.sOn && E.playing ? talking() ? .2 : .5 : 0;
+E.vx = vx; E.voiceState = () => ({ ...V, t: vx ? vx.currentTime : 0, paused: vx ? vx.paused : true, talking: talking() });
+
 /* ---------- příběh ---------- */
 let S = null, shown = '', act = {}, grab = null;
 const ICO = { pause: '<path d="M6 3v14M14 3v14"/>', play: '<path d="M5 3l12 7-12 7z" fill="currentColor"/>', again: '<path d="M4 10a6 6 0 101.8-4.3M4 3v4h4"/>' };
@@ -120,8 +136,8 @@ function icon() { const k = E.mode === 'free' ? 'again' : E.playing ? 'pause' : 
 const lk = x => window.APP?.link ? window.APP.link(x) : x;
 function cap() { const s = S.story[E.step], h = E.mode === 'story' ? `<b>${s.h}</b>${lk(s.t)}` : `<b>Teď ty</b>${lk(S.freeText)}`; if (h !== shown) $('cap').innerHTML = shown = h; $('acts').hidden = E.mode !== 'free'; $('say').classList.toggle('fr', E.mode === 'free'); $('hint').hidden = E.mode !== 'free' || S.used || !S.hint; $('hint').textContent = S.hint; }
 const camGoal = c => Object.assign(goal, { x: 0, y: 0, z: 0 }, c);
-E.go = i => { E.mode = 'story'; E.step = i; E.st = 0; S.story[i].go(); camGoal(S.story[i].cam(0)); cap(); icon(); };
-E.free = () => { E.mode = 'free'; S.free(); cap(); icon(); slider(); };
+E.go = i => { E.mode = 'story'; E.step = i; E.st = 0; S.story[i].go(); camGoal(S.story[i].cam(0)); cap(); icon(); speak(); };
+E.free = end => { E.mode = 'free'; S.free(); cap(); icon(); slider(); end === true ? speak() : hush(); };
 const SL = () => S.sliders || (S.slider ? [S.slider] : []);
 function slider() { SL().forEach((q, i) => { $('sl' + (i || '')).value = q.get(); $('slo' + (i || '')).textContent = q.text(q.get()); }); }
 E.slider = () => E.mode === 'free' && slider();
@@ -143,7 +159,7 @@ function hud() {
   document.querySelectorAll('#t-seg i').forEach((e, i) => e.style.setProperty('--f', (E.mode === 'free' || i < E.step ? 100 : i > E.step ? 0 : clamp(E.st / S.story[i].d) * 100).toFixed(1) + '%'));
 }
 function sim(dt) {
-  let ts = 1; if (E.mode === 'story') { E.st += dt; let s = S.story[E.step]; if (E.st >= s.d) { E.step < S.story.length - 1 ? E.go(E.step + 1) : E.free(); } if (E.mode === 'story') { s = S.story[E.step]; ts = s.ts ? s.ts(E.st) : 1; camGoal(s.cam(E.st)); } } else if (!grab) goal.az += dt * (S.drift ?? .04);
+  let ts = 1; if (E.mode === 'story') { let s = S.story[E.step]; const vl = vlen(); E.st += dt * (vl ? Math.min(1, s.d / (vl + .6)) : 1); if (E.st >= s.d && (!vl || V.done || E.st > s.d * 1.6)) { E.step < S.story.length - 1 ? E.go(E.step + 1) : E.free(true); } if (E.mode === 'story') { s = S.story[E.step]; ts = s.ts ? s.ts(E.st) : 1; camGoal(s.cam(E.st)); } } else if (!grab) goal.az += dt * (S.drift ?? .04);
   const k = 1 - Math.exp(-dt * (E.mode === 'story' ? 1.7 : 6)); let da = goal.az - cam.az; da -= Math.round(da / TAU) * TAU; cam.az += da * k; for (const n of ['el', 'w', 'x', 'y', 'z']) cam[n] += (goal[n] - cam[n]) * k;
   S.sim(dt, dt * ts); if (E.sOn && S.vo) S.hear(S.vo);
 }
@@ -153,7 +169,7 @@ function colors() { const c = getComputedStyle($('st')).backgroundColor.match(/[
 let on = false, raf = 0, ready = false, dpr = Math.min(2, devicePixelRatio || 1), last = 0, slow = 0, fr = 0, ft = 0;
 function size() { const b = $('st').getBoundingClientRect(); if (!b.width || !b.height) return; E.W = b.width; E.H = b.height; cv.width = Math.round(E.W * dpr); cv.height = Math.round(E.H * dpr); }
 function frame(now) {
-  if (!on) { raf = 0; return; } raf = requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw || 0, 0, .05); if (E.playing) { E.clock += dt; sim(dt); } hud(); view(); E.backdrop(); labels(() => S.draw(E));
+  if (!on) { raf = 0; return; } raf = requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = clamp(raw || 0, 0, .05); if (E.playing) { E.clock += dt; sim(dt); } voiceSync(); if (E.au) { const g = loud(); if (g !== E.lv) { E.lv = g; E.to(E.au.m.gain, g, .12); } } hud(); view(); E.backdrop(); labels(() => S.draw(E));
   fr++; ft += raw || 0; if (ft >= 1) { const f = fr / ft; put('fps', Math.round(f) + ' snímků za sekundu'); if (f < 40 && E.playing && !document.hidden) { if (++slow > 2 && dpr > 1) { dpr = Math.max(1, dpr - .35); slow = 0; size(); } } else slow = 0; fr = ft = 0; }
 }
 const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -161,10 +177,11 @@ function bind() {
   $('acts').onclick = e => { const a = e.target.dataset.a; if (!a) return; E.playing = true; if (a === '-pribeh') return E.go(0); S.act(a); E.buzz(10); };
   $('acts').oninput = e => { const m = e.target.id.match(/^t-sl(\d?)$/); if (m) { const q = SL()[+m[1]]; E.playing = true; q.set(+e.target.value); $('slo' + m[1]).textContent = q.text(+e.target.value); } };
   $('seg').onclick = e => { const b = e.target.closest('button'); if (b) { E.playing = true; E.go(+b.dataset.i); } };
-  $('play').onclick = () => { if (E.mode === 'free') { E.playing = true; E.go(0); } else { E.playing = !E.playing; if (E.au) E.to(E.au.m.gain, E.sOn && E.playing ? .5 : 0); icon(); } };
-  $('snd').onclick = () => { try { E.au ||= audio(); E.sOn = !E.sOn; if (E.sOn) E.au.A.resume(); voices(); E.to(E.au.m.gain, E.sOn ? .5 : 0); $('snd').setAttribute('aria-pressed', E.sOn); E.buzz(15); } catch (e) { E.sOn = false; $('snd').hidden = true; } };
+  $('play').onclick = () => { if (E.mode === 'free') { E.playing = true; E.go(0); } else { E.playing = !E.playing; icon(); } };
+  $('snd').onclick = () => { try { E.au ||= audio(); E.sOn = !E.sOn; if (E.sOn) E.au.A.resume(); voices(); $('snd').setAttribute('aria-pressed', E.sOn); E.buzz(15); } catch (e) { E.sOn = false; $('snd').hidden = true; } };
+  $('voi').hidden = !vx; $('voi').setAttribute('aria-pressed', V.on); $('voi').onclick = () => { V.on = !V.on; try { localStorage.setItem('rovnice-hlas', V.on ? '1' : '0'); } catch (_) { } $('voi').setAttribute('aria-pressed', V.on); if (V.on) { E.playing = true; E.go(E.mode === 'free' ? 0 : E.step); vx.play().catch(() => { }); } else hush(); };
   $('inf').onclick = () => $('dlg').showModal(); $('terms').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); window.APP.go(b.dataset.term); } };
-  cv.addEventListener('pointerdown', e => { const [x, y] = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (_) { } const hit = S.down(x, y); if (hit && E.mode === 'story') E.free(); if (hit) { S.used = true; $('hint').hidden = true; } E.playing = true; if (E.au) E.to(E.au.m.gain, E.sOn ? .5 : 0); icon(); grab = { hit, x, y, az: goal.az, el: goal.el }; });
+  cv.addEventListener('pointerdown', e => { const [x, y] = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (_) { } const hit = S.down(x, y); if (hit && E.mode === 'story') E.free(); if (hit) { S.used = true; $('hint').hidden = true; } E.playing = true; icon(); grab = { hit, x, y, az: goal.az, el: goal.el }; });
   cv.addEventListener('pointermove', e => { if (!grab) return; const [x, y] = pos(e); if (grab.hit) return S.move(x, y); if (E.mode === 'story' && Math.hypot(x - grab.x, y - grab.y) > 12) { E.free(); grab.az = goal.az = cam.az; grab.el = goal.el; } if (E.mode === 'free') { goal.az = grab.az + (x - grab.x) * .008; goal.el = clamp(grab.el + (y - grab.y) * .005, S.minEl ?? .08, 1.35); } });
   for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { if (grab && grab.hit) S.up(); grab = null; });
 }
@@ -174,7 +191,7 @@ E.has = id => !!gl && !E.broken && !!MAP[id];
 async function boot() {
   try { await Promise.race([document.fonts.load('700 40px "Familjen Grotesk"', 'γeWtud'), new Promise(k => setTimeout(k, 1500))]); } catch (_) { }
   initGL(); bind(); const ro = new ResizeObserver(size); ro.observe($('st')); const mm = matchMedia('(prefers-color-scheme:dark)'), re = () => S && colors(); mm.addEventListener('change', re); const mo = new MutationObserver(re); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  document.addEventListener('visibilitychange', () => { if (E.au) document.hidden || !on ? E.au.A.suspend() : E.sOn && E.au.A.resume(); });
+  document.addEventListener('visibilitychange', () => { if (vx && document.hidden) vx.pause(); if (E.au) document.hidden || !on ? E.au.A.suspend() : E.sOn && E.au.A.resume(); });
   cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', initGL);
 }
 let booting = null, want = null;
@@ -182,6 +199,6 @@ E.show = (id, info = {}) => {
   want = id; on = true; Object.assign(E, info); booting ||= boot().then(() => { ready = true; }, e => { E.broken = true; console.error(e); });
   return booting.then(() => { if (E.broken || !on || want !== id) return !E.broken; size(); if (!S || S.id !== MAP[id]) { E.playing = !calm; E.setScene(MAP[id]); } if (E.au && E.sOn) E.au.A.resume(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); return true; });
 };
-E.hide = () => { on = false; want = null; if (E.au) E.au.A.suspend(); };
+E.hide = () => { on = false; want = null; if (vx) vx.pause(); if (E.au) E.au.A.suspend(); };
 return E;
 })();

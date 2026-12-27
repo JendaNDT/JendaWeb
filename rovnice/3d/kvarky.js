@@ -16,7 +16,7 @@ const pions = () => { const p = mes.filter(m => m.f === 'u').length, z = mes.len
 const qm = m => { const e1 = m.d, e2 = m.ax, w = e1.map((x, i) => x * Math.cos(m.a) + e2[i] * Math.sin(m.a)); return [add(m.c, w, m.sep / 2), add(m.c, w, -m.sep / 2)]; };
 E.scenes.splice(1, 0, {
   id: 'kvarky', sec: 'gluon', chip: 'Kvarky', title: 'Proč kvark nevytáhneš ven', calmStep: 0, hint: 'Chytni kvark a táhni', alt: 'Trojrozměrný proton se třemi kvarky spojenými svítícími trubicemi',
-  freeText: 'Chytni kvark a táhni ho ven. Můžeš to zkoušet pořád dokola, pokaždé vznikne další pion. Tažením vedle otáčíš pohled.',
+  freeText: 'Chytni kvark a táhni ho pryč. Můžeš to zkoušet pořád dokola, pokaždé vznikne další pion. Tažením vedle otáčíš pohled.',
   pieces: [['qg', r`\tfrac12ig_s\lambda^a_{ij}(\bar q_i\gamma^\mu q_j)g^a_\mu`, 'kvark a gluon'], ['g3', r`-g_sf^{abc}\partial_\mu g^a_\nu g^b_\mu g^c_\nu`, 'tři gluony'], ['g4', r`-\tfrac14g_s^2f^{abc}f^{ade}g^b_\mu g^c_\nu g^d_\mu g^e_\nu`, 'čtyři gluony'], ['np', r`-\bar d_j(\gamma\partial+m_d)d_j`, 'nový pár kvarků']],
   acts: [['pull', 'Vytáhnout za mě'], ['new', 'Nový proton']],
   ok: ['Trubice má energii asi 0,9 GeV na každý femtometr a její síla s délkou neslábne. Odpovídá to tíze asi 15 tun.', 'Náboj se sčítá ze skutečných zlomků ⅔ a −⅓. Před prasknutím i po něm vyjde +1.', 'Barvy kvarků i s letícím gluonem se vždy složí do bílé.', 'Neutron, piony i částice Δ⁻ jsou skutečné kombinace kvarků.'],

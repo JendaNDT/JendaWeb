@@ -180,6 +180,7 @@ a{color:inherit;text-underline-offset:3px}
 .pills button{display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:99px;background:#14131a;color:#fff;font-size:15px;min-height:40px}
 .pills button[aria-pressed=true]{background:#fff;color:#14131a}
 #t-lab{position:absolute;inset:0;overflow:hidden;pointer-events:none}#t-lab span{position:absolute;left:0;top:0;font-size:14px;font-weight:600;line-height:1.1;white-space:nowrap}
+@media(max-width:679px){#t-snd span{display:none}#t-snd{padding:0 11px}#t-val{max-width:calc(100% - 214px)!important}}
 #t-hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-weight:600;pointer-events:none}
 #t-run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--c);border-top:2px solid var(--ink)}
 #t-run div{padding:5px 4px 6px;text-align:center;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
@@ -252,7 +253,7 @@ a{color:inherit;text-underline-offset:3px}
 <h2 id="t-ttl"></h2>
 <div id="t-eq" aria-label="Kousky rovnice, které právě působí"></div>
 <div id="t-st"><canvas id="t-cv" role="img"></canvas><div id="t-lab" aria-hidden="true"></div><div id="t-val"></div>
-<div class="pills"><button id="t-snd" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7z"/><path d="M12 6.5a4 4 0 010 5M14 4a7 7 0 010 10"/></svg>Zvuk</button><button id="t-inf">Víc</button></div>
+<div class="pills"><button id="t-voi" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3h13v9.5H8L4.5 16v-3.5h-2z"/><path d="M6 6.4h6M6 9.2h4"/></svg>Hlas</button><button id="t-snd" aria-pressed="false" aria-label="Zvuky a vibrace"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7z"/><path d="M12 6.5a4 4 0 010 5M14 4a7 7 0 010 10"/></svg><span>Zvuk</span></button><button id="t-inf">Víc</button></div>
 <div id="t-hint" hidden></div></div>
 <div id="t-run"></div>
 <div id="t-say"><p id="t-cap" aria-live="polite"></p><div id="t-acts" hidden></div><div id="t-bar"><button id="t-play"></button><div id="t-seg"></div></div></div>
@@ -314,12 +315,14 @@ a{color:inherit;text-underline-offset:3px}
 <p>Verze s hmotnými neutriny a členy M<sup>R</sup> odpovídá tématu odborného článku <a href="https://arxiv.org/abs/hep-th/0610241">Gravity and the standard model with neutrino mixing</a>. Že obrázek pochází právě odtud, je odhad.</p>
 <p>Srozumitelný výklad známější verze má časopis <a href="https://www.symmetrymagazine.org/article/the-deconstructed-standard-model-equation">Symmetry</a> (anglicky). Ta počítá s neutriny bez hmotnosti.</p>
 <p>V rovnici chybí gravitace, temná hmota i temná energie. Členy M<sup>R</sup> jsou rozšíření, které zatím žádný pokus nepotvrdil.</p>
+<p>Komentář k animacím čte počítačový hlas Jirka z projektu <a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a>. Nahrávky, na kterých se učil, jsou volně použitelné (CC0).</p>
 </div></section></template></div>
 <dialog id="gd"><div id="gd-b"></div><form method="dialog"><button class="btn">Zavřít</button></form></dialog>
 </main>
 
 <script src="vendor/katex.min.js"></script>
 <script src="anim.js"></script>
+<script src="hlas/hlas.js"></script>
 <script src="3d/engine.js"></script>
 <script src="3d/higgs.js"></script>
 <script src="3d/vlny.js"></script>

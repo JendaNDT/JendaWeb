@@ -1,2 +1,4 @@
 # Source stays in GitHub; only the generated offline app is served.
 rt-asistent-src/
+# Scripts for preparing assets; not part of the website.
+/tools/

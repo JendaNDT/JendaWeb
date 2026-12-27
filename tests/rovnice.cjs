@@ -4,7 +4,7 @@ const html=read('rovnice/index.html'),css=read('rovnice/vendor/katex.min.css');
 // Aplikace musí fungovat bez cizích serverů: všechny skripty, styly, písma a obrázky leží ve složce.
 const refs=[...html.matchAll(/<(?:script|link|image)[^>]+(?:src|href)="([^"]+)"/g)].map(m=>m[1]).concat([...html.matchAll(/url\((vendor[^)]+)\)/g)].map(m=>m[1])).filter(u=>u!=='https://jenda.cool/rovnice/');
 for(const u of refs){assert(!/^(https?:)?\/\//.test(u),'cizí server: '+u);assert(fs.existsSync(path.join(dir,u)),u);}
-for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest','3d/engine.js','3d/higgs.js','3d/vlny.js','3d/kvarky.js','3d/setkani.js','3d/rozpad.js','3d/neutrina.js','3d/duchove.js','3d/objev.js','3d/vesmir.js','rozbor.js','slovnik.js'])assert(refs.includes(need),need);
+for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest','3d/engine.js','3d/higgs.js','3d/vlny.js','3d/kvarky.js','3d/setkani.js','3d/rozpad.js','3d/neutrina.js','3d/duchove.js','3d/objev.js','3d/vesmir.js','rozbor.js','slovnik.js','hlas/hlas.js'])assert(refs.includes(need),need);
 const fonts=[...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]);assert.equal(fonts.length,20);for(const f of fonts)assert(fs.existsSync(path.join(dir,'vendor',f)),f);
 for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
 for(const f of ['engine','higgs','vlny','kvarky','setkani','rozpad','neutrina','duchove','objev','vesmir'])new vm.Script(read('rovnice/3d/'+f+'.js'));
@@ -26,10 +26,13 @@ const labs=[...html.match(/const LABS=\[(.*?)\];/)[1].matchAll(/\['([a-z]+)','/g
 for(const w of D.WORDS)for(const [h] of w.go)assert(places.has(h),w.id+' -> '+h);for(const p of D.PART)assert(!p.go||places.has((['objev','vesmir'].includes(p.go)?'pokus-':'anim-')+p.go),p.id);
 const names=[...html.match(/const S=\[([\s\S]*?)\]\];/)[1].matchAll(/\},?'([^']+)','|\/,'([^']+)','/g)].map(m=>m[1]||m[2]);assert(names.length>=19,'symboly '+names.length);for(const n of names)assert(D.READ[n],'výslovnost '+n);
 assert.equal(D.link('<b>spin</b> a spin a spin'),'<b><button class="gw" data-w="spin">spin</button></b> a spin a spin');
+// Komentář: každá část příběhu má nahrávku a ta patří k současnému znění titulku.
+const hb={window:{}};vm.runInNewContext(read('rovnice/hlas/hlas.js'),hb);const HL=hb.window.HLAS,caps=require('../tools/rovnice-hlas/titulky.cjs'),md5=x=>require('node:crypto').createHash('md5').update(x).digest('hex').slice(0,8);
+assert.equal(Object.keys(HL).length,caps.length);for(const [k,h,t] of caps){assert(HL[k],'chybí hlas '+k);assert.equal(HL[k][1],md5(h+'|'+t),'titulek '+k+' se změnil, nahraj ho znovu: tools/rovnice-hlas/nahraj.py');assert(HL[k][0]>3&&HL[k][0]<25,k);assert(fs.statSync(path.join(dir,'hlas',k+'.mp3')).size>10000,k);}
 const config=JSON.parse(read('vercel.json'));
 assert(config.redirects.some(x=>x.source==='/rovnice'&&x.destination==='/rovnice/'));
 assert(config.headers.find(x=>x.source==='/rovnice/:path*').headers.some(x=>x.key==='Cache-Control'&&x.value.includes('must-revalidate')));
 const row=JSON.parse(read('rovnice/catalog.json'));assert.equal(row.link,'/rovnice/');for(const f of [row.icon_url,...row.screenshots])assert(fs.existsSync(path.join(root,f)),f);
 assert(read('data.js').includes(JSON.stringify(row.name))&&read('data.js').includes('"link": "/rovnice/"'),'řádek v data.js');
 assert(read('sw.js').includes("startsWith('/rovnice/')"),'service worker aplikaci nekešuje');
-console.log(`Rovnice: ${refs.length} odkazů a ${fonts.length} písem v místní složce, ${n} dějů zachovává náboj, ${sy} symbolů pojmenováno, slovník má ${D.PART.length} částic a ${D.WORDS.length} pojmů, neutrina, katalog, pravidla a service worker ověřeny.`);
+console.log(`Rovnice: ${refs.length} odkazů a ${fonts.length} písem v místní složce, ${n} dějů zachovává náboj, ${sy} symbolů pojmenováno, slovník má ${D.PART.length} částic a ${D.WORDS.length} pojmů, ${caps.length} nahrávek komentáře, neutrina, katalog, pravidla a service worker ověřeny.`);

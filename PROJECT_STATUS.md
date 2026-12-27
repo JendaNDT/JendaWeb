@@ -1,3 +1,11 @@
+## 2026-12-27 — Rovnice: mluvený komentář
+
+- Tlačítko **Hlas** v 3D kapitolách i 3D pokusech. 55 předem připravených nahrávek (`rovnice/hlas/*.mp3`, 3,7 MB celkem, stahuje se jen ta právě potřebná a jedna další). Volba se pamatuje v prohlížeči (`rovnice-hlas`).
+- Příběh se přizpůsobí hlasu: děj se natáhne na délku nahrávky a další část začne, až hlas domluví. Při pauze, odchodu ze stránky nebo vlastním hraní hlas ztichne, efekty se pod ním ztiší.
+- Hlas: Piper, `cs_CZ-jirka-medium`. Podle přiloženého popisu jsou nahrávky CC0, model je dotrénovaný z anglického hlasu lessac (pro případné komerční použití licenci ověřit).
+- **Když se změní titulek**, test `tests/rovnice.cjs` selže a nahrávku je potřeba vyrobit znovu: `tools/rovnice-hlas/nahraj.py`. Značky a čísla se pro čtení rozepisují ve slovníku `OV`. Složka `tools/` se na web nenasazuje.
+- Ověřeno: všech 55 nahrávek přepsáno rozpoznáváním řeči zpět do textu (průměrná shoda 94 %, rozdíly jsou hlavně v zápisu čísel), chování v Chromiu. Poslech na skutečném telefonu chybí.
+
 ## 2026-12-27 — Rovnice: nový Slovník
 
 - Nový soubor `rovnice/slovnik.js`. Záložky Částice, Symboly, Pojmy, O aplikaci a hledání, které nevadí chybějící háčky ani velikost písmen.
