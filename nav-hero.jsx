@@ -430,7 +430,10 @@ function SeaWorld({ lang, hold, onFail }) {
   );
 }
 
-function Hero({ lang, sea, onPlay, onOpenAlbum }) {
+// Popisek a ikona tlačítka lodi podle toho, jestli její album právě hraje.
+const boatLabel = (lang, album, on) => `${on ? playerLabel(lang, 'pause') : tx(lang, 'music_play_album')}: ${album.title}`;
+
+function Hero({ lang, sea, onPlay, onBoat, boatPlaying }) {
   const cs = lang === 'cs';
   const albums = publishedAlbums().slice(0, 2);
   const playFeatured = () => {
@@ -445,8 +448,8 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
       <h1 className="sea-name">Jenda</h1>
       {sea && albums.map(album => (
         <button key={album.id} type="button" className="sea-boat"
-          aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`} onClick={e => onOpenAlbum(album, e.currentTarget)}>
-          <PlayIco />{album.title}
+          aria-label={boatLabel(lang, album, boatPlaying === album.id)} onClick={() => onBoat(album)}>
+          {boatPlaying === album.id ? <PauseIco /> : <PlayIco />}{album.title}
         </button>
       ))}
       <div className="sea-copy">
@@ -478,7 +481,7 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
 }
 
 // Karta u lodí: první pohled na hudbu. Alba a skladby jsou až dole pod katalogem aplikací.
-function SeaMusic({ lang, onOpenAlbum }) {
+function SeaMusic({ lang, onBoat, boatPlaying }) {
   const cs = lang === 'cs';
   return (
     <section id="hudba" className="sea-isle" data-sea data-stop="hudba" aria-labelledby="sea-music-title">
@@ -487,8 +490,8 @@ function SeaMusic({ lang, onOpenAlbum }) {
         <p>{cs ? 'Každá loď veze jedno album. Pusť si ho a moře se rozhýbe s hudbou.' : 'Each boat carries an album. Play one and the sea will move with the music.'}</p>
         <div className="sea-links">
           {publishedAlbums().slice(0, 2).map(album => (
-            <button key={album.id} type="button" className="sea-btn" aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`}
-              onClick={e => onOpenAlbum(album, e.currentTarget)}><PlayIco />{album.title}</button>
+            <button key={album.id} type="button" className="sea-btn" aria-label={boatLabel(lang, album, boatPlaying === album.id)}
+              onClick={() => onBoat(album)}>{boatPlaying === album.id ? <PauseIco /> : <PlayIco />}{album.title}</button>
           ))}
           <a href="#music">{cs ? 'Všechny skladby' : 'All tracks'}</a>
         </div>

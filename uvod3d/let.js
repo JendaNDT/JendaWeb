@@ -78,7 +78,7 @@ function create(fail) {
 
   let buf = null; function level() { // skutečná hudba z přehrávače; na mobilu analyzér není, proto jen klidný tep
     const an = window.__jwAnalyser; if (an) { if (!buf || buf.length !== an.frequencyBinCount) buf = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 26; i++) s += buf[i]; return clamp(s / 25 / 255 * 1.25 - .18, 0, 1); }
-    const a = document.querySelector('audio'); return a && !a.paused ? .26 + .16 * Math.sin(t * 2.1) + .1 * Math.sin(t * 5.3) : 0;
+    return root.classList.contains('is-playing') ? .26 + .16 * Math.sin(t * 2.1) + .1 * Math.sin(t * 5.3) : 0;
   }
   const a3 = new THREE.Vector3(), eu = new THREE.Euler(), yq = new THREE.Quaternion(), pv = new THREE.Vector3(), foc = new THREE.Vector3();
   function draw(raw) {

@@ -1713,7 +1713,10 @@ function SeaWorld({ lang, hold, onFail }) {
   );
 }
 
-function Hero({ lang, sea, onPlay, onOpenAlbum }) {
+// Popisek a ikona tlačítka lodi podle toho, jestli její album právě hraje.
+const boatLabel = (lang, album, on) => `${on ? playerLabel(lang, 'pause') : tx(lang, 'music_play_album')}: ${album.title}`;
+
+function Hero({ lang, sea, onPlay, onBoat, boatPlaying }) {
   const cs = lang === 'cs';
   const albums = publishedAlbums().slice(0, 2);
   const playFeatured = () => {
@@ -1728,8 +1731,8 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
       <h1 className="sea-name">Jenda</h1>
       {sea && albums.map(album => (
         <button key={album.id} type="button" className="sea-boat"
-          aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`} onClick={e => onOpenAlbum(album, e.currentTarget)}>
-          <PlayIco />{album.title}
+          aria-label={boatLabel(lang, album, boatPlaying === album.id)} onClick={() => onBoat(album)}>
+          {boatPlaying === album.id ? <PauseIco /> : <PlayIco />}{album.title}
         </button>
       ))}
       <div className="sea-copy">
@@ -1761,7 +1764,7 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
 }
 
 // Karta u lodí: první pohled na hudbu. Alba a skladby jsou až dole pod katalogem aplikací.
-function SeaMusic({ lang, onOpenAlbum }) {
+function SeaMusic({ lang, onBoat, boatPlaying }) {
   const cs = lang === 'cs';
   return (
     <section id="hudba" className="sea-isle" data-sea data-stop="hudba" aria-labelledby="sea-music-title">
@@ -1770,8 +1773,8 @@ function SeaMusic({ lang, onOpenAlbum }) {
         <p>{cs ? 'Každá loď veze jedno album. Pusť si ho a moře se rozhýbe s hudbou.' : 'Each boat carries an album. Play one and the sea will move with the music.'}</p>
         <div className="sea-links">
           {publishedAlbums().slice(0, 2).map(album => (
-            <button key={album.id} type="button" className="sea-btn" aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`}
-              onClick={e => onOpenAlbum(album, e.currentTarget)}><PlayIco />{album.title}</button>
+            <button key={album.id} type="button" className="sea-btn" aria-label={boatLabel(lang, album, boatPlaying === album.id)}
+              onClick={() => onBoat(album)}>{boatPlaying === album.id ? <PauseIco /> : <PlayIco />}{album.title}</button>
           ))}
           <a href="#music">{cs ? 'Všechny skladby' : 'All tracks'}</a>
         </div>
@@ -4904,7 +4907,7 @@ function App() {
     const a = seaAnchorRef.current; seaAnchorRef.current = null;
     if (a) window.scrollBy({ top:a.el.getBoundingClientRect().top - a.top, behavior:'instant' });
   }, [sea]);
-  __useE_app(() => { document.documentElement.classList.toggle('has-player', !!playerTrack); }, [!!playerTrack]);
+  __useE_app(() => { document.documentElement.classList.toggle('has-player', !!playerTrack); document.documentElement.classList.toggle('is-playing', !!playerTrack && playing); }, [!!playerTrack, playing]); // is-playing rozhýbe moře tam, kde není k dispozici rozbor zvuku
   // Selže-li 3D během prohlížení, let zmizí a čtenář zůstane u stejného oddílu.
   const leaveSea = __useC_app(() => {
     const above = id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.6;
@@ -5161,6 +5164,14 @@ function App() {
     transitionAppModal(card, () => setPlayerExpanded(true), true, 'album-player-cover');
   }, [playerTrack, handlePlay, transitionAppModal]);
 
+  // Loď pustí album jen ve spodní liště, aby moře zůstalo vidět. Další klepnutí hudbu pozastaví nebo zase pustí.
+  const handleBoat = __useC_app(album => {
+    const tracks = (window.TRACKS_DATA || []).filter(t => t.album === album.id && isPlayableTrack(t));
+    if (!tracks.length) return;
+    if (playerTrack?.album === album.id) setPlaying(p => !p); else handlePlay(tracks[0], tracks);
+  }, [playerTrack, handlePlay]);
+  const boatPlaying = playing ? playerTrack?.album : null;
+
   const handlePlayerExpanded = __useC_app(value => {
     const next = typeof value === 'function' ? value(playerExpanded) : value;
     if (next) { albumOriginRef.current = null; setPlayerExpanded(true); return; }
@@ -5185,9 +5196,9 @@ function App() {
       {sea ? <SeaWorld lang={lang} onFail={leaveSea} hold={!!(selectedApp || playerExpanded || showSearch || showShortcuts)} /> : <BackgroundFX />}
       <Nav lang={lang} setLang={setLang} mode={tw.mode || 'auto'} setMode={(v) => setTweak('mode', v)} />
       <main>
-        <Hero lang={lang} sea={sea} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
+        <Hero lang={lang} sea={sea} onPlay={handlePlay} onBoat={handleBoat} boatPlaying={boatPlaying} />
         {/* data-stop = zastávky kamery 3D světa, bez něj jsou obaly prázdné a stránka vypadá jako dřív. */}
-        {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
+        {sea && <SeaMusic lang={lang} onBoat={handleBoat} boatPlaying={boatPlaying} />}
         {sea && <SeaFlight lang={lang} onOpen={handleOpenAppModal} />}
         <div data-stop="vse">
           <AppsSection lang={lang} onOpen={handleOpenAppModal} />

@@ -1,3 +1,10 @@
+## 2026-12-27 — Loď pustí hudbu jen v liště (čeká na nasazení)
+
+- Klepnutí na loď, její popisek nebo tlačítko na kartě „Hudba na vlnách“ pustí album ve spodní liště a stránka zůstane, kde je. Hudba hraje dál i při posouvání na ostrovy. Druhé klepnutí ji pozastaví, ikona na tlačítku se podle toho mění.
+- Velký přehrávač se dál otevírá z obalu alba v oddílu Hudba a z lišty.
+- **Oprava:** na mobilu se moře při hudbě vůbec nehýbalo, přehrávač totiž nemá v HTML prvek `audio`. Řídí se teď třídou `is-playing`.
+- Ověřeno v Chromiu se zkušebním zvukem, počítač a mobil.
+
 ## 2026-12-27 — Rychlejší posouvání mezi ostrovy (nasazeno)
 
 - Na ostrov připadá nejvýš 500 px stránky místo jedné a půl obrazovky (`--isle` v `index.html`). Kolečkem po 100 px je to 5 cvaknutí na ostrov (dřív 16 na Full HD a 21 na 2K), celý let 77 místo 231. Kratší jsou i mezery mezi tabulemi pod letem. Na mobilu je ostrov po 86 % obrazovky místo 146 %.
