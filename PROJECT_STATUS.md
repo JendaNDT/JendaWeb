@@ -1,4 +1,4 @@
-## 2026-12-27 — Nový 3D úvod webu (čeká na nasazení)
+## 2026-12-27 — Nový 3D úvod webu (nasazeno)
 
 - **Úvod:** přes celou obrazovku moře, ze kterého se vynoří nápis Jenda, a dvě lodě s obaly prvních dvou alb. Klepnutí na loď album otevře a pustí, klepnutí na písmeno ho nadhodí, tažením se scéna natočí. Texty, tlačítka a počty jsou pod nápisem. Hudba, aplikace a zbytek stránky se neměnily.
 - **Režimy:** tmavý má západ slunce, světlý ráno. Vlny na počítači reagují na hranou hudbu, na mobilu je to jen klidný pohyb.
@@ -21,7 +21,7 @@
 - Záloha záznamu: `tools/zalohy/fyzika-pastelkou-29.json`. Postup návratu je ve `FYZIKA_RELEASE.md`.
 - Katalog má 14 aplikací. První jsou BomberMan a Škoda Racer, dál platí pořadí z adminu.
 
-## 2026-12-27 — Koncepty bez ohlasů, lehčí obrázky, nový katalog (čeká na nasazení)
+## 2026-12-27 — Koncepty bez ohlasů, lehčí obrázky, nový katalog (nasazeno)
 
 - **Studie:** všech 20 stránek má štítek Koncept a větu, že aplikace není ke stažení. Oddíl Výsledek s vymyšlenými ohlasy je pryč. V hledání a v deníku se jim říká koncepty. Štítky s dobou vývoje („2024 · 3 týdny“) jsou také pryč.
 - **Obrázky:** 41 úsporných kopií `.webp` vedle originálů (17,1 → 2,5 MB), vyrábí je `tools/obrazky/zmensi.py`. Seznam je v `shared.jsx` (`WEBP_IMAGES`), převod adresy dělá `webImage`. Databáze dál odkazuje na originály a odkaz „Originál“ v galerii vede na ně.
