@@ -41,6 +41,9 @@ assert.equal(PK.cisla.pick({m:[95,91,125]},'m0'),'chyba');assert.equal(PK.cisla.
 // Náhled odkazu: obrázek existuje v uvedené velikosti a počty v popisu sedí s aplikací.
 const og=k=>html.match(new RegExp('<meta property="og:'+k+'" content="([^"]+)"'))[1],pic=fs.readFileSync(path.join(root,og('image').replace('https://jenda.cool/','')));let at=2;while(pic[at+1]<0xc0||pic[at+1]>0xc2)at+=2+pic.readUInt16BE(at+2);
 assert.equal(pic.readUInt16BE(at+7)+'x'+pic.readUInt16BE(at+5),og('image:width')+'x'+og('image:height'));assert(og('description').includes(A.LIST.length+' animací')&&og('description').includes(labs.length+' pokusů')&&og('description').includes('mluvený komentář'));assert.equal(html.match(/<meta name="description" content="([^"]+)"/)[1],og('description'));
+// Nabídky: čtyři hlavní části s ikonkou, každý pokus má v okně výběru popisek a tlačítka pro mobil otevírají jen existující okno.
+const navh=html.match(/<nav [\s\S]*?<\/nav>/)[0];assert.deepEqual([...navh.matchAll(/data-go="([a-z]+)"><svg class="ni"/g)].map(m=>m[1]),['animace','rovnice','pokusy','slovnik']);
+const ld=html.match(/const LD=\{(.*?)\};/)[1];for(const l of labs)assert(ld.includes(l.slice(6)+":'"),'popisek '+l);assert(html.includes('<dialog id="vyb">')&&html.includes('id="vyb-b"'));assert(html.includes('class="home" href="/"'));
 const config=JSON.parse(read('vercel.json'));
 assert(config.redirects.some(x=>x.source==='/rovnice'&&x.destination==='/rovnice/'));
 assert(config.headers.find(x=>x.source==='/rovnice/:path*').headers.some(x=>x.key==='Cache-Control'&&x.value.includes('must-revalidate')));

@@ -1,3 +1,11 @@
+## 2026-12-27 — Rovnice: nové rozmístění nabídek
+
+- **Počítač (od 1100 px šířky a 560 px výšky):** jedna boční nabídka vlevo, kapitoly přímo pod svou částí. V Rovnici je zvlášť Celá rovnice, Kvíz a skupina „Rozsviť v rovnici“. U 3D je vpravo místo prázdné plochy klikací seznam částí příběhu.
+- **Mobil na výšku:** hlavní části dole s ikonkami, nahoře výběr kapitoly s pořadím („Animace 3 ze 7“) a šipkami. Klepnutí otevře okno `#vyb` se seznamem a popisky.
+- **Tablet, mobil naležato a úzké okno:** původní dva řádky nahoře, domeček je nově vlevo.
+- Vše je jen v `index.html` (CSS na konci stylů, funkce `chips` a `vyb`), `3d/engine.js` přidává ke krokům příběhu názvy.
+- Obrázky v katalogu aplikací ukazují ještě starší rozložení.
+
 ## 2026-12-27 — Živý sešit 0.18.3 v katalogu
 
 - Nová aplikace pro Android tablet: APK ke stažení, ikona, šest snímků, český a anglický popis, označená jako zkušební verze. Podrobnosti v `ZIVY_SESIT_RELEASE.md`.

@@ -44,7 +44,7 @@ header :focus-visible{outline-color:#fff}
 .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px}
 h1{font-size:clamp(23px,3.1vw,34px);font-weight:700;letter-spacing:-.01em}
 nav{display:flex;gap:clamp(12px,2vw,20px)}
-.home{display:grid;place-content:center;width:32px;min-height:44px;color:#c9c5d2}
+.home{display:grid;place-content:center;width:32px;min-height:44px;color:#c9c5d2;margin-left:-5px}.row h1{margin:0 auto 0 -18px}
 @media(hover:hover){.home:hover{color:#fff}}
 nav button{color:#c9c5d2;padding:0;border-bottom:3px solid transparent;font-weight:600}
 nav button[aria-current=true]{color:#fff;border-color:#fff}
@@ -209,7 +209,7 @@ a{color:inherit;text-underline-offset:3px}
 #t-bar{display:flex;gap:4px;align-items:center}
 #t-play{width:46px;display:grid;place-content:center;flex:none}
 #t-seg,#pk-s{flex:1;display:flex;gap:4px}#t-seg button,#pk-s button{flex:1;padding:0;display:grid;align-items:center}
-#t-seg i,#pk-s i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--paper) var(--f,0%),color-mix(in srgb,var(--paper) 30%,transparent) 0)}
+#t-seg span{display:none}#t-seg i,#pk-s i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--paper) var(--f,0%),color-mix(in srgb,var(--paper) 30%,transparent) 0)}
 #t-acts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
 #t-acts button{background:var(--paper);color:var(--ink);border-radius:8px;padding:0 10px;font-weight:600;font-size:14.5px}
 #t-acts .l{background:none;color:var(--paper);border:2px solid var(--paper)}
@@ -253,12 +253,46 @@ a{color:inherit;text-underline-offset:3px}
 .play-a{justify-self:start}
 @media(min-width:680px){#animace{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(320px,36%,460px)}#tell{border-left:3px solid var(--ink)}.strip{font-size:17px;min-height:76px}}
 @media(prefers-reduced-motion:no-preference){.t{transition:background .15s,opacity .2s}}
+/* počítač: jedna boční nabídka, kapitoly přímo pod svou částí */
+.home span,.fs,.ni,.ma,.chips .mv{display:none}
+#vyb{border:0;border-radius:18px 18px 0 0;margin:auto 0 0;width:100%;max-width:100%;max-height:86%;padding:20px 16px 18px;background:var(--paper);color:var(--ink)}#vyb::backdrop{background:rgba(10,12,24,.55)}#vyb h2{font-size:24px;outline:0;margin-bottom:10px}#vyb form{margin-top:14px}
+.vk{list-style:none;margin:0;padding:0;display:grid;gap:4px}.vk button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:58px;padding:6px 10px;text-align:left;border-radius:12px;font-size:15px;line-height:1.3}.vk b{display:block;font-size:18px}.vk i{font-style:normal;font-weight:700;width:34px;height:34px;border-radius:50%;display:grid;place-content:center;border:2px solid var(--ink)}.vk [aria-pressed=true]{background:var(--ink);color:var(--paper)}.vk [aria-pressed=true] i{border-color:var(--paper)}
+.vf{display:flex;flex-wrap:wrap;gap:8px}.vf button{padding:0 16px;border:2px solid var(--ink);border-radius:99px;font-weight:600}.vf [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* mobil na výšku: hlavní části dole u palce, nahoře výběr kapitoly */
+@media(max-width:679px) and (min-height:500px){
+body{display:grid;grid-template:56px minmax(0,1fr) auto/48px minmax(0,1fr);background:var(--top)}
+header,.row{display:contents}main{grid-area:2/1/3/3}
+.home{grid-area:1/1;margin:0 0 0 6px;align-self:center}
+.chips{grid-area:1/2;padding:0 12px 0 2px;gap:6px}
+nav{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid #3a3843;background:var(--top)}
+nav button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:58px;font-size:13px;line-height:1.2;border:0;border-top:3px solid transparent}nav button[aria-current=true]{border-color:#fff}.ni{display:block}nav :focus-visible,.home:focus-visible{outline-color:#fff;outline-offset:-3px}
+[data-v=animace] .chips>:not(.mv,.ma),[data-v=pokusy] .chips>:not(.mv,.ma),.chips .fl{display:none}
+.chips .mv{display:flex;align-items:center;justify-content:space-between;gap:8px}
+[data-v=animace] .mv,[data-v=pokusy] .mv{flex:1;min-width:0;border-radius:12px;text-align:left;line-height:1.15;min-height:46px}.mv small{display:block;font-size:12.5px;color:#c9c5d2}.mv b{font-size:17px}
+.chips .ma{display:grid;place-content:center;width:46px;min-height:46px;padding:0;border-radius:12px}.ma:disabled{opacity:.35}
+[data-v=slovnik] .chips{gap:4px}[data-v=slovnik] .chips button{padding:0 9px;font-size:14.5px}}
+@media(max-width:379px){[data-v=slovnik] .chips button{padding:0 7px!important;font-size:13.5px!important}}
+@media(min-width:1100px) and (min-height:560px){
+body{flex-direction:row}main{min-width:0}
+header{width:228px;height:100%;overflow-y:auto;padding:14px 14px 20px;display:flex;flex-direction:column;align-items:stretch}
+.row,nav{display:contents}
+.home{order:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;width:auto;padding-left:10px;font-size:15px;font-weight:600;text-decoration:none}.home span{display:inline}.home svg{width:18px;height:18px}
+h1{order:2;font-size:24px;line-height:1.08;padding:6px 10px 16px}
+.row h1{margin:0}.home{margin:0}nav button{text-align:left;padding:0 10px;font-size:18px;border:0;border-radius:9px;min-height:44px}nav button:hover{color:#fff;background:#24222c}nav button[aria-current=true]{background:none}
+nav [data-go=animace]{order:10}nav [data-go=rovnice]{order:20}nav [data-go=pokusy]{order:30}nav [data-go=slovnik]{order:40}
+.chips{order:15;flex-direction:column;align-items:stretch;gap:2px;padding:0 0 12px 12px;margin-left:10px;border-left:2px solid #3a3843;overflow:visible}
+header[data-v=rovnice] .chips{order:25}header[data-v=pokusy] .chips{order:35}header[data-v=slovnik] .chips{order:45}
+.chips button{text-align:left;background:none;color:#c9c5d2;border-radius:8px;padding:0 12px;min-height:38px;font-size:16px}.chips button:hover{background:#24222c;color:#fff}.chips button[aria-pressed=true]{background:#fff;color:#14131a}
+#tri{grid-template-columns:minmax(0,1fr) clamp(330px,29vw,460px)}#t-say{display:flex;flex-direction:column;gap:0}#t-say>*{flex:none}#t-bar{margin-top:auto;padding-top:14px}#t-say:not(.fr) #t-bar{align-items:flex-start}#t-say:not(.fr) #t-seg{display:grid;gap:0}#t-say:not(.fr) #t-seg button{min-height:36px;text-align:left;font-size:15px;line-height:1.2;gap:4px;align-content:center;opacity:.75}#t-say:not(.fr) #t-seg button:is([aria-current=true],:hover){opacity:1;font-weight:600}#t-say:not(.fr) #t-seg span{display:block}#t-say:not(.fr) #t-seg i{order:2;height:4px}#t-play{min-height:36px;justify-content:start;width:36px}
+header[data-v=rovnice] .chips{flex-flow:row wrap;gap:5px}header[data-v=rovnice] .chips button:nth-child(-n+2){flex:1 0 100%}.fs{display:block;flex:1 0 100%;font-size:14px;color:#c9c5d2;padding:12px 12px 4px}.fs~button{font-size:14.5px!important;padding:0 10px!important;min-height:34px!important;background:#2d2b36!important;color:#fff!important}.fs~button[aria-pressed=true]{background:#fff!important;color:#14131a!important}
+}
+@media(min-width:1100px) and (min-height:560px) and (max-height:720px){header{padding-block:8px 10px}h1{font-size:22px;padding:2px 10px 10px}nav button{min-height:40px;font-size:17px}.chips{padding-bottom:6px}.chips button{min-height:34px}.fs{padding-top:6px}.fs~button{min-height:30px!important}}
 </style>
 </head>
 <body>
 <header>
-<div class="row"><h1>Rovnice standardního modelu</h1>
-<nav aria-label="Části stránky"><a class="home" href="/" aria-label="Zpět na jenda.cool"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L11 3.5l8 7V19h-5.5v-5h-5v5H3z"/></svg></a><button data-go="animace">Animace</button><button data-go="rovnice">Rovnice</button><button data-go="pokusy">Pokusy</button><button data-go="slovnik">Slovník</button></nav></div>
+<div class="row"><a class="home" href="/" aria-label="Zpět na jenda.cool"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L11 3.5l8 7V19h-5.5v-5h-5v5H3z"/></svg><span>jenda.cool</span></a><h1>Rovnice standardního modelu</h1>
+<nav aria-label="Části stránky"><button data-go="animace"><svg class="ni" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-6 5-5"/></svg>Animace</button><button data-go="rovnice"><svg class="ni" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M18 7V4H6l7 8-7 8h12v-3"/></svg>Rovnice</button><button data-go="pokusy"><svg class="ni" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 006 21h12a1.7 1.7 0 001.5-2.5L14 9V3M7.5 15h9"/></svg>Pokusy</button><button data-go="slovnik"><svg class="ni" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14"/></svg>Slovník</button></nav></div>
 <div class="chips" id="chips" role="group" aria-label="Výběr"></div>
 </header>
 <main>
@@ -331,6 +365,7 @@ a{color:inherit;text-underline-offset:3px}
 <p>V rovnici chybí gravitace, temná hmota i temná energie. Členy M<sup>R</sup> jsou rozšíření, které zatím žádný pokus nepotvrdil.</p>
 <p>Komentář k animacím a pokusům čte počítačový hlas Jirka z projektu <a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a>. České nahrávky, na kterých se učil, jsou volně použitelné (CC0).</p>
 </div></section></template></div>
+<dialog id="vyb"><div id="vyb-b"></div><form method="dialog"><button class="btn lite">Zavřít</button></form></dialog>
 <dialog id="gd"><div id="gd-b"></div><form method="dialog"><button class="btn">Zavřít</button></form></dialog>
 </main>
 
@@ -371,7 +406,7 @@ const SEC={gluon:['Silná síla','Gluony drží pohromadě kvarky v protonech a 
 /* ---------- kousky rovnice: id, oddíl, řádky, název, sazba, setkání, co, ověření ---------- */
 const T=[
 ['gluon-pohyb','gluon',1,1,'Gluon letí prostorem',r`-\ha\dn g^a_\mu\dn g^a_\mu`,['g g'],'Popisuje gluon, který se jen šíří a s ničím se nesetká. Písmeno a běží od 1 do 8, protože gluonů je osm druhů.','Najdi vedle kousek pro W. Ten má navíc M², tedy hmotnost. Tady nic takového není, gluon hmotnost nemá.'],
-['gluon-tri','gluon',1,1,'Tři gluony se potkají',r`-g_s f^{abc}\dm g^a_\nu g^b_\mu g^c_\nu`,['g g g'],'Gluony samy nesou barevný náboj, takže působí i jeden na druhý. Kvůli tomu je silná síla tak jiná než elektrická.','Rozsviť si nahoře foton. V celé rovnici nenajdeš místo, kde by se potkaly jen fotony mezi sebou.'],
+['gluon-tri','gluon',1,1,'Tři gluony se potkají',r`-g_s f^{abc}\dm g^a_\nu g^b_\mu g^c_\nu`,['g g g'],'Gluony samy nesou barevný náboj, takže působí i jeden na druhý. Kvůli tomu je silná síla tak jiná než elektrická.','Rozsviť si v rovnici foton. V celé rovnici nenajdeš místo, kde by se potkaly jen fotony mezi sebou.'],
 ['gluon-ctyri','gluon',1,1,'Čtyři gluony se potkají',r`-\tfrac14 g_s^2f^{abc}f^{ade}g^b_\mu g^c_\nu g^d_\mu g^e_\nu`,['g g g g'],'Totéž se čtyřmi gluony v jednom bodě. Ani tohle foton neumí: přímé setkání čtyř fotonů v rovnici není.','Spočítej písmena g s dvěma indexy: jsou čtyři. V předchozím kousku byla tři a g_s jen v první mocnině.'],
 
 ['w-pohyb','sila',1,2,'Boson W a jeho hmotnost',r`-\dn\Wa\dn\Wb - M^2\Wa\Wb`,['Wp Wm'],'První část popisuje pohyb, druhá s M² hmotnost. M je hmotnost bosonu W, asi 80,4 GeV. To je zhruba jako celý atom rubidia.','Atom rubidia má 85,5 atomové jednotky a jedna jednotka je 0,9315 GeV. Vynásob si to: vyjde 79,6 GeV.'],
@@ -473,11 +508,24 @@ function mark(){
   if(m)$('found').innerHTML=(state.f[0]==='p'?F[state.f[1]][0]:state.f[0]==='z'?SH[state.f[1]][1]:S[state.f[1]][2])+': svítí '+c+' z '+T.length+' kousků <button data-f="-1">Zrušit</button>';
   if(!$('rovnice').hidden)chips('rovnice');
 }
+const LD={objev:'Srážej protony, dokud se neukáže hrbolek',vesmir:'Změň dvě čísla a sleduj, co přestane existovat',slozit:'Dej dohromady kvarky a sbírej částice',ctverec:'Tři kusy rovnice jsou jeden celek',cisla:'Spočítej rovnici z naměřených hodnot'};
+const kap=v=>v==='animace'?ANIM.LIST.map(s=>['anim-'+s.id,s.chip,s.name,s.id===state.sc]):LABS.map(l=>['pokus-'+l[0],l[1],LD[l[0]],l[0]===state.lab]);
+const SIP=(d,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
 function chips(v){
-  if(v==='slovnik'){$('chips').innerHTML=GL.TABS.map(([id,n])=>`<button data-go="slovnik-${id}" aria-pressed="${id===GL.tab}">${n}</button>`).join('');$('chips').scrollLeft=0;return}
-  if(v==='animace'){$('chips').innerHTML=ANIM.LIST.map(s=>`<button data-go="anim-${s.id}" aria-pressed="${s.id===state.sc}">${s.chip}</button>`).join('');const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').offsetLeft-60;return}
-  if(v==='pokusy'){$('chips').innerHTML=LABS.map(([id,c])=>`<button data-go="pokus-${id}" aria-pressed="${id===state.lab}">${c}</button>`).join('');const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').offsetLeft-60;return}
-  if(v==='rovnice')$('chips').innerHTML=`<button aria-pressed="${!state.f&&!state.z}" data-f="-1">Celá rovnice</button><button aria-pressed="${!!state.z}" data-quiz="1">Kvíz</button>`+F.map((f,i)=>`<button aria-pressed="${!!state.f&&state.f[0]==='p'&&state.f[1]===i}" data-f="${i}">${f[0]}</button>`).join('');
+  const c=$('chips');
+  if(v==='slovnik'){c.innerHTML=GL.TABS.map(([id,n])=>`<button data-go="slovnik-${id}" aria-pressed="${id===GL.tab}">${n}</button>`).join('');c.scrollLeft=0;return}
+  if(v==='animace'||v==='pokusy'){
+    const m=kap(v),i=m.findIndex(x=>x[3]),go=(j,n,d)=>`<button class="ma" ${m[j]?`data-go="${m[j][0]}"`:'disabled'} aria-label="${n}${m[j]?': '+m[j][1]:''}">${SIP(d)}</button>`;
+    c.innerHTML=m.map(([h,n,,on])=>`<button data-go="${h}" aria-pressed="${on}">${n}</button>`).join('')+(i<0?'':`<button class="mv" data-vyb="${v}" aria-haspopup="dialog"><span><small>${v==='animace'?'Animace':'Pokus'} ${i+1} z${m.length===7?'e':''} ${m.length}</small><b>${m[i][1]}</b></span>${SIP('M4 7l6 6 6-6')}</button>${go(i-1,'Předchozí','M12.5 3.5L6 10l6.5 6.5')}${go(i+1,'Další','M7.5 3.5L14 10l-6.5 6.5')}`);
+    const b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=b.offsetLeft-c.offsetLeft-60;return}
+  if(v==='rovnice'){const p=state.f&&state.f[0]==='p'?F[state.f[1]][0]:'';
+    c.innerHTML=`<button aria-pressed="${!state.f&&!state.z}" data-f="-1">Celá rovnice</button><button aria-pressed="${!!state.z}" data-quiz="1">Kvíz</button><button class="mv" data-vyb="rovnice" aria-haspopup="dialog" aria-pressed="${!!p}">${p||'Rozsviť'}${SIP('M4 7l6 6 6-6',16)}</button><span class="fs">Rozsviť v rovnici</span>`+F.map((f,i)=>`<button class="fl" aria-pressed="${!!state.f&&state.f[0]==='p'&&state.f[1]===i}" data-f="${i}">${f[0]}</button>`).join('')}
+}
+/* na mobilu se kapitoly i částice vybírají v okně zdola */
+function vyb(v){
+  $('vyb-b').innerHTML=v==='rovnice'?`<h2 tabindex="-1" autofocus>Co má v rovnici svítit?</h2><div class="vf">${F.map((f,i)=>`<button data-f="${i}" aria-pressed="${!!state.f&&state.f[0]==='p'&&state.f[1]===i}">${f[0]}</button>`).join('')}</div>`
+    :`<h2 tabindex="-1" autofocus>${v==='animace'?'Animace':'Pokusy'}</h2><ol class="vk">${kap(v).map(([h,n,t,on],i)=>`<li><button data-go="${h}" aria-pressed="${on}"><i>${i+1}</i><span><b>${n}</b>${t}</span></button></li>`).join('')}</ol>`;
+  $('vyb').showModal();
 }
 
 /* ---------- nákres setkání ---------- */
@@ -548,7 +596,7 @@ function view(v){
   const from=$('rovnice').hidden;
   for(const x of ['animace','rovnice','pokusy','slovnik'])$(x).hidden=x!==v;
   const id3=v==='animace'?state.sc:v==='pokusy'?state.lab:'',d3=E3.has(id3);$('tri').hidden=!d3;if(d3)$(v).hidden=true;else E3.hide();if(v!=='pokusy'||d3)PR.leave();
-  $('chips').hidden=false;chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
+  $('chips').hidden=false;$('chips').parentNode.dataset.v=v;chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
   if(d3&&v==='pokusy'){const i=LABS.findIndex(l=>l[0]===state.lab),n=LABS[i+1];E3.show(state.lab,{next:{go:'pokus-'+n[0],chip:n[1]},terms:LABS[i][2].map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('pokusy')});return}
   if(d3){const i=ANIM.LIST.findIndex(s=>s.id===state.sc);E3.show(state.sc,{next:ANIM.LIST[i+1],terms:ANIM.LIST[i].terms.map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('animace')})}else if(v==='animace')ANIM.show(state.sc);if(v==='pokusy'){if(['objev','vesmir'].includes(state.lab)){state.lab='slozit';chips(v)}document.querySelectorAll('[data-lab]').forEach(e=>e.hidden=e.dataset.lab!==state.lab);$('pokusy').scrollTop=0;labs();PR.enter(state.lab)}if(v==='rovnice'&&!from)return;if(v==='rovnice'&&state.z===null)reveal();
@@ -611,7 +659,8 @@ PR.init({link:x=>GL.link(x,2),get:()=>({q:state.q,H:state.H,m:state.m,had:had.si
 const save=()=>window.claude?.hot?.snapshot(()=>state);
 document.addEventListener('click',e=>{
   const ks=e.target.closest('#rz .katex-html .k');if(ks)return symbol(ks);
-  const b=e.target.closest('.t,button');if(!b)return;const d=b.dataset;
+  if(e.target.id==='vyb')return $('vyb').close();const b=e.target.closest('.t,button');if(!b)return;const d=b.dataset;
+  if(d.vyb)return vyb(d.vyb);if(b.closest('#vyb'))$('vyb').close();
   if(b.classList.contains('t'))return state.z?quizTap(+d.i):pick(+d.i);
   if(d.quiz!==undefined)return quizDo(+d.quiz);
   if(d.z!==undefined){state.z=null;state.f=state.f&&state.f[0]==='z'&&state.f[1]===+d.z?null:['z',+d.z];mark();panel();return save()}

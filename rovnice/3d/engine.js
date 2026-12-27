@@ -135,7 +135,7 @@ E.voiceState = () => ({ ...V, t: vx ? vx.currentTime : 0, paused: vx ? vx.paused
 let S = null, shown = '', act = {}, grab = null;
 function icon() { const k = E.mode === 'free' ? 'again' : E.playing ? 'pause' : 'play'; $('play').innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${k === 'again' ? 2.5 : 3.5}" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`; $('play').setAttribute('aria-label', { pause: 'Pozastavit příběh', play: 'Pustit příběh', again: 'Přehrát příběh znovu' }[k]); }
 const lk = x => window.APP?.link ? window.APP.link(x) : x;
-function cap() { const s = S.story[E.step], h = E.mode === 'story' ? `<b>${s.h}</b>${lk(s.t)}` : `<b>Teď ty</b>${lk(S.freeText)}`; if (h !== shown) $('cap').innerHTML = shown = h; $('acts').hidden = E.mode !== 'free'; $('say').classList.toggle('fr', E.mode === 'free'); $('hint').hidden = E.mode !== 'free' || S.used || !S.hint; $('hint').textContent = S.hint; }
+function cap() { const s = S.story[E.step], h = E.mode === 'story' ? `<b>${s.h}</b>${lk(s.t)}` : `<b>Teď ty</b>${lk(S.freeText)}`; if (h !== shown) $('cap').innerHTML = shown = h; [...$('seg').children].forEach((b, i) => b.setAttribute('aria-current', E.mode === 'story' && i === E.step)); $('acts').hidden = E.mode !== 'free'; $('say').classList.toggle('fr', E.mode === 'free'); $('hint').hidden = E.mode !== 'free' || S.used || !S.hint; $('hint').textContent = S.hint; }
 const camGoal = c => Object.assign(goal, { x: 0, y: 0, z: 0 }, c);
 E.go = i => { E.mode = 'story'; E.step = i; E.st = 0; S.story[i].go(); camGoal(S.story[i].cam(0)); cap(); icon(); speak(); };
 E.free = end => { E.mode = 'free'; S.free(); cap(); icon(); slider(); end === true ? speak() : hush(); };
@@ -147,7 +147,7 @@ E.setScene = id => {
   document.getElementById('tri').dataset.sec = S.sec; $('ttl').textContent = S.title;
   $('eq').innerHTML = S.pieces.map(([i, x, t]) => { let m; try { m = katex.renderToString(x); } catch (e) { m = '<code>' + x + '</code>'; } return `<div class="p" id="t-p-${i}">${m}<span class="s">${t}</span></div>`; }).join('');
   $('run').innerHTML = [0, 1, 2, 3].map(i => `<div><span class="n"><i id="t-c${i}"></i><em id="t-n${i}"></em></span><b id="t-r${i}"></b><span class="m" id="t-m${i}"></span></div>`).join('');
-  $('seg').innerHTML = S.story.map((s, i) => `<button data-i="${i}" aria-label="Část ${i + 1}: ${s.h}"><i></i></button>`).join('');
+  $('seg').innerHTML = S.story.map((s, i) => `<button data-i="${i}" aria-label="Část ${i + 1}: ${s.h}"><i></i><span>${s.h}</span></button>`).join('');
   $('acts').innerHTML = SL().map((q, i) => `<label class="sl">${q.label} <b id="t-slo${i || ''}"></b><input id="t-sl${i || ''}" type="range" min="${q.min}" max="${q.max}" step="${q.step}"></label>`).join('') + S.acts.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('') + '<button class="l st" data-a="-pribeh">Příběh znovu</button>' + (E.next ? `<button class="l" data-go="${E.next.go || 'anim-' + E.next.id}">Další: ${E.next.chip}</button>` : '<button class="l" data-go="rovnice">Celá rovnice</button>');
   $('terms').innerHTML = (E.terms || []).map(t => `<button data-term="${t.id}">${t.n} (ř. ${t.a})</button>`).join(''); $('ok').innerHTML = S.ok.map(x => `<li>${lk(x)}</li>`).join(''); $('no').innerHTML = S.no.map(x => `<li>${lk(x)}</li>`).join(''); cv.setAttribute('aria-label', S.alt); colors(); S.reset(); if (E.au) voices();
   E.go(calm ? S.calmStep : 0); if (calm) E.playing = false; icon(); Object.assign(cam, goal);
