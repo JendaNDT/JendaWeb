@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Rovnice standardního modelu</title>
+<meta name="description" content="Sedm interaktivních animací a celá rovnice standardního modelu vysvětlená česky, kousek po kousku.">
+<link rel="canonical" href="https://jenda.cool/rovnice/">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14131a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://jenda.cool/rovnice/">
+<meta property="og:title" content="Rovnice standardního modelu">
+<meta property="og:description" content="Sedm interaktivních animací a celá rovnice standardního modelu vysvětlená česky, kousek po kousku.">
+<meta property="og:image" content="https://jenda.cool/rovnice/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="vendor/katex.min.css">
+<style>
+@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/familjen-grotesk-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(vendor/fonts/familjen-grotesk-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root{color-scheme:light dark;
+--ink:light-dark(#14131a,#f6f3ee);--paper:light-dark(#fff,#17161d);--soft:light-dark(#5b5866,#b5b0be);--line:light-dark(#d9d6de,#3a3843);--top:light-dark(#14131a,#0b0a0f);
+--gluon:light-dark(#ff7354,#64200f);--sila:light-dark(#ffc93c,#523c00);--higgs:light-dark(#79b8ff,#12376b);--hmota:light-dark(#ffa6c5,#641a3e);--duch:light-dark(#e6e3ee,#2b2935);
+--ok:light-dark(#0b6b3a,#7fe0a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.1;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{background:var(--top);color:#fff;padding:12px max(16px,2.4vw) 0;flex:none}
+header :focus-visible{outline-color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px}
+h1{font-size:clamp(23px,3.1vw,34px);font-weight:700;letter-spacing:-.01em}
+nav{display:flex;gap:clamp(12px,2vw,20px)}
+.home{display:grid;place-content:center;width:32px;min-height:44px;color:#c9c5d2}
+@media(hover:hover){.home:hover{color:#fff}}
+nav button{color:#c9c5d2;padding:0;border-bottom:3px solid transparent;font-weight:600}
+nav button[aria-current=true]{color:#fff;border-color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none;align-items:center}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:0 14px;border-radius:99px;background:#2d2b36;color:#fff;min-height:40px;font-size:15px}
+.chips button[aria-pressed=true]{background:#fff;color:#14131a;font-weight:600}
+main{flex:1;min-height:0}
+#rovnice{height:100%;display:flex;flex-direction:column}
+#eq{flex:1;min-height:0;overflow-y:auto}
+#eq section{padding:20px max(16px,2.4vw) 26px;color:var(--ink)}
+#eq h2{font-size:22px}
+#eq h2+p{max-width:62ch;margin-top:3px}
+.math{font-size:17px;line-height:2.25;margin-top:8px!important}
+.t{cursor:pointer;border-radius:7px;padding:5px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-tap-highlight-color:transparent}
+.t .katex{font-size:1.18em}
+@media(hover:hover){.t:hover{background:color-mix(in srgb,var(--ink) 13%,transparent)}}
+.t[aria-pressed=true]{background:var(--ink);color:var(--c)}
+.f .t:not(.on):not([aria-pressed=true]){opacity:.3}
+.f .t.on:not([aria-pressed=true]){background:color-mix(in srgb,var(--ink) 15%,transparent)}
+#found{padding:9px max(16px,2.4vw);background:var(--ink);color:var(--paper);font-weight:600}
+#panel{flex:none;height:47%;overflow-y:auto;background:var(--paper);border-top:3px solid var(--ink)}
+#panel.big{height:84%}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;background:var(--c);color:var(--ink);padding:2px 6px 2px 16px}
+.bar b{flex:1;font-size:15px;font-weight:600}
+.bar button{min-width:44px;padding:0 10px;font-size:15px;font-weight:600}
+.bar button svg{display:block;margin:auto}
+.pic{background:var(--c);display:grid;justify-items:center;padding:2px 0 12px}
+.pic>div{position:relative;width:min(100%,290px);aspect-ratio:36/21}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.lab{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:13px;line-height:1.15;width:96px}
+.lab .katex{font-size:22px;display:block}
+.bod{padding:14px 16px 28px;display:grid;gap:14px}
+.bod h2{font-size:25px}
+.bod h3{font-size:16px;margin-bottom:3px}
+.bod p{max-width:66ch}
+.var{display:flex;flex-wrap:wrap;gap:6px}
+.var button{border:1.5px solid var(--line);border-radius:8px;padding:0 12px}
+.var button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.sum{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.sum span{color:var(--ok)}
+.crop{overflow-x:auto;background:#f7f3ea;border-radius:6px}
+.crop svg{display:block;width:max(100%,600px)}
+.sym{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;align-items:baseline}
+.sym dd{margin:0}
+@media(min-width:680px){
+#rovnice{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(330px,37%,480px)}
+#found{grid-column:1}#eq{grid-column:1;grid-row:2;height:100%}
+#panel,#panel.big{grid-column:2;grid-row:1/3;height:100%;border-top:0;border-left:3px solid var(--ink)}
+#size{display:none}.pic>div{width:min(100%,400px)}.math{font-size:19px}}
+#pokusy,#slovnik{height:100%;overflow-y:auto}
+.lab-s{padding:clamp(24px,4vw,52px) max(16px,4vw);color:var(--ink)}
+.lab-s>*{max-width:1160px;margin-inline:auto}
+.lab-s h2{font-size:clamp(26px,3.6vw,40px)}
+.lab-s>p{margin-top:8px;font-size:17px}
+.lab-s>p,.lab-s>h2{display:block}
+.lab-s>p>span{display:block;max-width:68ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 44px;margin-top:20px;align-items:center}
+.btn{background:var(--ink);color:var(--paper);border-radius:8px;padding:0 16px;font-weight:600}
+.btn.lite{background:none;color:var(--ink);border:2px solid var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.bag{display:flex;gap:10px;margin-block:4px 16px}
+.bag i{width:76px;height:76px;border-radius:50%;display:grid;place-content:center;text-align:center;font-style:normal;border:2px dashed var(--ink);line-height:1.1;font-size:15px}
+.bag i.on{background:var(--ink);color:var(--paper);border-style:solid}
+.bag .katex{font-size:25px}
+.big-n{font-size:clamp(58px,9vw,104px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 16px;font-variant-numeric:tabular-nums}
+.cmp b,.cmp span:nth-child(even){text-align:right}
+.cmp .tot{border-top:2px solid var(--ink);padding-top:5px;font-weight:700}
+input[type=range]{display:block;margin:0;width:100%;height:44px;accent-color:var(--ink)}
+.in{display:grid;gap:10px}
+.in label{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:12px}
+.in input{height:46px;font-size:18px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);width:100%;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:7px;margin-top:22px}
+.bars div{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.bars .tr{background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 16.66%);padding-block:3px}
+.bars u{display:block;height:22px;background:var(--ink);text-decoration:none;border-radius:0 4px 4px 0}
+.bars span:last-child{text-align:right}
+.note{font-size:14px!important}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 40px;margin-top:16px}
+.gl div{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1.5px solid var(--ink)}
+.gl .katex{font-size:24px}
+.gl button{padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:600;text-align:left}
+sub{line-height:0}
+a{color:inherit;text-underline-offset:3px}
+#animace{height:100%;display:grid;grid-template-rows:minmax(0,54%) minmax(0,1fr)}
+.stage{display:flex;flex-direction:column;background:var(--c);color:var(--ink)}
+.can{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.strip{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);padding:7px 8px 7px 16px;min-height:64px;font-size:15px;line-height:1.35}
+.strip p{flex:1}
+#play{width:48px;height:48px;flex:none;display:grid;place-content:center}
+#play:focus-visible{outline-color:var(--paper)}
+#tell{overflow-y:auto;padding:18px max(16px,1.8vw) 32px;display:grid;gap:16px;align-content:start;grid-auto-rows:max-content;background:var(--paper)}
+#tell h2{font-size:clamp(25px,2.5vw,32px)}
+#tell h3{font-size:16px;margin-bottom:5px}
+#tell p{max-width:66ch}
+#tell .lead{font-size:18px;line-height:1.45}
+#ctl{display:grid;gap:12px}
+.rg label{display:flex;justify-content:space-between;gap:12px}
+.tex{overflow-x:auto;background:var(--c);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:17px;white-space:nowrap}
+.truth{display:grid;gap:12px;border-top:1.5px solid var(--line);padding-top:14px}
+#tell .var button{padding:6px 12px;text-align:left;line-height:1.25}
+#tell .btn.lite{border-color:var(--ink)}
+.play-a{justify-self:start}
+@media(min-width:680px){#animace{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(320px,36%,460px)}#tell{border-left:3px solid var(--ink)}.strip{font-size:17px;min-height:76px}}
+@media(prefers-reduced-motion:no-preference){.t{transition:background .15s,opacity .2s}}
+</style>
+</head>
+<body>
+<header>
+<div class="row"><h1>Rovnice standardního modelu</h1>
+<nav aria-label="Části stránky"><a class="home" href="/" aria-label="Zpět na jenda.cool"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L11 3.5l8 7V19h-5.5v-5h-5v5H3z"/></svg></a><button data-go="animace">Animace</button><button data-go="rovnice">Rovnice</button><button data-go="pokusy">Pokusy</button><button data-go="slovnik">Slovník</button></nav></div>
+<div class="chips" id="chips" role="group" aria-label="Výběr"></div>
+</header>
+<main>
+<div id="animace">
+<div class="stage"><div class="can"><canvas id="cv" role="img" tabindex="-1"></canvas></div><div class="strip"><p id="cap"></p><button id="play" aria-label="Pozastavit animaci"></button></div></div>
+<div id="tell"></div><i id="probe" hidden></i>
+</div>
+<div id="rovnice" hidden>
+<div id="found" role="status" hidden></div>
+<div id="eq" tabindex="-1"><section style="background:var(--gluon)"><h2>Načítám rovnici…</h2></section></div>
+<aside id="panel" aria-live="polite"></aside>
+</div>
+
+<div id="pokusy" hidden>
+<section class="lab-s" style="background:var(--hmota)">
+<h2>Slož proton z čísel v rovnici</h2>
+<p><span>Na řádku 20 stojí u kvarku u zlomek +⅔ a u kvarku d zlomek −⅓. Přidávej kvarky a sleduj, jaký náboj vyjde. Pruh nad písmenem znamená antičástici s opačným nábojem.</span></p>
+<div class="two">
+<div><div class="bag" id="bag"></div>
+<div class="btns" id="qb"></div>
+<div class="btns" style="margin-top:8px"><button class="btn lite" id="undo">Vrátit</button><button class="btn lite" data-set="u,u,d">Proton</button><button class="btn lite" data-set="u,d,d">Neutron</button><button class="btn lite" data-set="u,db">Pion</button></div></div>
+<div aria-live="polite"><p>Náboj celku</p><div class="big-n" id="qs"></div><p id="qn" style="font-size:19px"></p></div>
+</div></section>
+
+<section class="lab-s" style="background:var(--higgs)">
+<h2>Tři kusy rovnice jsou jeden čtverec</h2>
+<p><span>Členy s H², H³ a H⁴ stojí na řádcích 7, 9 a 10 a vypadají nesouvisle. Dohromady ale tvoří jednu křivku se dvěma údolími. Posouvej kuličku: součet tří členů a jediný čtverec musí vyjít pokaždé stejně.</span></p>
+<div class="two">
+<div><svg id="hat" style="display:block;width:100%;height:250px" role="img" aria-label="Křivka energie Higgsova pole se dvěma údolími"></svg>
+<label for="hs">Hodnota H: <b id="hv"></b></label><input type="range" id="hs" min="-570" max="78" step="1" value="-150">
+<button class="btn" id="dice">Náhodná hodnota</button></div>
+<div><div class="cmp" id="cmp"></div><p class="note" style="margin-top:12px">Čísla jsou v jednotkách 10⁸ GeV⁴. Křivka platí pro φ = 0. Vesmír leží v pravém údolí, kde H = 0.</p></div>
+</div></section>
+
+<section class="lab-s" style="background:var(--sila)">
+<h2>Spočítej rovnici s naměřenými čísly</h2>
+<p><span>Rovnice sama hmotnosti nepředpovídá, musíš je do ní dosadit z měření. Pak z ní ale plynou další čísla. Zkus hodnoty změnit.</span></p>
+<div class="two">
+<div class="in"><label for="mw">Hmotnost W (GeV)<input id="mw" type="number" inputmode="decimal" step="0.01" min="1"></label><label for="mz">Hmotnost Z (GeV)<input id="mz" type="number" inputmode="decimal" step="0.01" min="1"></label><label for="mh">Hmotnost Higgse (GeV)<input id="mh" type="number" inputmode="decimal" step="0.1" min="1"></label><button class="btn" id="reset">Naměřené hodnoty</button></div>
+<div class="cmp" id="out" aria-live="polite"></div>
+</div>
+<h3 style="margin-top:32px;font-size:20px">Jak silně se Higgs váže na částice</h3>
+<p><span>Na řádcích 25 až 29 je u Higgse vždy zlomek g·m / 2M. Čím těžší částice, tím silnější vazba. Svislé čárky jsou po desetinásobcích, od jedné miliontiny po jedničku.</span></p>
+<div class="bars" id="bars"></div>
+<p class="note" style="margin-top:14px"><span>Hmotnosti jsou zaokrouhlené hodnoty podle <a href="https://pdg.lbl.gov">Particle Data Group</a>. Síla g se tu počítá z klidové hodnoty Higgsova pole 246,22 GeV, která je známá z rozpadu mionu.</span></p>
+</section>
+</div>
+
+<div id="slovnik" hidden>
+<section class="lab-s" style="background:var(--duch)">
+<h2>Co znamenají písmena</h2>
+<p><span>U každého symbolu si můžeš nechat rozsvítit všechna místa, kde v rovnici stojí.</span></p>
+<div class="gl" id="gl"></div></section>
+<section class="lab-s" style="background:var(--paper)">
+<h2>Odkud to je a co je jisté</h2>
+<div class="two" style="align-items:start">
+<p>Rovnice je přepsaná z obrázku, který vidíš ve výřezech. Porovnej si každý kousek sám. Vysvětlení i animace vycházejí z obecných znalostí fyziky, ne z jednoho článku. U každé animace je napsáno, co je spočítané a co zjednodušené.</p>
+<p>Verze s hmotnými neutriny a členy M<sup>R</sup> odpovídá tématu odborného článku <a href="https://arxiv.org/abs/hep-th/0610241">Gravity and the standard model with neutrino mixing</a>. Že obrázek pochází právě odtud, je odhad.</p>
+<p>Srozumitelný výklad známější verze má časopis <a href="https://www.symmetrymagazine.org/article/the-deconstructed-standard-model-equation">Symmetry</a> (anglicky). Ta počítá s neutriny bez hmotnosti.</p>
+<p>V rovnici chybí gravitace, temná hmota i temná energie. Členy M<sup>R</sup> jsou rozšíření, které zatím žádný pokus nepotvrdil.</p>
+</div></section>
+</div>
+</main>
+
+<script src="vendor/katex.min.js"></script>
+<script src="anim.js"></script>
+<script>
+{
+const r=String.raw, $=i=>document.getElementById(i);
+/* ---------- zkratky pro sazbu ---------- */
+const MAC={'\\Wa':'W^+_\\mu','\\Wb':'W^-_\\mu','\\Wc':'W^+_\\nu','\\Wd':'W^-_\\nu','\\Zm':'Z^0_\\mu','\\Zn':'Z^0_\\nu','\\Am':'A_\\mu','\\An':'A_\\nu','\\dm':'\\partial_\\mu','\\dn':'\\partial_\\nu','\\Fp':'\\phi^+','\\Fm':'\\phi^-','\\Fo':'\\phi^0','\\gm':'\\gamma^\\mu','\\gf':'\\gamma^5','\\eb':'\\bar e','\\nb':'\\bar\\nu','\\ub':'\\bar u','\\db':'\\bar d','\\la':'\\lambda','\\ka':'\\kappa','\\ha':'\\tfrac12','\\X':'\\bar X','\\Y':'\\bar Y'};
+const K=t=>{try{return katex.renderToString(t,{macros:{...MAC},throwOnError:false})}catch(e){return '<code>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>'}};
+
+/* ---------- částice: znak, jméno, náboj ve třetinách, druh čáry ---------- */
+const P={
+g:['g','gluon',0,'g'],A:['A','foton',0,'w'],Z:['Z^0','boson Z',0,'w'],Wp:['W^+','boson W',3,'w'],Wm:['W^-','boson W',-3,'w'],
+H:['H','Higgs',0,'s'],Fp:[r`\phi^+`,'pole φ',3,'s'],Fm:[r`\phi^-`,'pole φ',-3,'s'],Fo:[r`\phi^0`,'pole φ',0,'s'],
+e:['e','elektron',-3,'f'],eb:[r`\bar e`,'pozitron',3,'b'],n:[r`\nu`,'neutrino',0,'f'],nb:[r`\bar\nu`,'antineutrino',0,'b'],nh:[r`\hat\nu`,'neutrino',0,'f'],
+u:['u','kvark u',2,'f'],ub:[r`\bar u`,'antikvark u',-2,'b'],d:['d','kvark d',-1,'f'],db:[r`\bar d`,'antikvark d',1,'b'],
+G:['G','duch',0,'d'],Gb:[r`\bar G`,'antiduch',0,'d'],Xp:['X^+','duch',3,'d'],Xpb:[r`\bar X^+`,'antiduch',-3,'d'],Xm:['X^-','duch',-3,'d'],Xmb:[r`\bar X^-`,'antiduch',3,'d'],Xo:['X^0','duch',0,'d'],Xob:[r`\bar X^0`,'antiduch',0,'d'],Y:['Y','duch',0,'d'],Yb:[r`\bar Y`,'antiduch',0,'d']};
+
+/* ---------- oddíly ---------- */
+const SEC={gluon:['Silná síla','Gluony drží pohromadě kvarky v protonech a neutronech.'],sila:['Slabá a elektrická síla','Bosony W a Z řídí radioaktivní rozpady, foton je světlo.'],higgs:['Higgsovo pole','Dává hmotnost částicím W a Z a vlastní částici H.'],hmota:['Hmota','Elektrony, neutrina a kvarky a všechno, co se jim může stát.'],duch:['Duchové','Počítací pomůcka, která odečte to, co by se jinak započítalo dvakrát.']};
+
+/* ---------- kousky rovnice: id, oddíl, řádky, název, sazba, setkání, co, ověření ---------- */
+const T=[
+['gluon-pohyb','gluon',1,1,'Gluon letí prostorem',r`-\ha\dn g^a_\mu\dn g^a_\mu`,['g g'],'Popisuje gluon, který se jen šíří a s ničím se nesetká. Písmeno a běží od 1 do 8, protože gluonů je osm druhů.','Najdi vedle kousek pro W. Ten má navíc M², tedy hmotnost. Tady nic takového není, gluon hmotnost nemá.'],
+['gluon-tri','gluon',1,1,'Tři gluony se potkají',r`-g_s f^{abc}\dm g^a_\nu g^b_\mu g^c_\nu`,['g g g'],'Gluony samy nesou barevný náboj, takže působí i jeden na druhý. Kvůli tomu je silná síla tak jiná než elektrická.','Rozsviť si nahoře foton. V celé rovnici nenajdeš místo, kde by se potkaly jen fotony mezi sebou.'],
+['gluon-ctyri','gluon',1,1,'Čtyři gluony se potkají',r`-\tfrac14 g_s^2f^{abc}f^{ade}g^b_\mu g^c_\nu g^d_\mu g^e_\nu`,['g g g g'],'Totéž se čtyřmi gluony v jednom bodě. Ani tohle foton neumí: přímé setkání čtyř fotonů v rovnici není.','Spočítej písmena g s dvěma indexy: jsou čtyři. V předchozím kousku byla tři a g_s jen v první mocnině.'],
+
+['w-pohyb','sila',1,2,'Boson W a jeho hmotnost',r`-\dn\Wa\dn\Wb - M^2\Wa\Wb`,['Wp Wm'],'První část popisuje pohyb, druhá s M² hmotnost. M je hmotnost bosonu W, asi 80,4 GeV. To je zhruba jako celý atom rubidia.','Atom rubidia má 85,5 atomové jednotky a jedna jednotka je 0,9315 GeV. Vynásob si to: vyjde 79,6 GeV.'],
+['z-pohyb','sila',2,2,'Boson Z a jeho hmotnost',r`-\ha\dn\Zm\dn\Zm - \tfrac1{2c_w^2}M^2\Zm\Zm`,['Z Z'],'Boson Z je těžší než W. Jeho hmotnost není nové číslo, je to M děleno c_w.','Vyděl 80,37 : 91,19. Vyjde c_w ≈ 0,881. V Pokusech to spočítáš s vlastními čísly.'],
+['foton-pohyb','sila',2,2,'Světlo',r`-\ha\dm\An\dm\An`,['A A'],'Celé světlo, rádiové vlny i rentgen: volně letící foton. Je to nejkratší kousek pro silové částice.','U W i Z hned následuje člen s M². U fotonu chybí, proto foton nemá hmotnost a letí rychlostí světla.'],
+['zww','sila',2,3,'Z se setká s dvojicí W',r`-igc_w(\dn\Zm(\Wa\Wd-\Wc\Wb)-\Zn(\Wa\dn\Wb-\Wb\dn\Wa)+\Zm(\Wc\dn\Wb-\Wd\dn\Wa))`,['Z Wp Wm'],'Boson Z se může změnit na dvojici W⁺ a W⁻, nebo naopak. Sílu setkání udává g·c_w.','Porovnej s dalším kouskem pro foton: je stavěný úplně stejně, jen místo Z je A a místo c_w je s_w.'],
+['aww','sila',4,5,'Foton se setká s dvojicí W',r`-igs_w(\dn\Am(\Wa\Wd-\Wc\Wb)-\An(\Wa\dn\Wb-\Wb\dn\Wa)+\Am(\Wc\dn\Wb-\Wd\dn\Wa))`,['A Wp Wm'],'Boson W je elektricky nabitý, takže ho foton „vidí“. Síla g·s_w je obyčejný elementární náboj, stejný jako u elektronu.','Na řádku 20 stojí před fotonem a elektronem zase g·s_w. Náboj elektronu a W má tedy stejnou velikost.'],
+['wwww','sila',5,5,'Čtyři W se potkají',r`-\ha g^2\Wa\Wb\Wc\Wd+\ha g^2\Wa\Wd\Wa\Wd`,['Wp Wm Wp Wm'],'Dva bosony W se odrazí od sebe. Takový rozptyl pozorovaly experimenty ATLAS a CMS na urychlovači LHC.','Oba členy mají stejná čtyři W a opačné znaménko. Liší se jen tím, kde stojí μ a kde ν.'],
+['zzww','sila',5,6,'Dvě Z a dvě W',r`+g^2c_w^2(\Zm\Wa\Zn\Wd-\Zm\Zm\Wc\Wd)`,['Z Z Wp Wm'],'Setkání čtyř silových částic najednou. Každé Z přinese jedno c_w, proto je tu c_w na druhou.','Počet c_w vždy sedí s počtem písmen Z, počet s_w s počtem písmen A. Zkontroluj to i u dalších dvou kousků.'],
+['aaww','sila',6,6,'Dva fotony a dvě W',r`+g^2s_w^2(\Am\Wa\An\Wd-\Am\Am\Wc\Wd)`,['A A Wp Wm'],'Dva fotony se mohou srazit a vytvořit dvojici W⁺ a W⁻, tedy hmotné částice ze světla.','Dvě A, tedy s_w na druhou. Stejné pravidlo jako o kousek dřív.'],
+['azww','sila',6,7,'Foton, Z a dvě W',r`+g^2s_wc_w(\Am\Zn(\Wa\Wd-\Wc\Wb)-2\Am\Zm\Wc\Wd)`,['A Z Wp Wm'],'Smíšené setkání jednoho fotonu a jednoho Z s dvojicí W.','Jedno A a jedno Z, tedy jedno s_w a jedno c_w. Pravidlo zase sedí.'],
+
+['higgs-pohyb','higgs',7,7,'Higgsův boson a jeho hmotnost',r`-\ha\dm H\dm H-2M^2\alpha_hH^2`,['H H'],'Částice objevená v roce 2012. Číslo α_h v sobě skrývá její hmotnost, asi 125 GeV.','Hmotnostní člen má mít tvar ½·m²·H². Proto m² = 4M²α_h a pro 125,2 GeV vyjde α_h ≈ 0,607.'],
+['phi-pohyb','higgs',7,7,'Pole, která W a Z spolkly',r`-\dm\Fp\dm\Fm-\ha\dm\Fo\dm\Fo`,['Fp Fm','Fo Fo'],'Higgsovo pole má čtyři části. Jedna je částice H, zbylé tři φ⁺, φ⁻ a φ⁰ se staly součástí bosonů W⁺, W⁻ a Z. Samostatně je žádný detektor neuvidí.','Spočítej je: tři pole φ a tři hmotné bosony. Foton žádné nedostal a zůstal bez hmotnosti.'],
+['vakuum','higgs',7,8,'Klidová hodnota pole',r`-\beta_h\bigl(\tfrac{2M^2}{g^2}+\tfrac{2M}gH+\ha(H^2+\Fo\Fo+2\Fp\Fm)\bigr)+\tfrac{2M^4}{g^2}\alpha_h`,['H','H H','Fo Fo','Fp Fm'],'Číslo β_h je seřizovací šroub: nastaví se tak, aby pole H zůstalo ve svém údolí energie. V nejjednodušším výpočtu je nula. Poslední zlomek jen posouvá nulu energie.','Zlomek 2M/g je hodnota, kterou má Higgsovo pole všude ve vesmíru: asi 246 GeV.'],
+['higgs-tri','higgs',9,9,'Tři Higgsové',r`-g\alpha_hM(H^3+H\Fo\Fo+2H\Fp\Fm)`,['H H H','H Fo Fo','H Fp Fm'],'Higgs působí sám na sebe. Sílu trojného setkání fyzici na LHC teprve zkoušejí změřit, zatím znají jen hrubé meze.','V Pokusech uvidíš, že tenhle člen se členy H² a H⁴ skládá jeden čtverec.'],
+['higgs-ctyri','higgs',10,10,'Čtyři Higgsové',r`-\tfrac18g^2\alpha_h(H^4+(\Fo)^4+4(\Fp\Fm)^2+4(\Fo)^2\Fp\Fm+4H^2\Fp\Fm+2(\Fo)^2H^2)`,['H H H H','Fo Fo Fo Fo','Fp Fm Fp Fm','Fo Fo Fp Fm','H H Fp Fm','H H Fo Fo'],'Setkání čtyř částí Higgsova pole ve všech možných kombinacích.','Celá závorka je (H² + (φ⁰)² + 2φ⁺φ⁻)². Roznásob si to, vyjde přesně těch šest členů.'],
+['higgs-wz','higgs',11,11,'Higgs se setká s W a Z',r`-gM\Wa\Wb H-\ha g\tfrac M{c_w^2}\Zm\Zm H`,['H Wp Wm','H Z Z'],'Higgs se váže na W a Z podle jejich hmotnosti. Rozpad Higgse na dvě Z byl jednou z cest, jak ho v roce 2012 našli.','M je hmotnost. Kdyby W hmotnost neměl, celý člen by zmizel.'],
+['phi-w','higgs',12,13,'W mění jednu část pole v druhou',r`-\ha ig(\Wa(\Fo\dm\Fm-\Fm\dm\Fo)-\Wb(\Fo\dm\Fp-\Fp\dm\Fo))+\ha g(\Wa(H\dm\Fm-\Fm\dm H)+\Wb(H\dm\Fp-\Fp\dm H))`,['Wp Fo Fm','Wm Fo Fp','Wp H Fm','Wm H Fp'],'Boson W přenáší náboj, takže umí změnit neutrální H nebo φ⁰ na nabité φ a zpátky.','Všude, kde je W⁺, stojí i φ⁻. Kde je W⁻, stojí φ⁺. Přepínej varianty a sleduj součet.'],
+['phi-z','higgs',13,13,'Z spojuje H a φ⁰',r`+\ha g\tfrac1{c_w}(\Zm(H\dm\Fo-\Fo\dm H)`,['Z H Fo'],'Boson Z je neutrální, proto spojuje jen dvě neutrální části Higgsova pole.','Spočítej závorky: jedna se tu otevře a nikdy nezavře. Je to překlep už v původním obrázku, význam nemění.'],
+['michani','higgs',14,14,'Stopa po vzniku hmotnosti',r`+M(\tfrac1{c_w}\Zm\dm\Fo+\Wa\dm\Fm+\Wb\dm\Fp)`,['Z Fo','Wp Fm','Wm Fp'],'Jen dvě pole v jednom členu: Z se přímo mění v φ⁰ a W v φ. Tady je vidět, jak bosony spolkly části Higgsova pole a tím ztěžkly.','Před závorkou stojí M. Bez hmotnosti W by se nic nemíchalo.'],
+['phi-w-za','higgs',14,15,'W, φ a neutrální boson',r`-ig\tfrac{s_w^2}{c_w}M\Zm(\Wa\Fm-\Wb\Fp)+igs_wM\Am(\Wa\Fm-\Wb\Fp)`,['Z Wp Fm','Z Wm Fp','A Wp Fm','A Wm Fp'],'Boson W se při setkání s fotonem nebo Z změní na φ. Je to zase důsledek jejich smíchání.','První a druhý člen se liší jen písmenem A místo Z, zlomkem a znaménkem.'],
+['phi-za','higgs',15,15,'Foton a Z vidí nabité φ',r`-ig\tfrac{1-2c_w^2}{2c_w}\Zm(\Fp\dm\Fm-\Fm\dm\Fp)+igs_w\Am(\Fp\dm\Fm-\Fm\dm\Fp)`,['Z Fp Fm','A Fp Fm'],'Pole φ⁺ a φ⁻ jsou nabitá, a proto na ně působí foton. Síla je zase g·s_w, tedy elementární náboj.','Zkus najít setkání, kde je jen foton a φ⁰. Není tu, protože φ⁰ náboj nemá.'],
+['phi-ww','higgs',16,16,'Dvě silové a dvě části pole',r`-\tfrac14g^2\Wa\Wb(H^2+(\Fo)^2+2\Fp\Fm)-\tfrac18g^2\tfrac1{c_w^2}\Zm\Zm(H^2+(\Fo)^2+2(2s_w^2-1)^2\Fp\Fm)`,['Wp Wm H H','Wp Wm Fo Fo','Wp Wm Fp Fm','Z Z H H','Z Z Fo Fo','Z Z Fp Fm'],'Odsud se bere hmotnost W a Z. Když za H dosadíš klidovou hodnotu pole 2M/g, zůstane hmotnostní člen.','Dosaď si: ¼·g²·(2M/g)² = M². Přesně to stojí u W na řádku 2.'],
+['phi-ctyri','higgs',17,19,'Zbylá čtyřnásobná setkání',r`-\ha g^2\tfrac{s_w^2}{c_w}\Zm\Fo(\Wa\Fm+\Wb\Fp)-\ha ig^2\tfrac{s_w^2}{c_w}\Zm H(\Wa\Fm-\Wb\Fp)+\ha g^2s_w\Am\Fo(\Wa\Fm+\Wb\Fp)+\ha ig^2s_w\Am H(\Wa\Fm-\Wb\Fp)-g^2\tfrac{s_w}{c_w}(2c_w^2-1)\Zm\Am\Fp\Fm-g^2s_w^2\Am\Am\Fp\Fm`,['Z Fo Wp Fm','Z Fo Wm Fp','Z H Wp Fm','Z H Wm Fp','A Fo Wp Fm','A Fo Wm Fp','A H Wp Fm','A H Wm Fp','Z A Fp Fm','A A Fp Fm'],'Úklid: všechny zbylé kombinace dvou silových částic a dvou částí Higgsova pole. Jednotlivě nejsou zajímavé, bez nich by ale výpočty nevyšly.','Je tu deset různých setkání. Projdi je a zkontroluj, že náboj vyjde pokaždé nula.'],
+
+['gluon-kvark','hmota',19,19,'Gluon drží kvarky',r`+\ha ig_s\lambda^a_{ij}(\bar q^\sigma_i\gm q^\sigma_j)g^a_\mu`,['g ub u','g db d'],'Kvark vyzáří nebo pohltí gluon a změní přitom barvu z j na i. Tohle drží pohromadě protony, a tím i tebe.','Písmeno q zastupuje všechny kvarky. Elektron ani neutrino tu nejsou, silnou sílu necítí.'],
+['hmota-pohyb','hmota',19,20,'Částice hmoty letí prostorem',r`-\eb^\la(\gamma\partial+m^\la_e)e^\la-\nb^\la(\gamma\partial+m^\la_\nu)\nu^\la-\ub^\la_j(\gamma\partial+m^\la_u)u^\la_j-\db^\la_j(\gamma\partial+m^\la_d)d^\la_j`,['eb e','nb n','ub u','db d'],'Pohyb a hmotnost všech částic hmoty. Písmeno λ běží od 1 do 3, protože každá má dvě těžší kopie: elektron má mion a tauon.','Neutrino tu má vlastní m_ν. Ve známější verzi rovnice tahle hmotnost chybí.'],
+['foton-hmota','hmota',20,20,'Elektřina a zlomkové náboje',r`+igs_w\Am(-(\eb^\la\gm e^\la)+\tfrac23(\ub^\la_j\gm u^\la_j)-\tfrac13(\db^\la_j\gm d^\la_j))`,['A eb e','A ub u','A db d'],'Foton se váže na elektron s číslem −1, na kvark u s +⅔ a na kvark d s −⅓. To jsou jejich elektrické náboje. Z tohohle kousku plyne chemie, elektřina i to, že něco vidíš.','Proton je u + u + d: ⅔ + ⅔ − ⅓ = 1. Neutron u + d + d dá 0. Neutrino tu chybí, protože náboj nemá.'],
+['z-hmota','hmota',21,22,'Slabá síla bez změny částice',r`+\tfrac{ig}{4c_w}\Zm\{(\nb^\la\gm(1+\gf)\nu^\la)+(\eb^\la\gm(4s_w^2-1-\gf)e^\la)+(\db^\la_j\gm(\tfrac43s_w^2-1-\gf)d^\la_j)+(\ub^\la_j\gm(1-\tfrac83s_w^2+\gf)u^\la_j)\}`,['Z nb n','Z eb e','Z db d','Z ub u'],'Boson Z působí na všechny částice hmoty, i na neutrina. Každá ho cítí trochu jinak silně.','Číslo před s_w² je vždy −4 krát náboj: elektron −4·(−1) = 4, kvark d −4·(−⅓) = 4/3, kvark u −4·⅔ = −8/3, neutrino 0.'],
+['w-plus','hmota',22,22,'Kvark d se mění na u',r`+\tfrac{ig}{2\sqrt2}\Wa((\nb^\la\gm(1+\gf)U^{lep}_{\la\ka}e^\ka)+(\ub^\la_j\gm(1+\gf)C_{\la\ka}d^\ka_j))`,['Wp nb e','Wp ub d'],'Jediná síla, která umí změnit druh částice. Tenhle děj stojí za rozpadem neutronu a za radioaktivitou beta. Tabulky C a U říkají, jak se přitom míchají tři rodiny částic.','Výraz (1 + γ⁵) vybírá jen levotočivé částice. Příroda tu rozlišuje levou a pravou stranu.'],
+['w-minus','hmota',23,23,'Kvark u se mění na d',r`+\tfrac{ig}{2\sqrt2}\Wb((\eb^\ka U^{lep\dagger}_{\ka\la}\gm(1+\gf)\nu^\la)+(\db^\ka_jC^\dagger_{\ka\la}\gm(1+\gf)u^\la_j))`,['Wm eb n','Wm db u'],'Zrcadlový děj k předchozímu. Opačný směr změny potřebuje Slunce: při slučování vodíku se část protonů mění na neutrony.','Porovnej s předchozím kouskem: W⁺ je teď W⁻, pořadí částic se otočilo a u tabulek přibyl křížek †.'],
+['phi-leptony','hmota',24,25,'φ, elektron a neutrino',r`+\tfrac{ig}{2M\sqrt2}\Fp(-m^\ka_e(\nb^\la U^{lep}_{\la\ka}(1-\gf)e^\ka)+m^\la_\nu(\nb^\la U^{lep}_{\la\ka}(1+\gf)e^\ka))+\tfrac{ig}{2M\sqrt2}\Fm(m^\la_e(\eb^\la U^{lep\dagger}_{\la\ka}(1+\gf)\nu^\ka)-m^\ka_\nu(\eb^\la U^{lep\dagger}_{\la\ka}(1-\gf)\nu^\ka))`,['Fp nb e','Fm eb n'],'Stejná přeměna jako u bosonu W, jen ji zprostředkuje spolknuté pole φ. Síla závisí na hmotnosti částic.','U každé závorky stojí m, hmotnost elektronu nebo neutrina. Vše je děleno M, hmotností W.'],
+['higgs-leptony','hmota',25,26,'Higgs, neutrino a elektron',r`-\tfrac g2\tfrac{m^\la_\nu}MH(\nb^\la\nu^\la)-\tfrac g2\tfrac{m^\la_e}MH(\eb^\la e^\la)`,['H nb n','H eb e'],'Higgs se váže na částici tím silněji, čím je těžší. U elektronu je vazba nepatrná, u jeho těžké kopie tauonu už ji LHC změřilo.','V Pokusech si spočítáš g·m / 2M. Pro elektron vyjde asi dvě miliontiny.'],
+['phi0-leptony','hmota',26,26,'φ⁰, neutrino a elektron',r`+\tfrac{ig}2\tfrac{m^\la_\nu}M\Fo(\nb^\la\gf\nu^\la)-\tfrac{ig}2\tfrac{m^\la_e}M\Fo(\eb^\la\gf e^\la)`,['Fo nb n','Fo eb e'],'Totéž pro pole φ⁰, které spolkl boson Z.','Zlomek g·m / 2M je stejný jako u Higgse, přibylo jen i a γ⁵.'],
+['majorana','hmota',26,27,'Neutrino jako vlastní antičástice',r`-\tfrac14\nb_\la M^R_{\la\ka}(1-\gamma_5)\hat\nu_\ka-\tfrac14\overline{\nb_\la M^R_{\la\ka}(1-\gamma_5)\hat\nu_\ka}`,['nb nh'],'Nepotvrzené rozšíření standardního modelu. Říká, že neutrino může být samo sobě antičásticí. Vysvětlilo by to, proč jsou neutrina tak lehká.','Tohle smí jen částice bez náboje. Stejný člen pro elektron by měnil celkový náboj, a to příroda nedovolí.'],
+['phi-kvarky','hmota',27,28,'φ a kvarky',r`+\tfrac{ig}{2M\sqrt2}\Fp(-m^\ka_d(\ub^\la_jC_{\la\ka}(1-\gf)d^\ka_j)+m^\la_u(\ub^\la_jC_{\la\ka}(1+\gf)d^\ka_j))+\tfrac{ig}{2M\sqrt2}\Fm(m^\la_d(\db^\la_jC^\dagger_{\la\ka}(1+\gf)u^\ka_j)-m^\ka_u(\db^\la_jC^\dagger_{\la\ka}(1-\gf)u^\ka_j))`,['Fp ub d','Fm db u'],'Kvarkové dvojče kousku s elektronem a neutrinem.','Vyměň v něm e za d, ν za u a U za C. Dostaneš přesně tenhle zápis.'],
+['higgs-kvarky','hmota',28,29,'Higgs a kvarky',r`-\tfrac g2\tfrac{m^\la_u}MH(\ub^\la_ju^\la_j)-\tfrac g2\tfrac{m^\la_d}MH(\db^\la_jd^\la_j)`,['H ub u','H db d'],'Nejsilněji se Higgs váže na kvark top, nejtěžší známou částici. Patří sem jako třetí kopie kvarku u.','Dosaď m = 172,6 GeV pro top. Vazba vyjde asi 0,70, což je zhruba 340 000krát víc než u elektronu.'],
+['phi0-kvarky','hmota',29,29,'φ⁰ a kvarky',r`+\tfrac{ig}2\tfrac{m^\la_u}M\Fo(\ub^\la_j\gf u^\la_j)-\tfrac{ig}2\tfrac{m^\la_d}M\Fo(\db^\la_j\gf d^\la_j)`,['Fo ub u','Fo db d'],'Stejný vzor jako u φ⁰ a elektronu, jen pro kvarky.','Znaménka sedí po dvojicích: plus mají neutrino a kvark u, minus elektron a kvark d.'],
+
+['duch-gluon','duch',29,29,'Duchové gluonů',r`+\bar G^a\partial^2G^a+g_sf^{abc}\dm\bar G^aG^bg^c_\mu`,['Gb G','g Gb G'],'Popis gluonu obsahuje i možnosti, které se ve skutečnosti nestanou. Duchové je z výpočtu odečtou. Skutečné částice to nejsou.','Druhý člen má stejné g_s a f jako setkání tří gluonů na řádku 1. Duch tu napodobuje gluon, aby ho mohl odečíst.'],
+['duch-pohyb','duch',30,30,'Duchové W, Z a fotonu',r`+\X^+(\partial^2-M^2)X^++\X^-(\partial^2-M^2)X^-+\X^0(\partial^2-\tfrac{M^2}{c_w^2})X^0+\Y\partial^2Y`,['Xpb Xp','Xmb Xm','Xob Xo','Yb Y'],'Každá silová částice má svého ducha: W⁺ má X⁺, W⁻ má X⁻, Z má X⁰ a foton má Y.','Hmotnosti sedí: X⁺ a X⁻ mají M², X⁰ má M²/c_w² jako Z a Y nemá nic jako foton.'],
+['duch-w','duch',30,32,'Duchové a W',r`+igc_w\Wa(\dm\X^0X^--\dm\X^+X^0)+igs_w\Wa(\dm\Y X^--\dm\X^+Y)+igc_w\Wb(\dm\X^-X^0-\dm\X^0X^+)+igs_w\Wb(\dm\X^-Y-\dm\Y X^+)`,['Wp Xob Xm','Wp Xpb Xo','Wp Yb Xm','Wp Xpb Y','Wm Xmb Xo','Wm Xob Xp','Wm Xmb Y','Wm Yb Xp'],'Duchové se setkávají s bosony W podle stejného vzoru jako skutečné silové částice mezi sebou.','Kde je duch X⁰, stojí c_w jako u Z. Kde je duch Y, stojí s_w jako u fotonu.'],
+['duch-za','duch',32,34,'Duchové, Z a foton',r`+igc_w\Zm(\dm\X^+X^+-\dm\X^-X^-)+igs_w\Am(\dm\X^+X^+-\dm\X^-X^-)`,['Z Xpb Xp','Z Xmb Xm','A Xpb Xp','A Xmb Xm'],'Nabití duchové X⁺ a X⁻ se setkávají se Z a s fotonem.','Neutrální duchové X⁰ a Y tu chybějí. Foton působí jen na to, co má náboj.'],
+['duch-higgs','duch',34,34,'Duchové a Higgs',r`-\ha gM(\X^+X^+H+\X^-X^-H+\tfrac1{c_w^2}\X^0X^0H)`,['H Xpb Xp','H Xmb Xm','H Xob Xo'],'Higgs se váže i na duchy, a to zase podle hmotnosti jejich předloh W a Z.','Duch fotonu Y tu není. Foton nemá hmotnost, takže se na Higgse přímo neváže.'],
+['duch-phi','duch',34,36,'Duchové a pole φ',r`+\tfrac{1-2c_w^2}{2c_w}igM(\X^+X^0\Fp-\X^-X^0\Fm)+\tfrac1{2c_w}igM(\X^0X^-\Fp-\X^0X^+\Fm)+igMs_w(\X^0X^-\Fp-\X^0X^+\Fm)+\ha igM(\X^+X^+\Fo-\X^-X^-\Fo)\,.`,['Fp Xpb Xo','Fm Xmb Xo','Fp Xob Xm','Fm Xob Xp','Fo Xpb Xp','Fo Xmb Xm'],'Poslední úklid: duchové a spolknuté části Higgsova pole. Tečka na konci rovnice je opravdu konec.','Sečti všechny kousky, které jsi prošel: je jich 44 a pokrývají všech 36 řádků obrázku.']
+].map(([id,s,a,b,n,x,v,co,ov])=>({id,s,a,b,n,x,v:v.map(k=>k.split(' ')),co,ov}));
+
+const sub=x=>x.replace(/([αβgcsm])_([a-zν])/g,'$1<sub>$2</sub>');
+/* ---------- řádky na původním obrázku (svislé souřadnice) ---------- */
+const L=[[18,49],[50,83],[85,115],[117,145],[147,177],[179,209],[210,240],[242,286],[289,313],[317,346],[347,379],[384,414],[416,450],[455,486],[491,525],[526,560],[562,598],[600,631],[633,663],[664,696],[698,729],[733,765],[769,813],[816,848],[852,895],[899,934],[934,971],[975,1019],[1021,1059],[1063,1097],[1098,1128],[1130,1160],[1162,1189],[1192,1236],[1238,1270],[1272,1302]];
+
+/* ---------- slovník ---------- */
+const bare=x=>x.replace(/\\[a-zA-Z]+/g,' ');
+const S=[
+[r`\mathcal L_{SM}`,/^$/,'Lagrangián','Předpis, ze kterého se dá odvodit, co se může stát a jak často.'],
+[r`\partial`,/\\d[mn]\b|\\partial/,'Změna','Jak rychle se pole mění v prostoru a čase. Kde stojí, tam se něco pohybuje.'],
+['g',{test:x=>/g(?!_s|\^[a-e])/.test(bare(x))},'Síla slabé interakce','Jedno číslo, asi 0,65. Čím větší, tím častější setkání.'],
+['g_s',/g_s/,'Síla silné interakce','Obdoba g pro gluony.'],
+['c_w,\\ s_w',/[cs]_w/,'Úhel míchání','Kosinus a sinus jednoho úhlu. Říkají, jak se z původních polí namíchal foton a boson Z.'],
+['M',/M(?!\^R)/,'Hmotnost bosonu W','Asi 80,4 GeV. Jeden GeV je zhruba hmotnost atomu vodíku.'],
+[r`m_e,\ m_u`,/m\^\\(la|ka)_/,'Hmotnosti částic hmoty','Pro každou částici a každou ze tří rodin jiné číslo, které je nutné změřit.'],
+['f^{abc}',/f\^\{abc\}/,'Pravidla barev','Tabulka čísel, která říká, jaké gluony se smějí setkat.'],
+[r`\lambda^a_{ij}`,/lambda\^a/,'Barevné tabulky','Říkají, jak gluon změní barvu kvarku z j na i.'],
+[r`\alpha_h,\ \beta_h`,/\\(alpha|beta)_h/,'Čísla Higgsova pole','α_h určuje hmotnost Higgse, β_h je pomocné seřízení.'],
+[r`\phi^\pm,\ \phi^0`,/\\F[pmo]/,'Zbytek Higgsova pole','Tři části pole, které se staly součástí W a Z.'],
+[r`\gamma^\mu`,/\\gm|\\gamma\\partial/,'Pravidla pro spin','Tabulky, které popisují vlastní otáčení částic hmoty.'],
+[r`1\pm\gamma^5`,/\\gf|gamma_5/,'Levá a pravá','Vybírá částice podle toho, zda se točí doleva, nebo doprava.'],
+['C,\\ U^{lep}',/C[_^]|U\^/,'Míchání rodin','Tabulky pravděpodobností, že se částice změní v příbuznou z jiné rodiny. C je pro kvarky, U pro elektrony a neutrina.'],
+['M^R',/M\^R/,'Majoranova hmotnost','Možná zvláštní hmotnost neutrin. Zatím bez experimentálního důkazu.'],
+[r`\bar e`,/\\(eb|nb|ub|db|X|Y|bar)(?![a-zA-Z])/,'Pruh nad písmenem','Vystupující částice, nebo vstupující antičástice. Náboj se počítá s opačným znaménkem.'],
+[r`\dagger`,/dagger/,'Křížek','Tatáž tabulka čtená pozpátku, pro opačný děj.'],
+[r`\mu,\ \nu`,/\\(mu|[WZAd][mna-d]|gm)(?![a-zA-Z])/,'Malá písmena dole','Směry v prostoru a čase. Běží přes čtyři hodnoty a sčítá se přes ně. Pozor, ν jako samostatné písmeno je neutrino.'],
+['i',{test:x=>/ig/.test(bare(x))},'Imaginární jednotka','Číslo, jehož druhá mocnina je −1. V kvantové fyzice popisuje vlnění.']];
+
+/* ---------- filtry částic ---------- */
+const F=[['Foton','A'],['W','Wp Wm'],['Z','Z'],['Gluon','g'],['Higgs','H'],['Elektron','e eb'],['Neutrino','n nb nh'],['Kvarky','u ub d db'],['Pole φ','Fp Fm Fo'],['Duchové','G Gb Xp Xpb Xm Xmb Xo Xob Y Yb']];
+const state={i:T.findIndex(t=>t.id==='gluon-tri'),k:0,f:null,sc:'pole',q:['u','u','d'],H:-150,m:[80.37,91.19,125.2]};
+const hasP=(t,s)=>{const w=s.split(' ');return t.v.some(v=>v.some(p=>w.includes(p)))};
+const matches=()=>!state.f?null:T.map(t=>state.f[0]==='p'?hasP(t,F[state.f[1]][1]):S[state.f[1]][1].test(t.x));
+
+/* ---------- rovnice ---------- */
+function drawEq(){
+  $('eq').innerHTML=Object.entries(SEC).map(([s,[n,p]])=>`<section style="background:var(--${s});--c:var(--${s})"><h2>${n}</h2><p>${p}</p><p class="math">${s==='gluon'?K(r`\mathcal L_{SM}=`)+' ':''}${T.map((t,i)=>t.s===s?`<span class="t" role="button" tabindex="0" data-i="${i}" aria-label="${t.n}">${K(t.x)}</span>`:'').filter(Boolean).join(' ')}</p></section>`).join('');
+}
+function mark(){
+  const m=matches();
+  $('eq').classList.toggle('f',!!m);
+  document.querySelectorAll('.t').forEach(e=>{const i=+e.dataset.i;e.setAttribute('aria-pressed',i===state.i);e.classList.toggle('on',!!m&&m[i])});
+  const c=m?m.filter(Boolean).length:0;
+  $('found').hidden=!m;
+  if(m)$('found').textContent=(state.f[0]==='p'?F[state.f[1]][0]:S[state.f[1]][2])+': svítí '+c+' z '+T.length+' kousků';
+  if(!$('rovnice').hidden)chips('rovnice');
+}
+function chips(v){
+  if(v==='animace'){$('chips').innerHTML=ANIM.LIST.map(s=>`<button data-go="anim-${s.id}" aria-pressed="${s.id===state.sc}">${s.chip}</button>`).join('');const b=$('chips').querySelector('[aria-pressed=true]');if(b)$('chips').scrollLeft=b.offsetLeft-$('chips').offsetLeft-60;return}
+  if(v==='rovnice')$('chips').innerHTML=`<button aria-pressed="${!state.f}" data-f="-1">Celá rovnice</button>`+F.map((f,i)=>`<button aria-pressed="${!!state.f&&state.f[0]==='p'&&state.f[1]===i}" data-f="${i}">${f[0]}</button>`).join('');
+}
+
+/* ---------- nákres setkání ---------- */
+const FR=n=>{const a=Math.abs(n),w=Math.floor(a/3),z=['','⅓','⅔'][a%3];return (n<0?'−':n>0?'+':'')+(a===0?'0':(w||'')+z)};
+function leg(x0,y0,x1,y1,k){
+  const l=Math.hypot(x1-x0,y1-y0),c=(x1-x0)/l,s=(y1-y0)/l,at=(a,b)=>(x0+a*c-b*s).toFixed(1)+' '+(y0+a*s+b*c).toFixed(1),st='fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+  if(k==='w'||k==='g'){let p=[];const n=Math.round(l/(k==='w'?19:14)),N=n*16;for(let i=0;i<=N;i++){const f=i/N,a=f*n*2*Math.PI;p.push(k==='w'?at(f*l,7*Math.sin(a)):at(f*(l-10)+5-7.5*Math.cos(a)+2.5*Math.cos(0),7.5*Math.sin(a)))}return `<path d="M${p.join('L')}" ${st}/>`}
+  const line=`<path d="M${at(0,0)}L${at(l,0)}" ${st} ${k==='s'?'stroke-dasharray="11 9"':k==='d'?'stroke-dasharray=".1 9"':''}/>`;
+  if(k!=='f'&&k!=='b')return line;
+  const o=k==='b'?1:-1,h=l*.52;return line+`<path d="M${at(h+11*o,0)}L${at(h-7*o,9)}L${at(h-7*o,-9)}Z" fill="var(--ink)"/>`;
+}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function vertex(v){
+  const n=v.length,A={1:[0],2:[180,0],3:[180,-38,38],4:[-148,148,-32,32]}[n];
+  let g='',lab='';
+  if(n===2)g=leg(92,105,268,105,P[v[1]][3]);
+  v.forEach((p,i)=>{const a=A[i]*Math.PI/180,x=Math.cos(a),y=Math.sin(a),q=P[p];
+    if(n!==2)g+=leg(180,105,180+88*x,105+(n>2&&y?78*y:0),q[3]);
+    lab+=`<div class="lab" style="left:${(180+132*x)/3.6}%;top:${(105+(y?112*y:0))/2.1}%">${K(q[0])}${q[1]}</div>`});
+  if(!calm){const dot=(d,kp,kt,op,ot)=>`<circle r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" opacity="0"><animateMotion dur="2.6s" repeatCount="indefinite" calcMode="linear" path="${d}" keyPoints="${kp}" keyTimes="${kt}"/><animate attributeName="opacity" dur="2.6s" repeatCount="indefinite" values="${op}" keyTimes="${ot}"/></circle>`;
+    if(n===2)g+=dot('M92 105L268 105','0;1;1','0;.8;1','1;1;0;0','0;.8;.81;1');
+    else{v.forEach((p,i)=>{const a=A[i]*Math.PI/180;g+=dot(`M${180+88*Math.cos(a)} ${105+(n>2?78*Math.sin(a):0)}L180 105`,'0;1;1','0;.6;1','1;1;0;0','0;.6;.61;1')});
+      g+='<circle cx="180" cy="105" r="8" fill="none" stroke="var(--ink)" stroke-width="3" opacity="0"><animate attributeName="r" dur="2.6s" repeatCount="indefinite" values="8;8;34;34" keyTimes="0;.6;.85;1"/><animate attributeName="opacity" dur="2.6s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;.59;.6;.85;1"/></circle>'}}
+  return `<div><svg viewBox="0 0 360 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}<circle cx="180" cy="105" r="${n===2?0:8}" fill="var(--ink)"/></svg>${lab}</div>`;
+}
+function sum(v){const q=v.map(p=>P[p][2]),t=q.reduce((a,b)=>a+b,0);return q.map(x=>x<0?`(${FR(x)})`:FR(x).replace('+','')).join(' + ')+' = '+FR(t)+(t===0?' <span>✓ sedí</span>':' ✗ nesedí')}
+
+/* ---------- panel ---------- */
+function panel(top){
+  const t=T[state.i],v=t.v[state.k]||t.v[0],y0=L[t.a-1][0]-5,y1=L[t.b-1][1]+5,big=$('panel').classList.contains('big');
+  const sy=S.filter(s=>s[1].test(t.x)).slice(0,7),nm=v=>v.map(p=>P[p][0]).join(r`\,`);
+  $('panel').style.setProperty('--c',`var(--${t.s})`);
+  $('panel').innerHTML=`<div class="bar"><b>${SEC[t.s][0]}</b><button id="prev" aria-label="Předchozí kousek"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3L6 10l7 7"/></svg></button><button id="next" aria-label="Další kousek"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 3l7 7-7 7"/></svg></button><button id="size">${big?'Zmenšit':'Zvětšit'}</button></div>
+<div class="pic">${vertex(v)}</div>
+<div class="bod"><h2>${t.n}</h2>
+${t.v.length>1?`<div class="var" role="group" aria-label="Varianty setkání">${t.v.map((x,i)=>`<button data-k="${i}" aria-pressed="${i===state.k}" aria-label="${x.map(p=>P[p][1]).join(', ')}">${K(nm(x))}</button>`).join('')}</div>`:''}
+<p>${sub(t.co)}</p>${(q=>q?`<button class="btn play-a" data-go="anim-${q.id}" data-vert="${ANIM.vertFor(t.id)||''}">Animace: ${q.name}</button>`:'')(ANIM.sceneFor(t.id))}
+<div><h3>Ověř si to</h3><p>${sub(t.ov)}</p></div>
+<div><h3>Součet nábojů, když všechno vstupuje</h3><p class="sum">${sum(v)}</p></div>
+<div><h3>Původní obrázek, řádek ${t.a===t.b?t.a:t.a+' až '+t.b}</h3><div class="crop" tabindex="0" role="img" aria-label="Výřez z původního obrázku"><svg viewBox="40 ${y0} 1000 ${y1-y0}"><image href="original.jpg" width="1080" height="1306"/></svg></div></div>
+${sy.length?`<div><h3>Symboly</h3><dl class="sym">${sy.map(s=>`<dt>${K(s[0])}</dt><dd>${s[2]}. ${sub(s[3])}</dd>`).join('')}</dl></div>`:''}</div>`;
+  if(top)$('panel').scrollTop=0;
+}
+function reveal(){
+  const e=document.querySelector(`.t[data-i="${state.i}"]`),b=$('eq');if(!e)return;
+  const a=e.getBoundingClientRect(),c=b.getBoundingClientRect();
+  if(a.top<c.top+8||a.bottom>c.bottom-8)b.scrollTo({top:b.scrollTop+a.top-c.top-Math.min(90,c.height*.25),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+const hash=h=>{if(location.hash!=='#'+h)location.replace('#'+h)};
+function pick(i){state.i=(i+T.length)%T.length;state.k=0;mark();panel(true);reveal();hash(T[state.i].id);save()}
+function view(v){
+  const from=$('rovnice').hidden;
+  for(const x of ['animace','rovnice','pokusy','slovnik'])$(x).hidden=x!==v;
+  $('chips').hidden=v!=='rovnice'&&v!=='animace';chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
+  if(v==='animace')ANIM.show(state.sc);if(v==='pokusy')labs();if(v==='rovnice')reveal();
+}
+function route(){
+  const h=location.hash.slice(1),i=T.findIndex(t=>t.id===h);
+  if(i>=0){if(i!==state.i){state.i=i;state.k=0;mark();panel(true)}view('rovnice')}
+  else if(h==='pokusy'||h==='slovnik')view(h);
+  else{const s=ANIM.LIST.find(q=>'anim-'+q.id===h);if(s)state.sc=s.id;view('animace')}
+}
+
+/* ---------- pokusy ---------- */
+const Q=['u','d','ub','db'],cz=(x,n=2)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
+function quarks(){
+  const q=state.q,n=q.length,t=q.reduce((a,p)=>a+P[p][2],0),an=q.filter(p=>p.length>1).length;
+  $('bag').innerHTML=[0,1,2].map(i=>q[i]?`<i class="on">${K(P[q[i]][0])}<span>${FR(P[q[i]][2])}</span></i>`:'<i></i>').join('');
+  $('qb').innerHTML=Q.map(p=>`<button class="btn" data-q="${p}" ${n>2?'disabled style="opacity:.4"':''} aria-label="Přidat ${P[p][1]}">${K(P[p][0])}&nbsp; ${FR(P[p][2])}</button>`).join('');
+  $('qs').textContent=n?FR(t):'0';
+  const key=[...q].sort().join(' '),N={'d u u':'Proton','d d u':'Neutron','u u u':'Částice Δ⁺⁺, rozpadne se skoro okamžitě','d d d':'Částice Δ⁻, rozpadne se skoro okamžitě','db ub ub':'Antiproton','db db ub':'Antineutron','ub ub ub':'Antičástice k Δ⁺⁺','db db db':'Antičástice k Δ⁻','db u':'Pion π⁺','d ub':'Pion π⁻','u ub':'Součást neutrálního pionu π⁰','d db':'Součást neutrálního pionu π⁰'};
+  $('qn').textContent=N[key]||(n===0?'Přidej první kvark.':n===1?'Samotný kvark nikdo nikdy neviděl. Přidej další.':n===2?'Dva kvarky nestačí, barvy se nevyruší. Přidej třetí.':'Tahle trojice nedrží. Funguje jen kvark s antikvarkem, tři kvarky, nebo tři antikvarky.');
+  $('undo').disabled=!n;
+}
+const VEV=246.22;
+function hat(){
+  const [M,,mh]=state.m,g=2*M/VEV,al=mh*mh/(4*M*M),H=state.H,U=1e8;
+  const V=x=>g*g*al/8*(x*x+4*M/g*x)**2/U,a=2*M*M*al*H*H/U,b=g*al*M*H**3/U,c=g*g*al*H**4/8/U;
+  $('hv').textContent=cz(H,0)+' GeV';$('hs').value=H;
+  $('cmp').innerHTML=[['Člen s H² (řádek 7)',a],['Člen s H³ (řádek 9)',b],['Člen s H⁴ (řádek 10)',c]].map(x=>`<span>${x[0]}</span><span>${cz(x[1],3)}</span>`).join('')+`<span class="tot">Součet tří členů</span><span class="tot">${cz(a+b+c,3)}</span><span class="tot">Jeden čtverec ⅛g²α<sub>h</sub>(H² + 4MH/g)²</span><span class="tot">${cz(V(H),3)}</span>`;
+  const s=$('hat'),w=s.clientWidth||320,h=250,X=x=>12+(x+570)/648*(w-24),mx=V(-VEV),Y=v=>h-44-Math.min(v/mx,1.04)*(h-76);
+  let d='';for(let x=-570;x<=78;x+=4)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(V(x)).toFixed(1);
+  const base=h-44;
+  s.innerHTML=`<path d="${d}L${X(78)} ${base+22}L${X(-570)} ${base+22}Z" fill="var(--ink)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(H)}" cy="${Y(V(H))-11}" r="11" fill="var(--gluon)" stroke="var(--ink)" stroke-width="3"/><g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="${X(-2*VEV)}" y="${h-4}">H = −492</text><text x="${X(0)}" y="${h-4}">H = 0</text><text x="${X(-VEV)}" y="${h-4}">vrchol</text></g>`;
+}
+const BM=[['top',172.57],['bottom',4.18],['tauon',1.777],['charm',1.27],['mion',.10566],['strange',.0935],['kvark d',.0047],['kvark u',.0022],['elektron',.000511]];
+function masses(){
+  const [M,Z,h]=state.m,ok=M>0&&Z>0&&h>0,c=M/Z,s2=1-c*c,g=2*M/VEV;
+  const row=(a,b)=>`<span>${a}</span><b>${b}</b>`;
+  $('out').innerHTML=!ok?'<span>Zadej tři kladná čísla.</span><span></span>':M>=Z?'<span>V téhle rovnici musí být W lehčí než Z, jinak by kosinus vyšel větší než 1.</span><span></span>':
+  row('Kosinus úhlu míchání c<sub>w</sub> = M / M<sub>Z</sub>',cz(c,4))+row('Druhá mocnina sinu s<sub>w</sub>²',cz(s2,4))+row('Číslo Higgse α<sub>h</sub> = M<sub>H</sub>² / 4M²',cz(h*h/4/M/M,4))+row('Síla slabé interakce g',cz(g,4))+row('Elektrická síla 1 / α = 4π / (g·s<sub>w</sub>)², měření dává 137 v klidu a asi 128 při energii Z',cz(4*Math.PI/(g*g*s2),1))+row('Elektron a Z: 4s<sub>w</sub>² − 1',cz(4*s2-1,4));
+  $('bars').innerHTML=BM.map(([n,m])=>{const y=m/VEV,p=Math.max(1,(Math.log10(y)+6)/6*100);return `<div><span>${n}</span><span class="tr"><u style="width:${p.toFixed(1)}%"></u></span><span>${y.toLocaleString('cs-CZ',{minimumSignificantDigits:2,maximumSignificantDigits:2,maximumFractionDigits:9})}</span></div>`}).join('');
+}
+function labs(){quarks();hat();masses()}
+function fill(){['mw','mz','mh'].forEach((k,i)=>$(k).value=state.m[i])}
+
+/* ---------- slovník ---------- */
+function gloss(){$('gl').innerHTML=S.map((s,i)=>{const n=T.filter(t=>s[1].test(t.x)).length;return `<div><span>${K(s[0])}</span><span><b>${s[2]}</b><br>${sub(s[3])}${n?`<br><button data-s="${i}">Ukázat v rovnici (${n}×)</button>`:''}</span></div>`}).join('')}
+
+/* ---------- ovládání ---------- */
+const save=()=>window.claude?.hot?.snapshot(()=>state);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.t,button');if(!b)return;const d=b.dataset;
+  if(b.classList.contains('t'))return pick(+d.i);
+  if(d.vert)ANIM.setVert(d.vert);
+  if(d.go)return hash(d.go==='rovnice'?T[state.i].id:d.go==='animace'?'anim-'+state.sc:d.go);
+  if(d.f!==undefined){const l=$('chips').scrollLeft;state.f=+d.f<0?null:['p',+d.f];mark();$('chips').scrollLeft=l;const m=matches();if(m&&!m[state.i])pick(m.indexOf(true));save()}
+  if(d.s!==undefined){state.f=['s',+d.s];const m=matches();state.i=m.indexOf(true);state.k=0;mark();panel(true);hash(T[state.i].id);save()}
+  if(d.k!==undefined){const y=$('panel').scrollTop;state.k=+d.k;panel();$('panel').scrollTop=y;save()}
+  if(d.q&&state.q.length<3){state.q.push(d.q);quarks();save()}
+  if(d.set){state.q=d.set.split(',');quarks();save()}
+  if(b.id==='undo'){state.q.pop();quarks();save()}
+  if(b.id==='prev'||b.id==='next'){const s=b.id==='next'?1:-1,m=matches();let i=state.i;do i=(i+s+T.length)%T.length;while(m&&!m[i]);pick(i);$(b.id).focus({preventScroll:true})}
+  if(b.id==='size'){$('panel').classList.toggle('big');panel();reveal()}
+  if(b.id==='dice'){state.H=Math.round(Math.random()*648-570);hat();save()}
+  if(b.id==='reset'){state.m=[80.37,91.19,125.2];fill();labs();save()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.classList?.contains('t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+e.target.dataset.i)}
+  if($('rovnice').hidden||e.target.closest('.crop'))return;
+  if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();
+});
+$('hs').addEventListener('input',e=>{state.H=+e.target.value;hat();save()});
+['mw','mz','mh'].forEach((k,i)=>$(k).addEventListener('input',e=>{state.m[i]=parseFloat(e.target.value)||0;masses();if(state.m.every(x=>x>0))hat();save()}));
+addEventListener('hashchange',route);
+window.APP={K,T,go:id=>{state.f=null;state.i=T.findIndex(t=>t.id===id);state.k=0;mark();panel(true);hash(id)}};
+const ro=new ResizeObserver(()=>{if(!$('pokusy').hidden)hat()});ro.observe($('hat'));
+function start(d){if(d&&Array.isArray(d.m))Object.assign(state,d);drawEq();fill();gloss();mark();panel(true);ANIM.boot();route()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

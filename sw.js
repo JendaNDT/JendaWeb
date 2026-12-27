@@ -1,9 +1,9 @@
 // sw.js — Service worker for offline-first PWA
 // site-runtime:start
-const VERSION = "jw-v109-9c40ddc374e62753";
+const VERSION = "jw-v109-2e0813c18cb1d847";
 const RUNTIME = [
-  "/site-assets/app.9367ed9815a60b4a.js",
-  "/site-assets/data.537d19549033541f.js",
+  "/site-assets/app.e134e51297cfa6b0.js",
+  "/site-assets/data.03a6b1fd775c7a73.js",
   "/site-assets/supabase-data.4d8170e487cb9876.js"
 ];
 // site-runtime:end
@@ -69,6 +69,8 @@ self.addEventListener('fetch', (e) => {
   // The game uses versioned HTTP assets and IndexedDB saves; do not cache it in the portfolio.
   if (url.origin === location.origin && (url.pathname === '/lost-signal' || url.pathname.startsWith('/lost-signal/'))) return;
   if (url.origin === location.origin && (url.pathname === '/tower-defense' || url.pathname.startsWith('/tower-defense/'))) return;
+  // The equation app is served fresh from the network; never pin an old copy in the portfolio cache.
+  if (url.origin === location.origin && (url.pathname === '/rovnice' || url.pathname.startsWith('/rovnice/'))) return;
   // RT Asistent owns its scoped worker and cache; portfolio updates must not touch it.
   if (url.origin === location.origin && (url.pathname === '/rt-asistent' || url.pathname.startsWith('/rt-asistent/'))) return;
   // Admin je online-only — nikdy neservíruj starou verzi z cache (vždy ze sítě)

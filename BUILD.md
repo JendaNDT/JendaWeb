@@ -17,6 +17,7 @@ node tests/download-counts.cjs
 node tests/multipart-downloads.cjs
 node tests/lost-signal.cjs
 node tests/tower-defense.cjs
+node tests/rovnice.cjs
 ```
 
 `python3 build_jsx.py` remains a compatibility entry point and invokes the same

@@ -1,3 +1,11 @@
+## 2026-12-27 — Rovnice standardního modelu (webová aplikace)
+
+- Na žádost autora přidána interaktivní aplikace **Rovnice standardního modelu** na `/rovnice/`: sedm animovaných kapitol, celá rovnice ve 44 klepacích kouscích, tři pokusy a slovník. Česky, bez ukládání dat a bez vlastního service workeru.
+- Statické soubory bez sestavení: `rovnice/index.html` (stránka, rovnice, texty), `rovnice/anim.js` (animace), `rovnice/original.jpg` (obrázek pro výřezy), `rovnice/vendor/` (KaTeX 0.16.9 a písmo Familjen Grotesk i s licencemi). Žádné požadavky na cizí servery.
+- Vždy se ověřuje nová verze (`must-revalidate`) a service worker portfolia aplikaci nekešuje, takže úprava souborů se projeví hned po nasazení.
+- Katalog: `rovnice/catalog.json` (id 37, platforma `PWA` = tlačítko „Otevřít“, řazení −6 = nahoře), stejný řádek v `data.js`. Do Supabase se vkládá až po nasazení a ověření adresy.
+- Ověřeno: `build_site.cjs` + `--check`, všechny testy z `BUILD.md` vč. nového `tests/rovnice.cjs`, v Chromiu na počítači a v emulaci telefonu. Skutečný telefon a Safari nezkoušeny.
+
 ## 2026-10-29 — Ostrov v oblacích 1.2.0-web.1 (pohled shora, výraznější mřížka)
 
 - Na žádost autora nová verze hry `1.2.0-web.1` ve verzované složce `tower-defense/releases/1.2.0-web.1/` (starší `1.1.0-web.1` a `1.0.0-web.1` zůstávají nedotčené). Nově pohled shora (V / tlačítko), výraznější mřížka polí a její trvalé zapnutí (G / tlačítko). Podrobnosti: `TOWER_DEFENSE_RELEASE.md`.

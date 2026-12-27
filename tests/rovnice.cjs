@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),dir=path.join(root,'rovnice'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const html=read('rovnice/index.html'),css=read('rovnice/vendor/katex.min.css');
+// Aplikace musí fungovat bez cizích serverů: všechny skripty, styly, písma a obrázky leží ve složce.
+const refs=[...html.matchAll(/<(?:script|link|image)[^>]+(?:src|href)="([^"]+)"/g)].map(m=>m[1]).concat([...html.matchAll(/url\((vendor[^)]+)\)/g)].map(m=>m[1])).filter(u=>u!=='https://jenda.cool/rovnice/');
+for(const u of refs){assert(!/^(https?:)?\/\//.test(u),'cizí server: '+u);assert(fs.existsSync(path.join(dir,u)),u);}
+for(const need of ['anim.js','vendor/katex.min.js','vendor/katex.min.css','original.jpg','manifest.webmanifest'])assert(refs.includes(need),need);
+const fonts=[...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]);assert.equal(fonts.length,20);for(const f of fonts)assert(fs.existsSync(path.join(dir,'vendor',f)),f);
+for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);
+// Fyzika: pravděpodobnosti neutrin dávají 1, náboj se v každém ději zachová.
+const box={window:{},document:{},Math,Object,Float32Array};vm.runInNewContext(read('rovnice/anim.js'),box);const A=box.window.ANIM;assert.equal(A.LIST.length,7);
+for(const from of [0,1])for(let L=0;L<=1500;L+=50)assert(Math.abs(A.prob(from,L,.6).reduce((a,b)=>a+b,0)-1)<1e-9);
+let n=0;for(const k in A.VERT)for(let a=20;a<360;a+=60){let i=0,o=0;A.VERT[k][1].forEach((p,j)=>{Math.cos((a+j*120)*Math.PI/180)>0?o+=A.LEG[p][1][2]:i+=A.LEG[p][0][2];});assert.equal(i,o,k+a);n++;}
+const config=JSON.parse(read('vercel.json'));
+assert(config.redirects.some(x=>x.source==='/rovnice'&&x.destination==='/rovnice/'));
+assert(config.headers.find(x=>x.source==='/rovnice/:path*').headers.some(x=>x.key==='Cache-Control'&&x.value.includes('must-revalidate')));
+const row=JSON.parse(read('rovnice/catalog.json'));assert.equal(row.link,'/rovnice/');for(const f of [row.icon_url,...row.screenshots])assert(fs.existsSync(path.join(root,f)),f);
+assert(read('data.js').includes(JSON.stringify(row.name))&&read('data.js').includes('"link": "/rovnice/"'),'řádek v data.js');
+assert(read('sw.js').includes("startsWith('/rovnice/')"),'service worker aplikaci nekešuje');
+console.log(`Rovnice: ${refs.length} odkazů a ${fonts.length} písem v místní složce, ${n} dějů zachovává náboj, neutrina, katalog, pravidla a service worker ověřeny.`);
