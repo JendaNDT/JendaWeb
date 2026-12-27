@@ -1,4 +1,11 @@
-## 2026-12-27 — Web hlavně o aplikacích: nové pořadí, hudba dolů, bez Lost Signalu (čeká na nasazení)
+## 2026-12-27 — Racci a delfíni z Blenderu (čeká na nasazení)
+
+- **Racci:** trup s hlavou, okem a žlutým zobákem, šedý hřbet, lomená křídla s letkami a černými špičkami, vějířový ocas. Křídla se plynule ohýbají v rameni i v zápěstí, racek většinou plachtí a občas několikrát mávne, v zatáčce se nakloní.
+- **Delfíni:** hladké tělo se zobcem, linií úst, okem, hřbetní, prsními a ocasní ploutví, tmavý hřbet a světlé břicho. Ve skoku se prohnou po oblouku a ocas dokmitá.
+- Modely vyrábí `tools/zvirata/model.py` v Blenderu (balíček `bpy`) do `uvod3d/zvirata.js`, pohyb je v `uvod3d/zivot.js`. 3D modul má po zabalení asi 164 kB (dřív 64 kB), stahuje se dál až po zobrazení stránky.
+- Ověřeno v Chromiu se softwarovým kreslením: modely zblízka, celý skok, počítač a mobil, tmavý i světlý režim. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
+## 2026-12-27 — Web hlavně o aplikacích: nové pořadí, hudba dolů, bez Lost Signalu (nasazeno)
 
 - **Let:** po nápisu a lodích jdou rovnou ostrovy. Panel s alby a skladbami je až pod katalogem aplikací, u lodí zůstala malá karta se dvěma alby. Lišta má pořadí Aplikace, Hudba, Kontakt. „Poslechnout hudbu“ v úvodu pustí skladbu a zastaví u lodí.
 - **Pořadí v letu i katalogu:** první Živý sešit, druhý Shadowling, pak BomberMan a Škoda Racer, poslední Rocker (`featuredAppSlugs`, `lastAppSlugs` v `shared.jsx`, `SEA_ISLES`, `ISLES`). Zbytek katalogu dál řídí administrace.
@@ -6,7 +13,7 @@
 - **Lost Signal** je dočasně mimo web, protože není hotový: není v katalogu, hledání, letu ani v mapě webu a stránka hry se nenasazuje. V databázi a v repozitáři zůstal, postup návratu je v `LOST_SIGNAL_RELEASE.md`.
 - Ověřeno v Chromiu se softwarovým kreslením, tmavý i světlý režim, počítač a mobil. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
 
-## 2026-12-27 — Přejmenování aplikace nic nerozbije (čeká na nasazení)
+## 2026-12-27 — Přejmenování aplikace nic nerozbije (nasazeno)
 
 - Ostrov, filtr, pořadí v katalogu, náhled i odkaz `#app=…` se párují podle čísla řádku v databázi (`APP_KEYS` a `appKey` v `shared.jsx`), ne podle názvu. Po přejmenování funguje starý i nový odkaz.
 - Obaly alb Relax a Celtic Code drží podle id alba, takže přežijí i přejmenování alba.

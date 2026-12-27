@@ -6,6 +6,7 @@ import { makePost, sparks, smoke } from './efekty.js';
 import { begin } from './modely.js';
 import * as O from './ostrovy.js';
 import * as Q from './ostrovy2.js';
+import { ptaci, delfini } from './zivot.js';
 const { clamp, lerp, smoothstep } = THREE.MathUtils, UP = THREE.Object3D.DEFAULT_UP, tallQ = matchMedia('(max-aspect-ratio:19/20)'), root = document.documentElement;
 
 // Zastávky. id odpovídá data-stop v HTML; chybí-li na stránce, let ji vynechá. Ostrovy se střídají vlevo a vpravo.
@@ -98,7 +99,7 @@ function create(fail) {
     ships.o?.sail(clamp(u / Math.max(1, V.indexOf(ships)), 0, 1), intro ? 1 - Math.pow(1 - clamp((T - 1) / 8, 0, 1), 2.4) : 1); V.forEach((s, j) => { if (s.o && s.root.visible && (Math.abs(j - u) < 1.05 || all || s === ships)) s.o.tick(t, dt); });
     [[hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3])));
     if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
-    if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t); } }
+    if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t, dt); } }
     if (birds.pod) { birds.air.near(cam.position.z); birds.air.tick(t); birds.pod.tick(t, dt); if ((leap -= dt) < 0 && !birds.pod.busy()) { leap = 7 + Math.random() * 7; jump(); } }
     if (opt.labels && ships.o) { const on0 = u < .3 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
     sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t, shine);
@@ -130,7 +131,7 @@ function create(fail) {
 
   // Racci, balony nad trasou a delfíni, kteří občas vyskočí tam, kde zrovna není ostrov.
   function life() {
-    birds.o = O.ptaci(); birds.air = Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); birds.pod = Q.delfini(); scene.add(birds.o.g, birds.air.g, birds.pod.g);
+    birds.o = ptaci(); birds.air = Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); birds.pod = delfini(); scene.add(birds.o.g, birds.air.g, birds.pod.g);
   }
   function jump() {
     eu.setFromQuaternion(cam.quaternion, 'YXZ'); const clear = (x, z) => V.every(s => { if (!s.at) return true; const r = s === hero ? 19 : s === ships ? 13 : (s.r || 8) + 5, dx = s.at[0] - cam.position.x, dz = s.at[2] - cam.position.z, px = x - cam.position.x, pz = z - cam.position.z, D = Math.hypot(px, pz), k = clamp((dx * px + dz * pz) / D, 0, D); return Math.hypot(dx - px / D * k, dz - pz / D * k) > r; }) && [-6, 0, 6].every(o => !document.elementFromPoint(...at(x + Math.cos(eu.y) * o, z - Math.sin(eu.y) * o))?.closest('.sea-card,.sea-copy,.sea-panel,.sea-boat,nav')), at = (x, z) => { a3.set(x, 2.5, z).project(cam); return [clamp((a3.x + 1) / 2, .02, .98) * innerWidth, clamp((1 - a3.y) / 2, .02, .98) * innerHeight]; };

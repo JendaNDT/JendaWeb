@@ -5,11 +5,16 @@ const html = read('index.html'), sw = read('sw.js'), config = JSON.parse(read('v
 
 const url = html.match(/<meta name="jw-uvod3d" content="(\/site-assets\/uvod3d\.[a-f0-9]{16}\.js)">/)[1], code = read(url), three = code.match(/from\s*["'](\/vendor\/three-[\d.]+\.module\.min\.js)["']/)[1];
 assert.equal([...code.matchAll(/from\s*["']/g)].length, 1, 'modul závisí jen na knihovně z našeho webu'); assert(size(three) > 500_000 && read('vendor/three-LICENSE.txt').includes('MIT'));
-assert(!/https?:\/\//.test(code), 'žádné cizí adresy'); assert(size(url) < 230_000);
+assert(!/https?:\/\//.test(code), 'žádné cizí adresy'); assert(size(url) < 400_000);
 assert(!sw.includes('three-') && !sw.includes('uvod3d.'), 'PWA nestahuje 3D dopředu'); assert(!new RegExp(`<script[^>]+${three.replace(/[./]/g, '\\$&')}`).test(html), 'knihovna nebrzdí start');
 for (const s of ['/site-assets/(.*)', '/vendor/three-(.*)']) assert(config.headers.find(h => h.source === s).headers.some(h => h.value.includes('immutable')), s);
 const stills = ['vecer-sirka', 'vecer-vyska', 'rano-sirka', 'rano-vyska'].map(n => `/uvod3d/${n}.webp`); for (const f of stills) { assert(html.includes(`url(${f})`), f); assert(size(f) < 200_000, f); }
 assert(html.includes('<section class="sea-hero"') && html.includes('<h1 class="sea-name">Jenda</h1>'), 'nadpis je na stránce hned'); assert(html.indexOf('dataset.mode') < html.indexOf('<style>'), 'barevný režim se nastaví před vykreslením'); assert(!/hero-sleeve|studio-hero/.test(html));
+
+// Zvířata z Blenderu: data jsou celá a trojúhelníky ukazují na existující body.
+const zoo = JSON.parse(read('uvod3d/zvirata.js').match(/export const ZVIRATA = (\{.*\});/)[1]); assert.deepEqual(Object.keys(zoo), ['trup', 'kridlo', 'delfin']);
+for (const [name, d] of Object.entries(zoo)) { const [p, n, c, i] = ['p', 'n', 'c', 'i'].map(k => Buffer.from(d[k], 'base64')), points = p.length / 6, tri = new Uint16Array(i.buffer.slice(i.byteOffset, i.byteOffset + i.length)); assert(points > 500 && points < 4000 && n.length === points * 3 && c.length === points * 3 && tri.length % 3 === 0, name); assert(tri.every(x => x < points), name); }
+assert.equal(Buffer.from(zoo.kridlo.w, 'base64').length, Buffer.from(zoo.kridlo.p, 'base64').length / 6);
 
 // Každý ostrov v 3D scéně má svou aplikaci v letu a naopak; zastávky kamery existují v HTML.
 const nav = read('nav-hero.jsx'), app = read('app.jsx'), flight = read('uvod3d/let.js');

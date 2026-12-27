@@ -227,9 +227,3 @@ export function majak(at) {
     planes.forEach((q, i) => { q.a += dt * (q.s + boost * 1.6); const f = b => nx.set(Math.cos(b) * q.R, q.h + Math.sin(b * 2 + i) * .8 + boost * 1.4, -.6 + Math.sin(b) * q.R * .8); q.o.position.copy(f(q.a)); f(q.a + .06).applyMatrix4(g.matrixWorld); q.o.up.set(Math.cos(q.a) * -.5, 1, Math.sin(q.a) * -.5).normalize(); q.o.lookAt(nx); }); },
     tap() { boost = 1; burst(at.x, top + 1.1, at.z - .6, '#ffd070', 34, 7, .34); }, light:() => [0, y0 + 3, 5, '#ffc070', 20] };
 }
-
-// Racci pro denní část letu.
-export function ptaci() {
-  const g = new THREE.Group(), w = s => { const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .16, s * .62, .12, .04, 0, 0, -.16, s * .62, .12, .04, s * 1.25, .02, -.16, 0, 0, -.16], 3)); o.computeVertexNormals(); return o; }, m = mat({ color:'#fdf6ee', side:THREE.DoubleSide, roughness:.8 }), bd = kit().add(sph(.13, 10), '#ffffff', 0, 0, 0, { sz:2.4 }).add(cone(.05, .2, 6), '#ffa030', 0, 0, .4, { rx:PI / 2 }).mesh(satin(), false), B = Array.from({ length:7 }, (_, i) => { const o = group(bd.clone()), l = mesh(w(-1), m, 0, 0, 0, false), r = mesh(w(1), m, 0, 0, 0, false); o.add(l, r); g.add(o); return { o, l, r, a:i * .9, R:9 + (i * 37 % 7) * 1.6, h:8 + i % 3 * 1.8, s:.16 + (i % 4) * .03 }; });
-  return { g, tick(t) { B.forEach((b, i) => { const a = b.a + t * b.s, f = Math.sin(t * 6 + i * 2) * (.35 + .35 * Math.sin(t * .5 + i)); b.o.position.set(Math.cos(a) * b.R, b.h + Math.sin(t * .7 + i) * .8, Math.sin(a) * b.R * .7); b.o.rotation.set(0, -a, -.3); b.l.rotation.z = -f; b.r.rotation.z = f; }); } };
-}
