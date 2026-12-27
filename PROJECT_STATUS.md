@@ -1,4 +1,4 @@
-## 2026-12-27 — Delfíni skáčou častěji a všude (čeká na nasazení)
+## 2026-12-27 — Delfíni skáčou častěji a všude (nasazeno)
 
 - Dřív u 13 ze 14 ostrovů nevyskočili nikdy, protože hledání místa vyžadovalo moc volné vody. Teď se místo hledá přímo podle obrazovky (`jump` v `uvod3d/let.js`): ne pod textem, ne v ostrově, jeden konec skoku smí zmizet za ostrovem nebo kartou. Pokus uspěje zhruba v 50 až 100 % případů, jinak se za 0,6 s opakuje.
 - Skáčou po 5 až 9 sekundách (dřív 7 až 14) a s dostatkem místa dvakrát za sebou.
