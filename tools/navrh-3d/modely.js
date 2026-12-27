@@ -1,0 +1,74 @@
+// Stavebnice: tvary, materiály s odlesky, terén a rostliny.
+import { THREE, dress, shore } from './svet.js';
+const { clamp, smoothstep, lerp } = THREE.MathUtils;
+export { clamp, smoothstep, lerp };
+export const ease = k => k * k * (3 - 2 * k), V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const rand = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+
+// Materiály patří vždy k jednomu ostrovu, protože v nich je odraz jeho oblohy.
+let env = null, cache = new Map();
+export function begin(e) { env = e; cache = new Map(); }
+export function mat(o = {}, d = {}) {
+  const own = Object.values(o).some(v => v?.isTexture), k = own ? '' : JSON.stringify([o, d]); if (own || !cache.has(k)) {
+    const { phys, ...r } = o, m = new THREE[phys ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ roughness:.85, metalness:0, envMap:env.map, envMapIntensity:env.k, ...r }); dress(m, d); if (own) return m; cache.set(k, m);
+  } return cache.get(k);
+}
+export const matte = () => mat({ vertexColors:true, roughness:.92 }, { grain:.16 }), satin = () => mat({ vertexColors:true, roughness:.5 }), gloss = () => mat({ vertexColors:true, roughness:.2, metalness:.05 }, { rim:.6 }), flat = () => mat({ vertexColors:true, roughness:.8, flatShading:true });
+export const lit = (color, k = 3) => new THREE.MeshBasicMaterial({ color:new THREE.Color(color).multiplyScalar(k) });
+
+const glowTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fff'); q.addColorStop(.18, 'rgba(255,255,255,.5)'); q.addColorStop(.5, 'rgba(255,255,255,.12)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
+export function glow(color, size, x = 0, y = 0, z = 0, k = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:new THREE.Color(color).multiplyScalar(k), blending:THREE.CustomBlending, blendSrc:THREE.SrcAlphaFactor, blendDst:THREE.OneFactor, blendSrcAlpha:THREE.ZeroFactor, blendDstAlpha:THREE.OneFactor, depthWrite:false, transparent:true, fog:false }));
+  s.scale.setScalar(size); s.position.set(x, y, z); s.renderOrder = 3; return s;
+}
+export function canvasTex(w, h, draw, srgb = true) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const x = new THREE.CanvasTexture(cv); if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; }
+
+// Kvádr se zaoblenými hranami.
+export function rbox(w, h, d, r = .08) {
+  r = Math.min(r, w / 2, h / 2, d / 2); const g = new THREE.BoxGeometry(1, 1, 1, 5, 5, 5), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2], map = (v, q) => { const a = Math.abs(v), s = Math.sign(v); return a > .45 ? s * H[q] : a > .25 ? s * (H[q] - r * .3) : s * (H[q] - r); }, a = V(0, 0, 0), b = V(0, 0, 0);
+  for (let i = 0; i < p.count; i++) { a.set(map(p.getX(i), 0), map(p.getY(i), 1), map(p.getZ(i), 2)); b.set(clamp(a.x, r - H[0], H[0] - r), clamp(a.y, r - H[1], H[1] - r), clamp(a.z, r - H[2], H[2] - r)); a.sub(b); if (a.lengthSq() < 1e-9) a.set(n.getX(i), n.getY(i), n.getZ(i)); a.normalize(); n.setXYZ(i, a.x, a.y, a.z); p.setXYZ(i, b.x + a.x * r, b.y + a.y * r, b.z + a.z * r); }
+  return g;
+}
+export const sph = (r, q = 24) => new THREE.SphereGeometry(r, q, Math.round(q * .7)), cyl = (a, b, h, q = 20, open = false) => new THREE.CylinderGeometry(a, b, h, q, 1, open), cone = (r, h, q = 20) => new THREE.ConeGeometry(r, h, q), torus = (r, t, q = 24, a = 6.2832) => new THREE.TorusGeometry(r, t, 10, q, a);
+export const tube = (pts, r, seg = 40, closed = false, q = 8) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => p.isVector3 ? p : V(...p)), closed, 'catmullrom', .5), seg, r, q, closed);
+export const lathe = (pts, q = 28) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), q);
+
+// Kit slepí mnoho tvarů s různými barvami do jednoho objektu, aby se kreslily najednou.
+const E = new THREE.Euler(), Q = new THREE.Quaternion(), Mx = new THREE.Matrix4(), Nm = new THREE.Matrix3(), a3 = V(0, 0, 0);
+export class Kit {
+  constructor() { this.p = []; this.n = []; this.c = []; }
+  add(geo, color, x = 0, y = 0, z = 0, { rx = 0, ry = 0, rz = 0, s = 1, sx = 1, sy = 1, sz = 1, to, hard, paint, split } = {}) {
+    const g = geo.index ? geo.toNonIndexed() : geo; if (hard) g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal, A = new THREE.Color(color), B = to && new THREE.Color(to), k = new THREE.Color(); let lo = 0, hi = 1; if (to) { g.computeBoundingBox(); lo = g.boundingBox.min.y; hi = g.boundingBox.max.y; }
+    Mx.compose(V(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), V(sx * s, sy * s, sz * s)); Nm.getNormalMatrix(Mx);
+    for (let i = 0; i < p.count; i++) { k.copy(A); if (B) k.lerp(B, (p.getY(i) - lo) / (hi - lo || 1)); if (split && i >= split[0]) k.copy(split[1]); if (paint) paint(k, p.getX(i), p.getY(i), p.getZ(i)); a3.fromBufferAttribute(p, i).applyMatrix4(Mx); this.p.push(a3.x, a3.y, a3.z); a3.fromBufferAttribute(n, i).applyMatrix3(Nm).normalize(); this.n.push(a3.x, a3.y, a3.z); this.c.push(k.r, k.g, k.b); }
+    return this;
+  }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g; }
+  mesh(m, cast = true) { const o = new THREE.Mesh(this.geo(), m); o.castShadow = cast; o.receiveShadow = true; return o; }
+}
+export const kit = () => new Kit();
+export const mesh = (g, m, x = 0, y = 0, z = 0, cast = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; return o; };
+export const group = (...a) => { const g = new THREE.Group(); g.add(...a); return g; };
+export function many(geo, m, list, { cast = true, colors } = {}) {
+  const o = new THREE.InstancedMesh(geo, m, list.length), d = new THREE.Object3D(), k = new THREE.Color(); list.forEach((e, i) => { d.position.set(e[0], e[1], e[2]); d.rotation.set(e[5] || 0, e[4] || 0, e[6] || 0); d.scale.setScalar(e[3] ?? 1); d.updateMatrix(); o.setMatrixAt(i, d.matrix); if (colors) o.setColorAt(i, k.set(colors(i, e))); }); o.castShadow = cast; o.receiveShadow = true; return o;
+}
+
+// Terén: rovina uprostřed, mírně skloněná k divákovi, kolem pláž podle křivky pobřeží.
+export function land({ r, seed, h = 2, tilt = .2, plat = .74, grass = ['#6fae4a', '#3f8a45'], sand = '#e3c48d', wet = '#a07c52', rough = .16 }) {
+  const rnd = rand(seed + 3), S = 112, R = 46, tt = Math.tan(tilt), pos = [], col = [], idx = [], G1 = new THREE.Color(grass[0]), G2 = new THREE.Color(grass[1]), SA = new THREE.Color(sand), WE = new THREE.Color(wet), k = new THREE.Color();
+  const bump = (x, z) => Math.sin(x * .9 + seed) * Math.cos(z * .8 + seed * 1.3) * .5 + Math.sin(x * 2.1 - z * 1.7 + seed) * .25;
+  const height = (x, z) => { const l = Math.hypot(x, z), q = l / (r * shore(Math.atan2(z, x), seed)), top = h - z * tt, beach = (1 - q) * r * .3 - Math.max(0, q - 1) * 2, m = ease(1 - smoothstep(q, plat, .97)); return lerp(beach, top, m) + bump(x, z) * rough * smoothstep(q, plat - .12, plat + .1) * (1 - smoothstep(q, .9, 1.02)); };
+  for (let i = 0; i <= R; i++) for (let j = 0; j < S; j++) { const a = j / S * 6.28318, e = r * shore(a, seed) * 1.32 * Math.pow(i / R, .85), x = Math.cos(a) * e, z = Math.sin(a) * e, q = e / (r * shore(a, seed)), y = height(x, z); pos.push(x, y, z);
+    const gr = 1 - smoothstep(q + bump(x * 1.7, z * 1.7) * .045, .8, .87); k.copy(WE).lerp(SA, smoothstep(y, .12, .55)).lerp(G1.clone().lerp(G2, clamp(.5 + bump(x * .7, z * .7) * .9 + (rnd() - .5) * .2, 0, 1)), gr); col.push(k.r, k.g, k.b); }
+  for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + (j + 1) % S; idx.push(a, b, a + S, b, b + S, a + S); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = mesh(g, mat({ vertexColors:true, roughness:.95 }, { grain:.3 })); m.userData.height = height; return m;
+}
+const blade = (() => { const p = [], n = [], c = []; for (let i = 0; i < 5; i++) { const a = i * 2.51, w = .035, l = .3 + (i % 3) * .07, dx = Math.cos(a) * w, dz = Math.sin(a) * w, ox = Math.cos(a * 1.7) * .07, oz = Math.sin(a * 1.7) * .07, bx = Math.cos(a + 1.2) * .1, bz = Math.sin(a + 1.2) * .1; p.push(ox - dx, 0, oz - dz, ox + dx, 0, oz + dz, ox + bx, l, oz + bz); n.push(0, 1, .25, 0, 1, .25, 0, 1, .25); c.push(.62, .68, .55, .62, .68, .55, 1.12, 1.12, .95); } const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); return g; })();
+export function meadow(l, n, r, ok, cols, seed, size = 1) { const q = rand(seed), a = [], H = l.userData.height; for (let i = 0; i < n * 6 && a.length < n; i++) { const w = q() * 6.28, e = Math.sqrt(q()) * r, x = Math.cos(w) * e, z = Math.sin(w) * e; if (ok(x, z)) a.push([x, H(x, z) - .02, z, size * (.7 + q() * .8), q() * 6.28]); } return many(blade, mat({ vertexColors:true, roughness:.9, side:THREE.DoubleSide }, { sway:.55, rim:.5, keep:1 }), a, { cast:false, colors:i => cols[i % cols.length] }); }
+export function rocks(l, list, color = '#8d8f98', seed = 9) { const q = rand(seed), g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, s = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(2)).join(); if (!s.has(k)) s.set(k, .78 + q() * .36); const e = s.get(k); p.setXYZ(i, p.getX(i) * e, p.getY(i) * e * .72, p.getZ(i) * e); } g.computeVertexNormals(); const H = l.userData.height; return many(g, mat({ color, roughness:.9, flatShading:true }, { grain:.22 }), list.map(([x, z, k]) => [x, H(x, z) + k * .18, z, k, q() * 6, q(), 0])); }
+
+// Stromy: listnáč z chomáčů, jehličnan z převislých pater.
+const leafy = (() => { const k = kit(), q = rand(31); k.add(tube([[0, 0, 0], [.05, .6, 0], [-.04, 1.2, .03]], .11, 10), '#5a3c28', 0, 0, 0, { to:'#7a5236' }); for (const [x, y, z, r] of [[0, 1.85, 0, .72], [.5, 1.55, .15, .5], [-.48, 1.6, .1, .52], [.08, 1.5, .5, .48], [-.05, 1.6, -.5, .5], [.2, 2.3, -.05, .45]]) { const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const e = 1 + .09 * Math.sin(p.getX(i) * 13 + y * 9) * Math.cos(p.getZ(i) * 12) + .05 * Math.sin(p.getY(i) * 17); p.setXYZ(i, p.getX(i) * e, p.getY(i) * e, p.getZ(i) * e); } k.add(g, '#4a4a4a', x, y, z, { to:'#ffffff', hard:0 }); } return k.geo(); })();
+const pine = (() => { const k = kit(); k.add(cyl(.07, .13, .7, 9), '#6b4a33', 0, .3, 0); for (let i = 0; i < 5; i++) { const s = 1 - i * .17, g = new THREE.ConeGeometry(.82 * s, .82, 26, 3), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const a = Math.atan2(p.getZ(j), p.getX(j)), l = Math.hypot(p.getX(j), p.getZ(j)), e = 1 + .13 * Math.sin(a * 9 + i * 2) * (l > .1); p.setX(j, p.getX(j) * e); p.setZ(j, p.getZ(j) * e); p.setY(j, p.getY(j) - l * l * .28); } g.computeVertexNormals(); k.add(g, '#4c4c4c', 0, .92 + i * .4, 0, { to:'#fafafa', ry:i }); } return k.geo(); })();
+export const trees = (l, kind, list, cols, y0) => { const H = l?.userData.height; return many(kind === 'pine' ? pine : leafy, mat({ vertexColors:true, roughness:.86 }, { sway:.012, grain:.2 }), list.map(([x, z, s], i) => [x, y0 ?? H(x, z) - .06, z, s, i * 1.9]), { colors:i => cols[i % cols.length] }); };

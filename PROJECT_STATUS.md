@@ -1,8 +1,10 @@
 ## 2026-12-27 — Návrh 3D podoby webu (jen ukázka)
 
-- Funkční ukázka v `tools/navrh-3d/`, na web se nenasazuje. Let nad mořem řízený posouváním: nápis Jenda ve vodě, dvě plachetnice s obaly alb, šest ostrovů s aplikacemi, od západu slunce přes noc k ránu. Popis a spuštění v `tools/navrh-3d/CTI-ME.md`.
-- Čeká na rozhodnutí autora: celý web takhle, jen úvod, nebo nic.
-- Ověřeno v Chromiu se softwarovým kreslením (počítač, mobil na výšku i na šířku, omezený pohyb, bez WebGL). Plynulost na skutečném telefonu nezkoušena.
+- Funkční ukázka v `tools/navrh-3d/`, na web se nenasazuje. Let nad mořem řízený posouváním: nápis Jenda se vynoří z vody, dvě plachetnice s obaly alb, šest ostrovů s aplikacemi, od západu slunce přes noc k ránu. Popis a spuštění v `tools/navrh-3d/CTI-ME.md`.
+- Druhá verze ve vyšší kvalitě: stíny, odrazy ve vodě, záře, polární záře, nové modely, otáčení scény tažením, lišta zastávek a načítání s průběhem.
+- Rozlišení: texty rostou s obrazovkou, scéna se kreslí až v plném 4K a při pomalém běhu sama ubírá (`LV` v `scena.js`).
+- Čeká na rozhodnutí autora: celý web takhle, jen úvod, nebo samostatná stránka.
+- Ověřeno v Chromiu se softwarovým kreslením: 1920 × 1080, 2560 × 1440, 3840 × 2160 (i měřítko 150 %), 3440 × 1440, mobil na výšku i na šířku, omezený pohyb, bez WebGL. Plynulost na skutečné grafické kartě a telefonu nezkoušena.
 
 ## 2026-12-27 — Fyzika pastelkou odebrána z webu
 
