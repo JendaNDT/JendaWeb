@@ -599,13 +599,15 @@
     .sea-boat:hover { background:#f97316; color:#190b02; }
 
     /* Ostrovy: karta u kraje, zbytek obrazovky patří scéně. */
-    .sea-isle { align-items:center; padding:90px max(20px,5vw) 70px; margin-bottom:62svh; }
+    .sea-isle { align-items:center; padding:90px max(20px,5vw) 70px; margin-bottom:46svh; }
     #ostrovy .sea-isle:last-child { margin-bottom:0; }
     .sea-isle.is-right { justify-content:flex-end; }
     .sea-card { width:min(27em,40vw); padding:1.6em; border-radius:1.5em; color:var(--text); background:color-mix(in srgb,var(--bg) 88%,transparent); border:1px solid color-mix(in srgb,var(--text) 12%,transparent); box-shadow:0 1.5em 3.6em rgba(2,6,12,.34); cursor:auto; touch-action:auto; }
     .sea-card h2 { font:800 1.55em/1.12 'Syne',sans-serif; letter-spacing:-.03em; text-wrap:balance; overflow-wrap:break-word; }
+    .sea-card .sea-app h2 { font-size:1.42em; }
     .sea-app { display:flex; align-items:center; gap:.9em; }
-    .sea-app img { width:3.4em; height:3.4em; border-radius:.85em; flex:none; object-fit:cover; }
+    .sea-app img, .sea-app b { width:3.4em; height:3.4em; border-radius:.85em; flex:none; object-fit:cover; }
+    .sea-app b { display:grid; place-items:center; font:800 1em 'Syne',sans-serif; background:color-mix(in srgb,var(--a1) 18%,transparent); color:var(--a1); }
     .sea-app span { display:block; margin-top:.25em; font-size:.86em; color:var(--muted); }
     .sea-card p { margin-top:.8em; line-height:1.55; color:var(--muted); }
     .sea-intro { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
@@ -620,10 +622,10 @@
     /* Zastávky a vypnutí pohybu. */
     .sea-tools { position:fixed; z-index:90; right:max(14px,1.3vw); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:10px; }
     .sea-dots { display:flex; flex-direction:column; padding:7px 0; border-radius:99px; background:rgba(8,15,24,.5); }
-    .sea-dots a { position:relative; width:32px; height:26px; display:grid; place-items:center; }
+    .sea-dots a { position:relative; width:32px; height:21px; display:grid; place-items:center; }
     .sea-dots a::before { content:''; width:8px; height:8px; border-radius:9px; background:rgba(253,246,234,.62); transition:height .4s cubic-bezier(.2,.9,.3,1),background .3s; }
     .sea-dots a:hover::before { background:#fff; }
-    .sea-dots a[aria-current]::before { height:20px; background:#ffb347; }
+    .sea-dots a[aria-current]::before { height:18px; background:#ffb347; }
     .sea-dots a::after { content:attr(data-name); position:absolute; right:40px; padding:5px 11px; border-radius:9px; font-size:13px; font-weight:600; white-space:nowrap; color:#fdf6ea; background:rgba(8,15,24,.88); opacity:0; pointer-events:none; transition:opacity .2s ease; }
     .sea-dots a:hover::after, .sea-dots a:focus-visible::after { opacity:1; }
     .sea-pause { width:40px; height:40px; display:grid; place-items:center; border-radius:50%; color:#fdf6ea; background:rgba(8,15,24,.62); border:1px solid rgba(253,246,234,.26); }
@@ -662,7 +664,7 @@
       .sea-stats { gap:.2em 1.15em; }
       .sea-isle, .sea-isle.is-right { align-items:flex-end; justify-content:center; padding:110px 14px 24px; }
       .sea-card { width:min(34em,100%); padding:1.15em 1.15em 1.25em; }
-      .sea-card h2 { font-size:1.35em; }
+      .sea-card h2, .sea-card .sea-app h2 { font-size:1.3em; }
       .sea-card p { margin-top:.6em; }
       .sea-intro { -webkit-line-clamp:3; }
       .sea-links { margin-top:.85em; }
@@ -676,7 +678,7 @@
       .sea-copy { padding-top:1em; }
       .sea-isle { font-size:14.5px; }
     }
-    @media (max-width:350px) { .sea-card h2 { font-size:1.16em; } }
+    @media (max-width:350px) { .sea-card h2, .sea-card .sea-app h2 { font-size:1.12em; } }
     @media (max-width:900px), (max-height:560px) {
       .sea-dots { display:none; }
       .sea-tools { top:auto; bottom:14px; right:12px; transform:none; }
@@ -1166,8 +1168,8 @@
     }
   </script>
   <!-- site-runtime:start -->
-  <meta name="jw-release" content="jw-v109-f2c1d40cf91e1238">
-  <meta name="jw-uvod3d" content="/site-assets/uvod3d.301b78a2b69eb7f4.js">
+  <meta name="jw-release" content="jw-v109-fdc3559c6b35dd05">
+  <meta name="jw-uvod3d" content="/site-assets/uvod3d.de8c39122a70ca62.js">
   <script>
 // Small startup guard, embedded into HTML by build_site.cjs (no extra request).
 (() => {
@@ -1214,7 +1216,7 @@
 </script>
   <script src="/site-assets/data.58856746d9a2a1cf.js" data-jw-required defer></script>
   <script src="/site-assets/supabase-data.4d8170e487cb9876.js" data-jw-required defer></script>
-  <script src="/site-assets/app.b739439c39ce998b.js" data-jw-required defer></script>
+  <script src="/site-assets/app.563c57fa2b781238.js" data-jw-required defer></script>
   <!-- site-runtime:end -->
 </body>
 </html>

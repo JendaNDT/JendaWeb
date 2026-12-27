@@ -1,3 +1,11 @@
+## 2026-12-27 — Ostrov pro každou aplikaci (čeká na nasazení)
+
+- Let má všech 14 aplikací z katalogu, předtím jich mělo ostrov jen šest.
+- **Nové ostrovy:** Rocker (pódium s kytarou a aparátem), Lost Signal (rozlomený ovladač se třemi hrdiny), Vandrák (tábor pod horami), EngiTab (dílna s ozubenými koly), GeoReminder (městečko se špendlíkem), RT Asistent (rentgen svaru), Ballista (balista a terč), Nekouřím (strom ve tvaru plic). Na každý jde klepnout.
+- Aplikace bez ikony má na kartě první písmeno názvu (Nekouřím). Na mobilu je scéna níž, aby ji nezakrývala horní lišta. Mezery mezi ostrovy jsou kratší.
+- `tests/uvod3d.cjs` hlídá, že každá aplikace z filtrů katalogu má ostrov. KeepMind je jen v záložním seznamu `data.js`, v databázi není, proto ostrov nemá.
+- Ověřeno v Chromiu se softwarovým kreslením: 1280 × 720, 960 × 540, 1920 × 1080 a mobil 390 px, tmavý i světlý režim, klepnutí na všech osm nových ostrovů. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
 ## 2026-12-27 — Celý web ve 3D (nasazeno)
 
 - **Let přes celou stránku:** nápis Jenda, dvě lodě s alby (hudba), šest ostrovů s aplikacemi, katalog nad celým souostrovím a nový maják u kontaktu. Kamera letí podle posouvání, svět zůstává i za katalogem, statistikami a formulářem.

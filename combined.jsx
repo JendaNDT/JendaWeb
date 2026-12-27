@@ -1621,9 +1621,17 @@ function loadSea() {
 const SEA_ISLES = [
   ['bomberman', 'Klepni na bombu.', 'Tap the bomb.'],
   ['skoda-racer', 'Klepni na trať a motokáry dostanou turbo.', 'Tap the track to give the karts a boost.'],
+  ['rocker', 'Klepni a kytara zahraje.', 'Tap to strike a chord.'],
+  ['lost-signal', 'Klepni a chyť ztracený signál.', 'Tap to catch the lost signal.'],
   ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
+  ['vandrak', 'Klepni a přilož do ohně.', 'Tap to feed the campfire.'],
+  ['engitab', 'Klepni a roztoč ozubená kola.', 'Tap to spin up the gears.'],
   ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
+  ['georeminder', 'Klepni na špendlík a přijde upozornění.', 'Tap the pin to get a reminder.'],
+  ['rt-asistent', 'Klepni a spusť snímkování svaru.', 'Tap to X-ray the weld.'],
   ['ostrov-v-oblacich', 'Klepni a věže vypálí salvu.', 'Tap and the towers will fire.'],
+  ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
+  ['nekourim', 'Klepni a strom se zhluboka nadechne.', 'Tap and the tree takes a deep breath.'],
   ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
 ];
 const seaIsles = () => {
@@ -1757,7 +1765,8 @@ function SeaFlight({ lang, onOpen }) {
         <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug}>
           <div className="sea-card">
             <div className="sea-app">
-              {app.icon_url && <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />}
+              {app.icon_url ? <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />
+                : <b className="app-letter" aria-hidden="true">{app.name[0]}</b>}
               <div><h2 id={'sea-' + slug}>{app.name}</h2><span>{platformLabel(app, lang)}</span></div>
             </div>
             <p className="sea-intro">{appCopy(app, lang).intro}</p>

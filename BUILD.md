@@ -64,14 +64,15 @@ Every newly published app also needs a category in `APP_CATEGORIES` in `shared.j
 otherwise it is missing from the catalog filters; `tests/catalog.cjs` checks this.
 
 The 3D world behind the page lives in `uvod3d/`: `svet.js` (time of day, sky, sea, reflections),
-`efekty.js` (glow, particles), `modely.js` (shapes and terrain), `ostrovy.js` (name, boats, islands,
-lighthouse), `pismo.js` (letter outlines) and `let.js` (camera, quality levels, input). The build joins
+`efekty.js` (glow, particles), `modely.js` (shapes and terrain), `ostrovy.js` (name, boats, six islands,
+lighthouse), `ostrovy2.js` (the other eight islands), `pismo.js` (letter outlines) and `let.js` (camera, quality levels, input). The build joins
 them into `site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; `SeaWorld` in
 `nav-hero.jsx` loads it only after the page has finished loading. It imports the versioned
 `vendor/three-0.160.1.module.min.js`.
 
-Camera stops are the `STOPS` in `let.js`; each `id` matches a `data-stop` attribute on the page. App
-islands are listed in `SEA_ISLES` in `nav-hero.jsx`. An app that is removed from the catalog is skipped
+Camera stops are the `STOPS` and `ISLES` in `let.js`; each `id` matches a `data-stop` attribute on the
+page. App islands are listed in the same order in `SEA_ISLES` in `nav-hero.jsx`. Every published app has
+its own island: a new app needs a model, a line in both lists and in `APP_CATEGORIES`. An app that is removed from the catalog is skipped
 in the flight as well; `tests/uvod3d.cjs` checks that both lists agree with the catalog.
 
 The page first shows a still image (`uvod3d/*.webp`) with a text heading. Without WebGL or a graphics
