@@ -127,6 +127,23 @@ function App() {
   const [toast, setToast] = __useS_app(null);
   const [showQueue, setShowQueue] = __useS_app(false);
   const historyRef = __useR_app([]);
+  // 3D svět: o tom, jestli běží, se rozhoduje hned při prvním vykreslení, aby stránka neposkočila.
+  const [sea, setSea] = __useS_app(seaPossible);
+  const seaAnchorRef = __useR_app(null);
+  React.useLayoutEffect(() => {
+    document.documentElement.classList.toggle('sea3d', sea);
+    const a = seaAnchorRef.current; seaAnchorRef.current = null;
+    if (a) window.scrollBy({ top:a.el.getBoundingClientRect().top - a.top, behavior:'instant' });
+  }, [sea]);
+  __useE_app(() => { document.documentElement.classList.toggle('has-player', !!playerTrack); }, [!!playerTrack]);
+  // Selže-li 3D během prohlížení, let zmizí a čtenář zůstane u stejného oddílu.
+  const leaveSea = __useC_app(() => {
+    const above = id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.6;
+    const id = above('contact') ? 'contact' : above('apps') || above('ostrovy') ? 'apps' : above('music') ? 'music' : '';
+    const el = document.getElementById(id);
+    seaAnchorRef.current = el ? { el, top:above(id) ? el.getBoundingClientRect().top : 82 } : null;
+    setSea(false);
+  }, []);
 
   __useE_app(() => { try { localStorage.setItem('jw_shuffle', shuffle ? '1' : '0'); } catch {} }, [shuffle]);
   __useE_app(() => { try { localStorage.setItem('jw_repeat', repeat); } catch {} }, [repeat]);
@@ -396,16 +413,26 @@ function App() {
 
   return (
     <div style={{ minHeight:'100vh', paddingBottom: playerTrack ? 130 : 0, position:'relative', animation:'jwFade 0.25s ease' }}>
-      <BackgroundFX />
+      {sea ? <SeaWorld lang={lang} onFail={leaveSea} hold={!!(selectedApp || playerExpanded || showSearch || showShortcuts)} /> : <BackgroundFX />}
       <Nav lang={lang} setLang={setLang} mode={tw.mode || 'auto'} setMode={(v) => setTweak('mode', v)} />
       <main>
-        <Hero lang={lang} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
-        <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
-        <AppsSection lang={lang} onOpen={handleOpenAppModal} />
-        <ComparisonSection lang={lang} />
-        <StatsSection lang={lang} />
-        <NewsletterSection lang={lang} />
-        <ContactSection lang={lang} />
+        <Hero lang={lang} sea={sea} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
+        {/* data-stop = zastávky kamery 3D světa, bez něj jsou obaly prázdné a stránka vypadá jako dřív. */}
+        <div data-stop="hudba">
+          {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
+          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
+        </div>
+        {sea && <SeaFlight lang={lang} onOpen={handleOpenAppModal} />}
+        <div data-stop="vse">
+          <AppsSection lang={lang} onOpen={handleOpenAppModal} />
+          <ComparisonSection lang={lang} />
+          <StatsSection lang={lang} />
+          <NewsletterSection lang={lang} />
+        </div>
+        <div data-stop="kontakt">
+          {sea && <div id="majak" className="sea-window" data-sea />}
+          <ContactSection lang={lang} />
+        </div>
       </main>
       <Footer lang={lang} />
 

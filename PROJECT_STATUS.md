@@ -1,3 +1,15 @@
+## 2026-12-27 — Celý web ve 3D (čeká na nasazení)
+
+- **Let přes celou stránku:** nápis Jenda, dvě lodě s alby (hudba), šest ostrovů s aplikacemi, katalog nad celým souostrovím a nový maják u kontaktu. Kamera letí podle posouvání, svět zůstává i za katalogem, statistikami a formulářem.
+- **Ostrovy:** BomberMan, Škoda Racer, Živý sešit, Rovnice, Ostrov v oblacích, Paperlings. Na každý jde klepnout, karta vedle otevře podrobnosti aplikace. Zmizí-li aplikace z katalogu, let její ostrov vynechá.
+- **Režimy:** tmavý letí od západu slunce přes noc k ránu a zpátky do soumraku, světlý zůstává ve dne.
+- **Katalog:** obsah i ovládání beze změny, jen leží na průsvitných tabulích. Karty se při najetí myší naklánějí a při posouvání se zvedají. Na 4K bez zvětšení v systému jsou tabule, lišty a okna větší.
+- **Ovládání:** vpravo zastávky letu (na mobilu skryté) a tlačítko, které pohyb zastaví. Pod oknem aplikace a přehrávačem se scéna nekreslí, za textem se kreslí méně snímků.
+- **Bez 3D** (omezený pohyb, šetření dat, málo paměti, bez grafické karty, příliš pomalé zařízení): obrázek moře v úvodu a pod ním katalog bez letu. Když 3D selže během prohlížení, čtenář zůstane u stejného oddílu.
+- **Oprava:** dlouhé oddíly se na nízké obrazovce ukážou vždy (dřív čekaly na 7 % výšky).
+- Ukázka `tools/navrh-3d/` je pryč, její části jsou v `uvod3d/`. Technický popis je v `BUILD.md`.
+- Ověřeno v Chromiu se softwarovým kreslením: 1280 × 720, 1920 × 1080, 3840 × 2160, tablet, mobil 390 a 320 px na výšku, mobil naležato, tmavý i světlý režim, česky a anglicky, klepnutí na ostrov a loď, okna, pauza, ztráta grafiky, tři varianty bez 3D. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
 ## 2026-12-27 — Nový 3D úvod webu (nasazeno)
 
 - **Úvod:** přes celou obrazovku moře, ze kterého se vynoří nápis Jenda, a dvě lodě s obaly prvních dvou alb. Klepnutí na loď album otevře a pustí, klepnutí na písmeno ho nadhodí, tažením se scéna natočí. Texty, tlačítka a počty jsou pod nápisem. Hudba, aplikace a zbytek stránky se neměnily.

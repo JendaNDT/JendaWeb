@@ -1,25 +1,33 @@
-// 3D úvod: modul, náhradní obrázky, zatížení stránky a kdy se scéna vůbec nespouští. Bez sítě.
+// 3D svět stránky: modul, náhradní obrázky, zatížení stránky a kdy se scéna vůbec nespouští. Bez sítě.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const Babel = require('../vendor/babel.min.js'), root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8'), size = f => fs.statSync(path.join(root, f)).size;
 const html = read('index.html'), sw = read('sw.js'), config = JSON.parse(read('vercel.json'));
 
 const url = html.match(/<meta name="jw-uvod3d" content="(\/site-assets\/uvod3d\.[a-f0-9]{16}\.js)">/)[1], code = read(url), three = code.match(/from\s*["'](\/vendor\/three-[\d.]+\.module\.min\.js)["']/)[1];
 assert.equal([...code.matchAll(/from\s*["']/g)].length, 1, 'modul závisí jen na knihovně z našeho webu'); assert(size(three) > 500_000 && read('vendor/three-LICENSE.txt').includes('MIT'));
-assert(!/https?:\/\//.test(code), 'žádné cizí adresy'); assert(size(url) < 60_000);
+assert(!/https?:\/\//.test(code), 'žádné cizí adresy'); assert(size(url) < 160_000);
 assert(!sw.includes('three-') && !sw.includes('uvod3d.'), 'PWA nestahuje 3D dopředu'); assert(!new RegExp(`<script[^>]+${three.replace(/[./]/g, '\\$&')}`).test(html), 'knihovna nebrzdí start');
 for (const s of ['/site-assets/(.*)', '/vendor/three-(.*)']) assert(config.headers.find(h => h.source === s).headers.some(h => h.value.includes('immutable')), s);
 const stills = ['vecer-sirka', 'vecer-vyska', 'rano-sirka', 'rano-vyska'].map(n => `/uvod3d/${n}.webp`); for (const f of stills) { assert(html.includes(`url(${f})`), f); assert(size(f) < 200_000, f); }
 assert(html.includes('<section class="sea-hero"') && html.includes('<h1 class="sea-name">Jenda</h1>'), 'nadpis je na stránce hned'); assert(html.indexOf('dataset.mode') < html.indexOf('<style>'), 'barevný režim se nastaví před vykreslením'); assert(!/hero-sleeve|studio-hero/.test(html));
 
-// Kdy se 3D nemá spustit: omezený pohyb, šetření dat, chybějící modul. Jinak až po načtení stránky.
-const source = Babel.transform(read('nav-hero.jsx'), { presets:['react'] }).code.replace('import(url)', 'fetchModule(url)');
-async function run({ calm = false, saveData = false, meta = true, ready = 'complete' } = {}) {
+// Každý ostrov v 3D scéně má svou aplikaci v letu a naopak; zastávky kamery existují v HTML.
+const nav = read('nav-hero.jsx'), app = read('app.jsx'), flight = read('uvod3d/let.js');
+const isles = [...nav.match(/const SEA_ISLES = \[([\s\S]*?)\n\];/)[1].matchAll(/\['([a-z0-9-]+)',/g)].map(m => m[1]), stops = [...flight.match(/const STOPS = \[([\s\S]*?)\n\];/)[1].matchAll(/\{ id:'([a-z0-9-]+)'/g)].map(m => m[1]);
+assert.deepEqual(stops, ['uvod', 'hudba', ...isles, 'vse', 'kontakt']); assert(nav.includes('data-stop="uvod"')); for (const s of ['hudba', 'vse', 'kontakt']) assert(app.includes(`data-stop="${s}"`), s);
+const data = vm.createContext({ window:{} }); vm.runInContext(read('data.js'), data); const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const live = data.window.APPS_DATA.filter(a => a.link && a.link !== '#').map(a => slug(a.name)); for (const s of isles) assert(live.includes(s), 'ostrov bez aplikace: ' + s);
+
+// Kdy se 3D nemá spustit: omezený pohyb, šetření dat, málo paměti, bez grafické karty, chybějící modul, dřívější selhání.
+const source = Babel.transform(nav, { presets:['react'] }).code.replace('import(url)', 'fetchModule(url)');
+function page({ calm = false, saveData = false, memory = 8, card = 'ANGLE (NVIDIA)', gl = true, meta = true, off = null, ready = 'complete' } = {}) {
   const calls = [], on = {}, window = { matchMedia:() => ({ matches:calm }), addEventListener:(k, f) => { on[k] = f; }, requestIdleCallback:f => f() };
-  const ctx = vm.createContext({ React:{}, window, navigator:{ connection:{ saveData } }, document:{ readyState:ready, querySelector:() => meta ? { content:url } : null }, fetchModule:async u => { calls.push(u); return 'modul'; }, setTimeout, console, Object, Promise, Error });
-  vm.runInContext(source, ctx); const p = ctx.loadSea(); assert.equal(ctx.loadSea(), p, 'stahuje se jen jednou'); return { p, calls, on };
+  const context = { getExtension:n => n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL:1 } : { loseContext() {} }, getParameter:() => card };
+  const ctx = vm.createContext({ React:{}, window, location:{ search:'' }, sessionStorage:{ getItem:() => off }, navigator:{ connection:{ saveData }, deviceMemory:memory }, document:{ readyState:ready, querySelector:() => meta ? { content:url } : null, createElement:() => ({ getContext:() => gl ? context : null }) }, fetchModule:async u => { calls.push(u); return 'modul'; }, setTimeout, console, Object, Promise, Error, String });
+  vm.runInContext(source, ctx); return { ctx, calls, on };
 }
 (async () => {
-  assert.equal(await (await run()).p, 'modul'); for (const o of [{ calm:true }, { saveData:true }, { meta:false }]) { const r = await run(o); await assert.rejects(r.p); assert.equal(r.calls.length, 0, JSON.stringify(o)); }
-  const w = await run({ ready:'loading' }); await new Promise(r => setImmediate(r)); assert.equal(w.calls.length, 0, 'čeká na načtení stránky'); w.on.load(); assert.equal(await w.p, 'modul');
-  console.log(`3D úvod: modul ${Math.round(size(url) / 1024)} kB, čtyři obrázky do 200 kB, nic v PWA shellu, bez 3D při omezeném pohybu a šetření dat.`);
+  assert.equal(page().ctx.seaPossible(), true); for (const o of [{ calm:true }, { saveData:true }, { memory:2 }, { gl:false }, { card:'Google SwiftShader' }, { card:'llvmpipe (LLVM 15)' }, { meta:false }, { off:'1' }]) assert.equal(page(o).ctx.seaPossible(), false, JSON.stringify(o));
+  const w = page({ ready:'loading' }), p = w.ctx.loadSea(); assert.equal(w.ctx.loadSea(), p, 'stahuje se jen jednou'); await new Promise(r => setImmediate(r)); assert.equal(w.calls.length, 0, 'čeká na načtení stránky'); w.on.load(); assert.equal(await p, 'modul');
+  console.log(`3D svět: modul ${Math.round(size(url) / 1024)} kB, ${stops.length} zastávek sedí se stránkou i katalogem, čtyři obrázky do 200 kB, nic v PWA shellu, na slabých zařízeních se nespouští.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

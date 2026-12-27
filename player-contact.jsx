@@ -797,7 +797,7 @@ function ContactSection({ lang }) {
   const socials = window.SOCIALS || [];
   return (
     <section id="contact" style={{ padding:'110px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:660, margin:'0 auto', textAlign:'center' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:660, margin:'0 auto', textAlign:'center' }}>
         <div style={{ textAlign:'left', paddingBottom:48, marginBottom:64, borderBottom:'1px solid var(--border)' }}>
           <h2 style={{ fontFamily:"'Syne',sans-serif", fontSize:28, marginBottom:18 }}>{tx(lang,'about_title')}</h2>
           <p style={{ fontSize:18, lineHeight:1.8, color:'var(--muted)' }}>{tx(lang,'about_text')}</p>

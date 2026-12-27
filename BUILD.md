@@ -63,12 +63,20 @@ adding or replacing an icon, cover or screenshot, run `python3 tools/obrazky/zme
 Every newly published app also needs a category in `APP_CATEGORIES` in `shared.jsx`,
 otherwise it is missing from the catalog filters; `tests/catalog.cjs` checks this.
 
-The 3D intro is one module, `uvod3d/uvod3d.js`. The build minifies it into
-`site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; the `Hero`
-component loads it only after the page has finished loading. It imports the
-versioned `vendor/three-0.160.1.module.min.js`. The page first shows a still image
-(`uvod3d/*.webp`) with a text heading, and that is also what remains without WebGL,
-with reduced motion, with data saving on, or on a device that is too slow. After a
-visual change regenerate the stills: `node tools/uvod3d/snimky.cjs`, then
+The 3D world behind the page lives in `uvod3d/`: `svet.js` (time of day, sky, sea, reflections),
+`efekty.js` (glow, particles), `modely.js` (shapes and terrain), `ostrovy.js` (name, boats, islands,
+lighthouse), `pismo.js` (letter outlines) and `let.js` (camera, quality levels, input). The build joins
+them into `site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; `SeaWorld` in
+`nav-hero.jsx` loads it only after the page has finished loading. It imports the versioned
+`vendor/three-0.160.1.module.min.js`.
+
+Camera stops are the `STOPS` in `let.js`; each `id` matches a `data-stop` attribute on the page. App
+islands are listed in `SEA_ISLES` in `nav-hero.jsx`. An app that is removed from the catalog is skipped
+in the flight as well; `tests/uvod3d.cjs` checks that both lists agree with the catalog.
+
+The page first shows a still image (`uvod3d/*.webp`) with a text heading. Without WebGL or a graphics
+card, with reduced motion, with data saving on, with 2 GB of memory or less, or when the scene turns out
+too slow, the still image stays in the intro and the catalog follows without the flight. After a visual
+change of the intro regenerate the stills: `node tools/uvod3d/snimky.cjs`, then
 `python3 tools/uvod3d/webp.py` (needs Playwright and Pillow), then run the build.
-`?uvodtest=0` to `?uvodtest=5` in the address starts a fixed quality step for screenshots.
+`?uvodtest=0` to `?uvodtest=5` in the address starts a fixed quality step that draws only on request.

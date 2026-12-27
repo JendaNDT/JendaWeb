@@ -38,7 +38,7 @@ const request=(pathname='/',html=true)=>({method:'GET',url:'https://jenda.cool'+
     assert.throws(()=>mod.exports.build(true),/Stale build output/);
   });
   await check('Production JavaScript parses without JSX or a client compiler',()=>{
-    const result=outputs();for(const [name,content] of Object.entries(result))if(name.endsWith('.js'))new vm.Script(name.includes('uvod3d')?content.replace(/^import\*as THREE from"[^"]+";/,'const THREE={};').replace('export async function','async function'):content,{filename:name});
+    const result=outputs();for(const [name,content] of Object.entries(result))if(name.endsWith('.js'))new vm.Script(name.includes('uvod3d')?content.replace(/^import\*as THREE from"[^"]+";/,'const THREE={};').replace('export const mount','const mount'):content,{filename:name});
     const html=result['index.html'];assert(!/babel\.min|Babel\.transform|combined\.jsx|jw_jsx_cache_.*getItem/.test(html));
     const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"[^>]*data-jw-required/g)].map(m=>m[1]);assert.equal(scripts.length,5);
     assert(scripts[2].includes('/data.'));assert(scripts[3].includes('/supabase-data.'));assert(scripts[4].includes('/app.'));

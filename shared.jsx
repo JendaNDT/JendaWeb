@@ -241,7 +241,7 @@ function useInView() {
     const el = ref.current; if (!el) return;
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setVisible(true); obs.disconnect(); }
-    }, { threshold: 0.07 });
+    }, { rootMargin:'0px 0px -8% 0px' }); // ne podíl výšky: dlouhý oddíl by se na nízké obrazovce nikdy neukázal
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
@@ -455,6 +455,8 @@ function moveSurfaceLight(e) {
   const surface = e.currentTarget, rect = surface.getBoundingClientRect();
   surface.style.setProperty('--spot-x', `${e.clientX-rect.left}px`);
   surface.style.setProperty('--spot-y', `${e.clientY-rect.top}px`);
+  surface.style.setProperty('--tilt-x', ((e.clientX-rect.left)/rect.width*2-1).toFixed(3));
+  surface.style.setProperty('--tilt-y', ((e.clientY-rect.top)/rect.height*2-1).toFixed(3));
 }
 
 function parseDur(s) {

@@ -1,5 +1,5 @@
-// Nápis, lodě a šest ostrovů. Každý vrací { g, tick(t, dt), tap(objekt), light() }.
-import { THREE, wave } from './svet.js';
+// Nápis, lodě, šest ostrovů a maják. Každý vrací { g, tick(t, dt), tap(objekt), light() }.
+import { THREE, wave, mood } from './svet.js';
 import { sparks, smoke, splash, burst } from './efekty.js';
 import { clamp, smoothstep, lerp, ease, V, rand, mat, matte, satin, gloss, flat, lit, glow, canvasTex, rbox, sph, cyl, cone, torus, tube, lathe, kit, mesh, group, many, land, meadow, rocks, trees } from './modely.js';
 import { GLYFY } from './pismo.js';
@@ -35,27 +35,34 @@ function hull(L, B, col) {
   const d = [], di = []; for (let i = 0; i <= nT; i++) { const t = -1 + i / nT * 2; for (const s of [1, -1]) d.push(t * L * .985, top(t) - .3, s * b(t) * .94); if (i) { const q = i * 2; di.push(q - 2, q, q - 1, q - 1, q, q + 1); } } const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(d, 3)); dg.setIndex(di); dg.computeVertexNormals();
   return { g, dg, b, top };
 }
+// Lodě plují s návštěvníkem: v úvodu stojí vedle nápisu, u hudby čekají na své zastávce.
 export function lode(at) {
   const g = new THREE.Group(), boats = [], foam = [];
-  const make = (img, x, z, s, col, rim) => {
+  const make = (x, z, s, col, rim) => {
     const h = hull(4.1, 1.45, col), o = new THREE.Group(), k = kit(), wood = '#6d4427'; const hm = mesh(h.g, mat({ vertexColors:true, roughness:.42, side:THREE.DoubleSide }, { rim:1.3 }));
     k.add(h.dg, '#b98552', 0, 0, 0, { paint:(q, X, Y, Z) => q.multiplyScalar(.85 + .3 * (Math.abs(Math.round(Z * 5)) % 2)) }); const rail = [-1, 1].map(s2 => Array.from({ length:16 }, (_, i) => { const t = -1 + i / 15 * 1.96; return [t * 4.1 + (t > 0 ? .5 * t * t : 0), h.top(t) + .05, s2 * h.b(t)]; })); rail.forEach(r => k.add(tube(r, .08, 60), wood));
     k.add(lathe([[.2, 0], [.17, 3], [.12, 9.4], [.02, 9.5]], 14), wood, .15, .4, 0, { to:'#a06a3e' }).add(cyl(.09, .09, 7.4, 10), wood, .15, 8.7, .42, { rz:PI / 2 }).add(cyl(.1, .1, 7.4, 10), wood, .15, 1.95, .42, { rz:PI / 2 }).add(sph(.16, 12), '#f0c060', .15, 9.95, 0);
     k.add(tube([[3.6, 1.6, 0], [4.7, 2.15, 0], [5.7, 2.6, 0]], .08, 12), wood).add(rbox(1.2, .8, 1.3, .12), col, -2.8, 1.2, 0, { to:'#f3e2c0' }).add(rbox(1.4, .12, 1.5, .05), '#f3e2c0', -2.8, 1.66, 0); for (const [a, b] of [[[.15, 9.6, 0], [5.6, 2.6, 0]], [[.15, 9.6, 0], [-3.9, 1.6, 0]], [[.15, 8.7, .1], [-1, 1, 1.35]], [[.15, 8.7, .1], [-1, 1, -1.35]], [[.15, 8.7, .1], [1.3, 1, 1.3]]]) k.add(tube([a, b], .022, 4, false, 5), '#d8c8a8');
     k.add(torus(.3, .1, 18), '#f97316', -1.2, .95, 1.42).add(rbox(.7, .5, .6, .06), '#8a5a34', 1.9, .95, .1);
-    const tex = new THREE.TextureLoader().load(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const sg = new THREE.PlaneGeometry(6.5, 6.5, 26, 26), sm = mesh(sg, mat({ map:tex, color:'#9a9a9a', emissive:'#ffffff', emissiveMap:tex, emissiveIntensity:.8, roughness:1, envMapIntensity:.25, side:THREE.DoubleSide }, { rim:.05 }), .15, 5.33, .45), hem = mesh(new THREE.PlaneGeometry(6.85, 6.85, 26, 26), mat({ color:rim, roughness:.9, side:THREE.DoubleSide }), .15, 5.33, .41); const base = sg.attributes.position.array.slice(), hb = hem.geometry.attributes.position.array.slice();
+    const sg = new THREE.PlaneGeometry(6.5, 6.5, 26, 26), sm = mesh(sg, mat({ name:'plachta' + boats.length, color:'#9a9a9a', emissive:'#ffffff', emissiveIntensity:.8, roughness:1, envMapIntensity:.25, side:THREE.DoubleSide }, { rim:.05 }), .15, 5.33, .45), hem = mesh(new THREE.PlaneGeometry(6.85, 6.85, 26, 26), mat({ color:rim, roughness:.9, side:THREE.DoubleSide }), .15, 5.33, .41); const base = sg.attributes.position.array.slice(), hb = hem.geometry.attributes.position.array.slice();
     const fg = new THREE.PlaneGeometry(1.5, .62, 10, 2), flag = mesh(fg, mat({ color:'#f97316', side:THREE.DoubleSide, roughness:.7 }), .95, 9.6, 0); const fb = fg.attributes.position.array.slice();
     const lamp = mesh(sph(.17, 12), lit('#ffcf80', 5), -3.6, 2.4, 0, false), gl = glow('#ffae50', 2.6, -3.6, 2.4, 0, 1.3); k.add(cyl(.035, .035, 1.1, 6), wood, -3.6, 1.9, 0);
-    o.add(hm, k.mesh(satin()), sm, hem, flag, lamp, gl); o.rotation.order = 'YXZ'; o.scale.setScalar(s); g.add(o); foam.push([x, z, 3.9 * s, 1.05 * s, 1]); boats.push({ o, x, z, k:0, sm, hem, base, hb, fg, fb, wake:0 });
+    o.add(hm, k.mesh(satin()), sm, hem, flag, lamp, gl); o.rotation.order = 'YXZ'; o.scale.setScalar(s); const n = boats.length; o.traverse(q => { q.userData.boat = n; }); g.add(o); foam.push([x, z, 3.9 * s, 1.05 * s, 1]); boats.push({ o, x, z, hx:x, hz:z, k:0, at:x, url:'', on:0, sm, hem, base, hb, fg, fb, wake:0 });
   };
-  make('img/relax.webp', -5.5, 0, 1, '#b4431f', '#f3dfbd'); make('img/celtic.webp', 5.3, -3.4, 1.06, '#23705c', '#dfe8d8');
-  let sx = 0; const cloth = (g2, b, t, p) => { const a = g2.attributes.position; for (let i = 0; i < a.count; i++) { const x = b[i * 3] / 3.3, y = b[i * 3 + 1] / 3.3, e = (1 - x * x) * (1 - y * y * .85); a.setZ(i, e * (.95 + .12 * Math.sin(t * 1.4 + p)) + e * .05 * Math.sin(x * 5 - t * 3 + y * 3 + p)); } a.needsUpdate = true; g2.computeVertexNormals(); };
-  return { g, foam, sail(k) { sx = 74 * k * k; g.position.x = sx; }, tick(t, dt) {
-    boats.forEach((q, i) => { q.k *= Math.exp(-dt * .9); const x = q.x + Math.sin(t * .16 + i * 3) * .5, y = wave(at.x + sx + x, at.z + q.z) * .85, l = wave(at.x + sx + x + 3, at.z + q.z) - wave(at.x + sx + x - 3, at.z + q.z); q.o.position.set(x, y + .12, q.z); q.o.rotation.set(Math.sin(t * .6 + i) * .045 + q.k * .2 * Math.sin(t * 5), i ? -.2 : .16, l * .1 + Math.sin(t * .75 + i * 2) * .02); foam[i][0] = sx + x;
-      cloth(q.sm.geometry, q.base, t, i * 2); cloth(q.hem.geometry, q.hb, t, i * 2); const a = q.fg.attributes.position; for (let j = 0; j < a.count; j++) { const u = (q.fb[j * 3] + .75) / 1.5; a.setZ(j, Math.sin(u * 6 - t * 7 + i) * .16 * u); a.setY(j, q.fb[j * 3 + 1] * (1 - u * .55)); } a.needsUpdate = true;
-      if (sx > .6 && Math.random() < dt * 26) smoke.emit(at.x + sx + x - 3.4, .15, at.z + q.z + (Math.random() - .5) * 1.6, 1.4, .8, (Math.random() - .5) * 2, '#fff2e4', .3, 1, { grav:2.4, grow:2, a:.45 }); });
-  }, tap() { boats.forEach(q => { q.k = 1; splash(at.x + q.x + 3, at.z + q.z + 1, .8); }); }, light:() => [0, 6, 6, '#ff9460', 26] };
+  make(-5.5, 0, 1, '#b4431f', '#f3dfbd'); make(5.3, -3.4, 1.06, '#23705c', '#dfe8d8');
+  let K = 0, E = 1; const cloth = (g2, b, t, p) => { const a = g2.attributes.position; for (let i = 0; i < a.count; i++) { const x = b[i * 3] / 3.3, y = b[i * 3 + 1] / 3.3, e = (1 - x * x) * (1 - y * y * .85); a.setZ(i, e * (.95 + .12 * Math.sin(t * 1.4 + p)) + e * .05 * Math.sin(x * 5 - t * 3 + y * 3 + p)); } a.needsUpdate = true; g2.computeVertexNormals(); };
+  const img = new THREE.TextureLoader();
+  return { g, foam, boats,
+    covers(urls) { boats.forEach((q, i) => { const u = urls[i]; q.on = +!!u; q.o.visible = !!u; if (!u || q.url === u) return; q.url = u; img.load(u, x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; const m = q.sm.material; m.map = m.emissiveMap = x; m.needsUpdate = true; }, undefined, () => {}); }); },
+    dock(x, z) { boats.forEach((q, i) => { q.hx = (i ? x : -x) - at.x; q.hz = z - i * 3 - at.z; }); },
+    sail(k, e) { K = ease(k); E = e; }, // k: 0 úvod, 1 hudba; e: připlutí na začátku
+    tick(t, dt) {
+      boats.forEach((q, i) => {
+        q.k *= Math.exp(-dt * .9); const x = lerp(lerp(-Math.abs(q.hx) - (g.userData.far || 46), q.hx, clamp(E * 1.12 - i * .12, 0, 1)), q.x, K) + Math.sin(t * .16 + i * 3) * .55, z = lerp(q.hz, q.z, K), X = at.x + x, Z = at.z + z, l = wave(X + 3, Z) - wave(X - 3, Z), v = dt ? Math.abs(x - q.at) / dt : 0; q.at = x;
+        q.o.position.set(x, wave(X, Z) * .85 + .12, z); q.o.rotation.set(Math.sin(t * .6 + i) * .045 + q.k * .2 * Math.sin(t * 5), i ? lerp(-.24, -.2, K) : lerp(.2, .16, K), l * .1 + Math.sin(t * .75 + i * 2) * .02); foam[i][0] = x; foam[i][1] = z; foam[i][4] = q.on; if (!q.on) return;
+        cloth(q.sm.geometry, q.base, t, i * 2); cloth(q.hem.geometry, q.hb, t, i * 2); const a = q.fg.attributes.position; for (let j = 0; j < a.count; j++) { const u = (q.fb[j * 3] + .75) / 1.5; a.setZ(j, Math.sin(u * 6 - t * 7 + i) * .16 * u); a.setY(j, q.fb[j * 3 + 1] * (1 - u * .55)); } a.needsUpdate = true;
+        if (v > 1.2 && v < 90 && Math.random() < dt * 26) smoke.emit(X - 3.4, .15, Z + (Math.random() - .5) * 1.6, 1.4, .8, (Math.random() - .5) * 2, '#fff2e4', .3, 1, { grav:2.4, grow:2, a:.45 }); });
+    }, tap(o) { const n = o?.userData.boat; boats.forEach((q, i) => { if (n !== undefined && n !== i) return; q.k = 1; splash(at.x + q.o.position.x + 3, at.z + q.o.position.z + 1, .8); }); }, light:() => [0, 6, 6, '#ff9460', 26] };
 }
 
 export function bomba(at) {
@@ -196,6 +203,29 @@ export function papir(at) {
   const walk = k => { const x = -5.8 + k * 11.3, m = clamp((x + 2.1) / 4.1, 0, 1); return [x, m <= 0 ? 4.02 : m >= 1 ? 2.72 : 4.06 - m * 1.3 - Math.sin(m * PI) * .35]; }, wp = V(0, 0, 0);
   return { g, tick(t, dt) { men.forEach((m, i) => { m.s = (m.s + dt * .046) % 1; m.v -= 26 * dt; m.y = Math.max(0, m.y + m.v * dt); if (!m.y) m.v = 0; const [x, y] = walk(m.s), w = Math.sin(t * 8 + i); m.o.position.set(x, y + m.y + Math.abs(w) * .05, .25); m.lg[0].rotation.x = w * .7; m.lg[1].rotation.x = -w * .7; m.o.rotation.z = w * .06; m.o.rotation.y = .8 + (m.y > 0 ? m.y * 3 : 0); m.o.scale.setScalar(clamp(Math.min(m.s, 1 - m.s) * 26, .01, 1) * 1.14); });
     su.rotation.z = t * .12; pcl.forEach((c, i) => { c.o.position.x = c.x + Math.sin(t * .4 + i * 2) * .25; c.o.rotation.y = Math.sin(t * .5 + i) * .18; }); fl.rotation.y = Math.sin(t * 2.4) * .4; }, tap() { men.forEach((m, i) => setTimeout(() => { m.v = 9.5; m.y = .01; m.o.getWorldPosition(wp); for (let j = 0; j < 5; j++) smoke.emit(wp.x, wp.y + .5, wp.z, (Math.random() - .5) * 5, 5 + Math.random() * 4, (Math.random() - .5) * 5, ['#ff7a1c', '#35b4f5', '#ffc52e', '#ff6fae'][(i + j) % 4], .2, 1.5, { grav:9, drag:.6, a:1 }); }, i * 80)); }, light:() => [5.2, 4.6, 3.2, '#ffc470', 11] };
+}
+
+// Maják na konci cesty. Kolem krouží papírové vlaštovky jako vzkazy.
+export function majak(at) {
+  const g = new THREE.Group(), l = land({ r:7.4, seed:71, h:1.5, tilt:.1, plat:.7, grass:['#7fae55', '#4b8449'], rough:.24 }), H = l.userData.height, y0 = H(0, -.6) - .15, T = kit(), top = y0 + 9.4; g.add(l);
+  T.add(cyl(1.95, 2.15, .5, 32), '#b9b2a6', 0, y0 + .1, -.6); for (let i = 0; i < 6; i++) { const a = 1.62 - i * .115, b = a - .115; T.add(cyl(b, a, 1.5, 36), i % 2 ? '#d8402a' : '#fbf1df', 0, y0 + 1.05 + i * 1.5, -.6); }
+  T.add(cyl(1.5, 1.1, .3, 32), '#38404c', 0, top + .1, -.6).add(cyl(1.62, 1.62, .1, 32), '#4a5462', 0, top + .3, -.6).add(torus(1.56, .035, 36), '#e9e2d4', 0, top + 1.05, -.6, { rx:PI / 2 }).add(torus(1.56, .025, 36), '#e9e2d4', 0, top + .7, -.6, { rx:PI / 2 }); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; T.add(cyl(.03, .03, .75, 6), '#e9e2d4', Math.cos(a) * 1.56, top + .68, -.6 + Math.sin(a) * 1.56); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; T.add(cyl(.045, .045, 1.5, 6), '#38404c', Math.cos(a) * .82, top + 1.1, -.6 + Math.sin(a) * .82); } T.add(cone(1.12, .95, 32), '#c4341f', 0, top + 2.3, -.6, { to:'#e8573a' }).add(cyl(1.14, 1.14, .1, 32), '#38404c', 0, top + 1.84, -.6).add(sph(.16, 14), '#f0c060', 0, top + 2.86, -.6);
+  T.add(rbox(.95, 1.55, .3, .08), '#7a4a2c', 0, y0 + 1.05, .98).add(rbox(1.2, .18, .5, .05), '#e9e2d4', 0, y0 + 1.95, 1.02); const hx = 3.2, hz = -1.1, hy = H(hx, hz) - .1; // domek strážce
+  T.add(rbox(2.7, 1.7, 2.1, .06), '#fbf1df', hx, hy + .85, hz, { to:'#fff9ee' }).add(rbox(3.1, .16, 1.66, .04), '#c4482e', hx, hy + 2.12, hz + .62, { rx:.72 }).add(rbox(3.1, .16, 1.66, .04), '#a83a24', hx, hy + 2.12, hz - .62, { rx:-.72 }).add(rbox(2.62, .9, 1.1, .04), '#fbf1df', hx, hy + 1.95, hz).add(rbox(.36, .9, .36, .04), '#9a5a40', hx + .85, hy + 2.7, hz - .3).add(rbox(.62, 1.05, .12, .04), '#2f6f86', hx - .65, hy + .6, hz + 1.06);
+  for (let i = 0; i < 13; i++) T.add(rbox(1.5, .1, .42, .03), i % 3 ? '#a9764a' : '#c08e5e', -1.2, .62, 5.3 + i * .46, { ry:Math.sin(i * 7) * .03 }); for (const z of [5.6, 7.4, 9.3, 10.9]) for (const s of [-.66, .66]) T.add(cyl(.09, .11, 2.4, 8), '#7a5232', -1.2 + s, -.1, z); g.add(T.mesh(satin()));
+  const win = lit('#ffd27a', 2.4); for (const [x, y, z, w, h] of [[hx + .55, hy + .95, hz + 1.07, .62, .56], [0, y0 + 4.2, .82, .4, .66], [0, y0 + 7, .56, .34, .56]]) g.add(mesh(new THREE.PlaneGeometry(w, h), win, x, y, z, false));
+  const box = kit().add(cyl(.07, .07, 1.1, 8), '#7a5232', 0, .55, 0).add(rbox(.72, .5, .46, .12), '#f97316', 0, 1.3, 0).add(rbox(.5, .05, .04, .01), '#3a1a08', 0, 1.4, .23).add(rbox(.05, .4, .05, .01), '#fbf1df', .4, 1.5, 0).mesh(gloss()); box.position.set(-2.7, H(-2.7, 3.2) - .05, 3.2); box.rotation.y = .3; box.scale.setScalar(1.25); g.add(box); // poštovní schránka
+  g.add(trees(l, 'pine', [[-4.6, -1.6, 1.05], [-3.6, -3.6, 1.2], [4.9, -3, 1], [5.3, 1.6, .7], [-5.2, 1.4, .8]], ['#3f8f5e', '#2f7850']), rocks(l, [[6.6, 2.2, .6], [-6.4, 3, .5], [3.4, 6.2, .5], [-3.6, 6.1, .36], [1.3, 6.7, .3], [-6.9, -1.6, .55]], '#8a8d96'), meadow(l, 520, 6.8, (x, z) => Math.hypot(x, z + .6) > 2.3 && Math.hypot(x, z) < 6 && Math.hypot(x - hx, z - hz) > 1.8, ['#8fc864', '#68a850', '#b0d87a'], 13));
+  const lamp = mesh(cyl(.42, .42, .9, 18), lit('#ffe2a0', 7), 0, top + 1.1, -.6, false), halo = glow('#ffcf78', 6.5, 0, top + 1.1, -.6, 1.1), rot = new THREE.Group(); rot.position.set(0, top + 1.1, -.6);
+  const cg = new THREE.CylinderGeometry(3.1, .3, 34, 32, 1, true); cg.translate(0, 17, 0); cg.rotateZ(-PI / 2); const bm = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.CustomBlending, blendSrc:THREE.SrcAlphaFactor, blendDst:THREE.OneFactor, blendSrcAlpha:THREE.ZeroFactor, blendDstAlpha:THREE.OneFactor, uniforms:{ k:{ value:.5 } },
+    vertexShader:'varying float f;varying vec3 n,e;void main(){f=position.x/34.;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}', fragmentShader:'varying float f;varying vec3 n,e;uniform float k;void main(){float r=abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(vec3(1.,.82,.5)*1.5,k*pow(1.-f,1.7)*r*r);}' });
+  for (const s of [1, -1]) { const b = new THREE.Mesh(cg, bm); b.scale.x = s; b.renderOrder = 3; rot.add(b); } g.add(lamp, halo, rot);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .8, -.5, .1, -.6, -.07, 0, -.6, 0, 0, .8, .07, 0, -.6, .5, .1, -.6, 0, 0, .8, -.07, 0, -.6, 0, -.26, -.6, 0, 0, .8, 0, -.26, -.6, .07, 0, -.6], 3)); pg.computeVertexNormals(); const pm = mat({ color:'#fffaf0', side:THREE.DoubleSide, roughness:.9 }, { self:.18 }), planes = Array.from({ length:7 }, (_, i) => { const o = mesh(pg, pm); o.scale.setScalar(.95); g.add(o); return { o, a:i * .9, R:4.6 + (i * 5 % 4) * .9, h:5 + i % 3 * 2.1, s:.3 + (i % 3) * .06 }; });
+  let spin = .55, a = .6, boost = 0; const nx = V(0, 0, 0);
+  return { g, tick(t, dt) { boost *= Math.exp(-dt * .8); a += dt * (spin + boost * 5); rot.rotation.y = a; bm.uniforms.k.value = lerp(.62, .2, mood.light) * (1 + boost * .5); halo.scale.setScalar(6.2 + Math.max(0, Math.cos(a * 2 - .4)) * 2.6 + boost * 2);
+    planes.forEach((q, i) => { q.a += dt * (q.s + boost * 1.6); const f = b => nx.set(Math.cos(b) * q.R, q.h + Math.sin(b * 2 + i) * .8 + boost * 1.4, -.6 + Math.sin(b) * q.R * .8); q.o.position.copy(f(q.a)); f(q.a + .06).applyMatrix4(g.matrixWorld); q.o.up.set(Math.cos(q.a) * -.5, 1, Math.sin(q.a) * -.5).normalize(); q.o.lookAt(nx); }); },
+    tap() { boost = 1; burst(at.x, top + 1.1, at.z - .6, '#ffd070', 34, 7, .34); }, light:() => [0, y0 + 3, 5, '#ffc070', 20] };
 }
 
 // Racci pro denní část letu.

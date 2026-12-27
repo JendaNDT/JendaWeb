@@ -790,7 +790,7 @@ function useInView() {
     const el = ref.current; if (!el) return;
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setVisible(true); obs.disconnect(); }
-    }, { threshold: 0.07 });
+    }, { rootMargin:'0px 0px -8% 0px' }); // ne podíl výšky: dlouhý oddíl by se na nízké obrazovce nikdy neukázal
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
@@ -1004,6 +1004,8 @@ function moveSurfaceLight(e) {
   const surface = e.currentTarget, rect = surface.getBoundingClientRect();
   surface.style.setProperty('--spot-x', `${e.clientX-rect.left}px`);
   surface.style.setProperty('--spot-y', `${e.clientY-rect.top}px`);
+  surface.style.setProperty('--tilt-x', ((e.clientX-rect.left)/rect.width*2-1).toFixed(3));
+  surface.style.setProperty('--tilt-y', ((e.clientY-rect.top)/rect.height*2-1).toFixed(3));
 }
 
 function parseDur(s) {
@@ -1344,8 +1346,6 @@ function BackgroundFX() {
       } catch (e) { return null; }
     }
     function draw() {
-      // Celou obrazovku zakrývá moře v úvodu: částice pod ním nejsou vidět, šetří se výkon.
-      if (window.__jwHeroCovers) { if (running) raf = requestAnimationFrame(draw); return; }
       t += 0.016; frame++;
       if (frame % 45 === 0) sampleTheme();
       ctx.clearRect(0,0,W,H);
@@ -1495,6 +1495,11 @@ function Nav({ lang, setLang, mode, setMode }) {
         const el = document.getElementById(id);
         if (el && el.offsetTop <= y) cur = id;
       }
+      // Let nad ostrovy patří k aplikacím, i když je jejich katalog až pod ním.
+      const isles = document.getElementById('ostrovy');
+      if (cur === 'music' && isles && isles.offsetTop <= y) cur = 'apps';
+      const lighthouse = document.getElementById('majak');
+      if (lighthouse && lighthouse.offsetTop <= y) cur = 'contact';
       setActive(cur);
     };
     let ticking = false;
@@ -1582,42 +1587,102 @@ function Nav({ lang, setLang, mode, setMode }) {
   );
 }
 
-// 3D scéna úvodu (uvod3d/uvod3d.js) se stahuje až po načtení stránky. Když ji zařízení
-// neumí, nestíhá, šetří data nebo má omezený pohyb, zůstane obrázek moře s nadpisem.
+// ── 3D svět stránky (uvod3d/) ────────────────────────────────────────────
+// Když ho zařízení neumí, nestíhá, šetří data nebo má omezený pohyb, zůstane v úvodu
+// obrázek moře s nadpisem a pod ním katalog bez letu.
+const SEA_PAUSE_KEY = 'jw_sea_paused', SEA_OFF_KEY = 'jw_sea_off';
+function seaPossible() {
+  try {
+    if (!document.querySelector('meta[name="jw-uvod3d"]')?.content || window.__jwSeaDead || sessionStorage.getItem(SEA_OFF_KEY)) return false;
+    if (navigator.connection?.saveData || navigator.deviceMemory <= 2) return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (/[?&]uvodtest=/.test(location.search)) return true;
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat:true });
+    if (!gl) return false;
+    // Bez grafické karty by scénu počítal procesor a stránka by se sekala.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const card = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(card);
+  } catch { return false; }
+}
+// Modul se stahuje až po načtení stránky a jen jednou.
 function loadSea() {
   if (window.__jwSea) return window.__jwSea;
-  const url = document.querySelector('meta[name="jw-uvod3d"]')?.content;
-  const skip = !url || navigator.connection?.saveData || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  window.__jwSea = skip ? Promise.reject(new Error('still image')) : new Promise(done => {
+  const url = document.querySelector('meta[name="jw-uvod3d"]').content;
+  window.__jwSea = new Promise(done => {
     const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(done, { timeout:1500 });
     if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once:true });
   }).then(() => import(url));
-  window.__jwSea.catch(() => {});
   return window.__jwSea;
 }
-const SEA_PAUSE_KEY = 'jw_sea_paused';
 
-function Hero({ lang, onPlay, onOpenAlbum }) {
+// Zastávky letu: aplikace, co na jejím ostrově vyzkoušet a v jakém pořadí se míjejí.
+const SEA_ISLES = [
+  ['bomberman', 'Klepni na bombu.', 'Tap the bomb.'],
+  ['skoda-racer', 'Klepni na trať a motokáry dostanou turbo.', 'Tap the track to give the karts a boost.'],
+  ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
+  ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
+  ['ostrov-v-oblacich', 'Klepni a věže vypálí salvu.', 'Tap and the towers will fire.'],
+  ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
+];
+const seaIsles = () => {
+  const apps = (window.APPS_DATA || []).filter(isLiveApp);
+  return SEA_ISLES.map(([slug, cs, en]) => ({ slug, cs, en, app:apps.find(a => slugify(a.name) === slug) })).filter(s => s.app);
+};
+
+function SeaWorld({ lang, hold, onFail }) {
   const cs = lang === 'cs';
-  const albums = publishedAlbums().slice(0, 2);
-  const stage = __useRef_nh(null), labels = __useRef_nh([]), sea = __useRef_nh(null), open = __useRef_nh(null);
+  const stage = __useRef_nh(null), sea = __useRef_nh(null);
   const [live, setLive] = __useState_nh(false);
+  const [stop, setStop] = __useState_nh('uvod');
   const [paused, setPaused] = __useState_nh(() => { try { return localStorage.getItem(SEA_PAUSE_KEY) === '1'; } catch { return false; } });
-  open.current = i => { if (albums[i]) onOpenAlbum(albums[i], labels.current[i]); };
 
   __useEffect_nh(() => {
     const el = stage.current; let gone = false;
+    const live = on => { document.documentElement.classList.toggle('sea-live', on); setLive(on); };
+    const failed = why => {
+      if (gone) return;
+      live(false); window.__jwSeaDead = true;
+      if (why === 'pomalé') { try { sessionStorage.setItem(SEA_OFF_KEY, '1'); } catch {} }
+      onFail();
+    };
     loadSea().then(m => gone ? null : m.mount(el, {
-      albums:albums.map(a => albumArt(a)), labels:labels.current, paused,
-      onBoat:i => open.current(i), onLive:() => { if (!gone) setLive(true); }, onFail:() => { if (!gone) setLive(false); },
-    })).then(api => { sea.current = api; if (gone) api?.detach(el); }).catch(() => {});
+      albums:publishedAlbums().slice(0, 2).map(a => albumArt(a)), paused,
+      hero:document.getElementById('hero'), labels:[...document.querySelectorAll('.sea-boat')],
+      onBoat:i => document.querySelectorAll('.sea-boat')[i]?.click(), onStop:id => { if (!gone) setStop(id); },
+      onLive:() => { if (!gone) live(true); }, onFail:failed,
+    })).then(api => { sea.current = api; if (gone) api?.detach(el); else if (api?.dead) failed(); }).catch(e => { console.warn('[3D]', e); failed(); });
     return () => { gone = true; sea.current?.detach(el); };
   }, []);
+  __useEffect_nh(() => { sea.current?.hold(!!hold); }, [hold, live]);
 
   const togglePause = () => {
     const next = !paused; setPaused(next); sea.current?.pause(next);
     try { localStorage.setItem(SEA_PAUSE_KEY, next ? '1' : '0'); } catch {}
   };
+  const label = paused ? (cs ? 'Spustit pohyb scény' : 'Resume the scene') : (cs ? 'Zastavit pohyb scény' : 'Pause the scene');
+  const dots = [['uvod', cs ? 'Úvod' : 'Intro', '#hero'], ['hudba', tx(lang, 'nav_music'), '#hudba'],
+    ...seaIsles().map(s => [s.slug, s.app.name, '#ostrov-' + s.slug]),
+    ['vse', cs ? 'Všechny aplikace' : 'All apps', '#apps'], ['kontakt', tx(lang, 'nav_contact'), '#majak']];
+  return (
+    <React.Fragment>
+      <div className="sea-stage is-world" ref={stage} aria-hidden="true" />
+      {live && <div className="sea-tools">
+        <nav className="sea-dots" aria-label={cs ? 'Zastávky letu' : 'Flight stops'}>
+          {dots.map(([id, name, href]) => <a key={id} href={href} aria-label={name} data-name={name} aria-current={stop === id ? 'true' : undefined} />)}
+        </nav>
+        <button type="button" className="sea-pause" aria-pressed={paused} onClick={togglePause} aria-label={label} title={label}>
+          {paused ? <PlayIco /> : <PauseIco />}
+        </button>
+      </div>}
+    </React.Fragment>
+  );
+}
+
+function Hero({ lang, sea, onPlay, onOpenAlbum }) {
+  const cs = lang === 'cs';
+  const albums = publishedAlbums().slice(0, 2);
   const playFeatured = () => {
     const tracks = (window.TRACKS_DATA || []).filter(isPlayableTrack);
     const featured = tracks[0];
@@ -1625,12 +1690,12 @@ function Hero({ lang, onPlay, onOpenAlbum }) {
     scrollToSection('tracks');
   };
   return (
-    <section id="hero" className={`sea-hero${live ? ' is-live' : ''}`}>
-      <div className="sea-stage" ref={stage} aria-hidden="true" />
+    <section id="hero" className="sea-hero" data-sea data-stop="uvod">
+      {!sea && <div className="sea-stage" aria-hidden="true" />}
       <h1 className="sea-name">Jenda</h1>
-      {albums.map((album, i) => (
-        <button key={album.id} type="button" className="sea-boat" ref={el => { labels.current[i] = el; }}
-          aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`} onClick={() => open.current(i)}>
+      {sea && albums.map(album => (
+        <button key={album.id} type="button" className="sea-boat"
+          aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`} onClick={e => onOpenAlbum(album, e.currentTarget)}>
           <PlayIco />{album.title}
         </button>
       ))}
@@ -1639,7 +1704,7 @@ function Hero({ lang, onPlay, onOpenAlbum }) {
         <p className="sea-desc">{tx(lang, 'hero_desc')}</p>
         <div className="sea-actions">
           <Btn primary onClick={playFeatured}>{tx(lang, 'cta_music')}</Btn>
-          <Btn href="#apps" outline>{tx(lang, 'cta_apps')}</Btn>
+          <Btn href={sea && seaIsles().length ? '#ostrovy' : '#apps'} outline>{tx(lang, 'cta_apps')}</Btn>
         </div>
         <div className="sea-stats">
           {[
@@ -1658,16 +1723,60 @@ function Hero({ lang, onPlay, onOpenAlbum }) {
           })}
         </div>
       </div>
-      {live && <button type="button" className="sea-pause" aria-pressed={paused} onClick={togglePause}
-        aria-label={paused ? (cs ? 'Spustit pohyb moře' : 'Resume the sea animation') : (cs ? 'Zastavit pohyb moře' : 'Pause the sea animation')}
-        title={paused ? (cs ? 'Spustit pohyb' : 'Resume motion') : (cs ? 'Zastavit pohyb' : 'Pause motion')}>
-        {paused ? <PlayIco /> : <PauseIco />}
-      </button>}
     </section>
   );
 }
 
-Object.assign(window, { Nav, Hero, BackgroundFX });
+// Karta u lodí: první pohled na hudbu, pod ní pokračuje katalog alb a skladeb.
+function SeaMusic({ lang, onOpenAlbum }) {
+  const cs = lang === 'cs';
+  return (
+    <section id="hudba" className="sea-isle" data-sea aria-labelledby="sea-music-title">
+      <div className="sea-card">
+        <h2 id="sea-music-title">{cs ? 'Hudba na vlnách' : 'Music on the waves'}</h2>
+        <p>{cs ? 'Každá loď veze jedno album. Pusť si ho a moře se rozhýbe s hudbou.' : 'Each boat carries an album. Play one and the sea will move with the music.'}</p>
+        <div className="sea-links">
+          {publishedAlbums().slice(0, 2).map(album => (
+            <button key={album.id} type="button" className="sea-btn" aria-label={`${tx(lang, 'music_play_album')}: ${album.title}`}
+              onClick={e => onOpenAlbum(album, e.currentTarget)}><PlayIco />{album.title}</button>
+          ))}
+          <a href="#music">{cs ? 'Všechny skladby' : 'All tracks'}</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Let nad ostrovy: každý patří jedné aplikaci a otevírá její podrobnosti.
+function SeaFlight({ lang, onOpen }) {
+  const cs = lang === 'cs', isles = seaIsles();
+  if (!isles.length) return null;
+  return (
+    <div id="ostrovy">
+      {isles.map(({ slug, app, cs:hintCs, en:hintEn }, i) => (
+        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug}>
+          <div className="sea-card">
+            <div className="sea-app">
+              {app.icon_url && <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />}
+              <div><h2 id={'sea-' + slug}>{app.name}</h2><span>{platformLabel(app, lang)}</span></div>
+            </div>
+            <p className="sea-intro">{appCopy(app, lang).intro}</p>
+            <p className="sea-hint">{cs ? hintCs : hintEn}</p>
+            <div className="sea-links">
+              <a className="sea-btn" href={'#app=' + slug} onClick={e => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                e.preventDefault(); onOpen(app, e.currentTarget);
+              }}>{cs ? 'Prohlédnout aplikaci' : 'Explore the app'}</a>
+              <a href="#apps">{cs ? 'Přeskočit na katalog' : 'Skip to the catalog'}</a>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+Object.assign(window, { Nav, Hero, BackgroundFX, SeaWorld, SeaMusic, SeaFlight, seaPossible });
 
 // ==========================================
 // FILE: apps-music.jsx
@@ -1914,7 +2023,7 @@ function AppsSection({ lang, onOpen }) {
 
   return (
     <section id="apps" className="studio-section">
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
         <SectionLabel color="a1" num="02">{tx(lang,'apps_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:28 }}>
           {lang === 'cs' ? `${live.length} aplikací k vyzkoušení · Android, Windows, macOS a web` : `${live.length} apps to try · Android, Windows, macOS and web`}
@@ -2263,7 +2372,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
 function AlbumCard({ album, lang, onPlay, onOpenAlbum, onFilter, selected, nowPlaying }) {
   const tracks = (window.TRACKS_DATA || []).filter(t => t.album === album.id && isPlayableTrack(t));
   return (
-    <article className={`album-card${selected ? ' album-selected' : ''}${nowPlaying ? ' album-playing' : ''}`}>
+    <article className={`album-card${selected ? ' album-selected' : ''}${nowPlaying ? ' album-playing' : ''}`} onPointerMove={moveSurfaceLight}>
       <button className="album-cover-button" onClick={e => tracks.length && (onOpenAlbum ? onOpenAlbum(album, e.currentTarget) : onPlay(tracks[0], tracks))}
         aria-label={`${tx(lang,'music_play_album')}: ${album.title}`}>
         <img src={albumArt(album)} alt="" width="1024" height="1024" loading="lazy" decoding="async" />
@@ -2371,7 +2480,7 @@ function MusicSection({ lang, onPlay, onToggle, onOpenAlbum, currentTrack, playi
 
   return (
     <section id="music" className="studio-section">
-      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+      <div className="sea-panel" style={{ maxWidth:1200, margin:'0 auto' }}>
         <div ref={ref} className={`fade-up${vis?' in-view':''}`}>
           <SectionLabel color="a2" num="01">{tx(lang,'music_title')}</SectionLabel>
           <p style={{ color:'var(--muted)', fontSize:16, marginBottom:32 }}>
@@ -3238,7 +3347,7 @@ function ContactSection({ lang }) {
   const socials = window.SOCIALS || [];
   return (
     <section id="contact" style={{ padding:'110px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:660, margin:'0 auto', textAlign:'center' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:660, margin:'0 auto', textAlign:'center' }}>
         <div style={{ textAlign:'left', paddingBottom:48, marginBottom:64, borderBottom:'1px solid var(--border)' }}>
           <h2 style={{ fontFamily:"'Syne',sans-serif", fontSize:28, marginBottom:18 }}>{tx(lang,'about_title')}</h2>
           <p style={{ fontSize:18, lineHeight:1.8, color:'var(--muted)' }}>{tx(lang,'about_text')}</p>
@@ -4120,7 +4229,7 @@ function NewsletterSection({ lang }) {
 
   return (
     <section style={{ padding:'80px 24px', background:'transparent' }}>
-      <div ref={ref} className={`panel-sheen fade-up${vis?' in-view':''}`} onPointerMove={moveSurfaceLight} style={{
+      <div ref={ref} className={`sea-panel panel-sheen fade-up${vis?' in-view':''}`} onPointerMove={moveSurfaceLight} style={{
         maxWidth:680, margin:'0 auto',
         padding:'44px 36px',
         border:'1px solid var(--border)',
@@ -4217,7 +4326,7 @@ function StatsSection({ lang }) {
 
   return (
     <section style={{ padding:'90px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
         <SubLabel>{tx(lang,'stats_title')}</SubLabel>
 
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:14, marginBottom:42 }}>
@@ -4296,7 +4405,7 @@ function ComparisonSection({ lang }) {
 
   return (
     <section style={{ padding:'90px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1000, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1000, margin:'0 auto' }}>
         <SectionLabel color="a2" num="03">{tx(lang,'compare_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:36 }}>
           {lang === 'cs' ? 'Porovnej dostupné aplikace' : 'Compare available apps'}
@@ -4745,6 +4854,23 @@ function App() {
   const [toast, setToast] = __useS_app(null);
   const [showQueue, setShowQueue] = __useS_app(false);
   const historyRef = __useR_app([]);
+  // 3D svět: o tom, jestli běží, se rozhoduje hned při prvním vykreslení, aby stránka neposkočila.
+  const [sea, setSea] = __useS_app(seaPossible);
+  const seaAnchorRef = __useR_app(null);
+  React.useLayoutEffect(() => {
+    document.documentElement.classList.toggle('sea3d', sea);
+    const a = seaAnchorRef.current; seaAnchorRef.current = null;
+    if (a) window.scrollBy({ top:a.el.getBoundingClientRect().top - a.top, behavior:'instant' });
+  }, [sea]);
+  __useE_app(() => { document.documentElement.classList.toggle('has-player', !!playerTrack); }, [!!playerTrack]);
+  // Selže-li 3D během prohlížení, let zmizí a čtenář zůstane u stejného oddílu.
+  const leaveSea = __useC_app(() => {
+    const above = id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.6;
+    const id = above('contact') ? 'contact' : above('apps') || above('ostrovy') ? 'apps' : above('music') ? 'music' : '';
+    const el = document.getElementById(id);
+    seaAnchorRef.current = el ? { el, top:above(id) ? el.getBoundingClientRect().top : 82 } : null;
+    setSea(false);
+  }, []);
 
   __useE_app(() => { try { localStorage.setItem('jw_shuffle', shuffle ? '1' : '0'); } catch {} }, [shuffle]);
   __useE_app(() => { try { localStorage.setItem('jw_repeat', repeat); } catch {} }, [repeat]);
@@ -5014,16 +5140,26 @@ function App() {
 
   return (
     <div style={{ minHeight:'100vh', paddingBottom: playerTrack ? 130 : 0, position:'relative', animation:'jwFade 0.25s ease' }}>
-      <BackgroundFX />
+      {sea ? <SeaWorld lang={lang} onFail={leaveSea} hold={!!(selectedApp || playerExpanded || showSearch || showShortcuts)} /> : <BackgroundFX />}
       <Nav lang={lang} setLang={setLang} mode={tw.mode || 'auto'} setMode={(v) => setTweak('mode', v)} />
       <main>
-        <Hero lang={lang} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
-        <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
-        <AppsSection lang={lang} onOpen={handleOpenAppModal} />
-        <ComparisonSection lang={lang} />
-        <StatsSection lang={lang} />
-        <NewsletterSection lang={lang} />
-        <ContactSection lang={lang} />
+        <Hero lang={lang} sea={sea} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
+        {/* data-stop = zastávky kamery 3D světa, bez něj jsou obaly prázdné a stránka vypadá jako dřív. */}
+        <div data-stop="hudba">
+          {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
+          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
+        </div>
+        {sea && <SeaFlight lang={lang} onOpen={handleOpenAppModal} />}
+        <div data-stop="vse">
+          <AppsSection lang={lang} onOpen={handleOpenAppModal} />
+          <ComparisonSection lang={lang} />
+          <StatsSection lang={lang} />
+          <NewsletterSection lang={lang} />
+        </div>
+        <div data-stop="kontakt">
+          {sea && <div id="majak" className="sea-window" data-sea />}
+          <ContactSection lang={lang} />
+        </div>
       </main>
       <Footer lang={lang} />
 

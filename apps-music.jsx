@@ -240,7 +240,7 @@ function AppsSection({ lang, onOpen }) {
 
   return (
     <section id="apps" className="studio-section">
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
         <SectionLabel color="a1" num="02">{tx(lang,'apps_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:28 }}>
           {lang === 'cs' ? `${live.length} aplikací k vyzkoušení · Android, Windows, macOS a web` : `${live.length} apps to try · Android, Windows, macOS and web`}
@@ -589,7 +589,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
 function AlbumCard({ album, lang, onPlay, onOpenAlbum, onFilter, selected, nowPlaying }) {
   const tracks = (window.TRACKS_DATA || []).filter(t => t.album === album.id && isPlayableTrack(t));
   return (
-    <article className={`album-card${selected ? ' album-selected' : ''}${nowPlaying ? ' album-playing' : ''}`}>
+    <article className={`album-card${selected ? ' album-selected' : ''}${nowPlaying ? ' album-playing' : ''}`} onPointerMove={moveSurfaceLight}>
       <button className="album-cover-button" onClick={e => tracks.length && (onOpenAlbum ? onOpenAlbum(album, e.currentTarget) : onPlay(tracks[0], tracks))}
         aria-label={`${tx(lang,'music_play_album')}: ${album.title}`}>
         <img src={albumArt(album)} alt="" width="1024" height="1024" loading="lazy" decoding="async" />
@@ -697,7 +697,7 @@ function MusicSection({ lang, onPlay, onToggle, onOpenAlbum, currentTrack, playi
 
   return (
     <section id="music" className="studio-section">
-      <div style={{ maxWidth:1200, margin:'0 auto' }}>
+      <div className="sea-panel" style={{ maxWidth:1200, margin:'0 auto' }}>
         <div ref={ref} className={`fade-up${vis?' in-view':''}`}>
           <SectionLabel color="a2" num="01">{tx(lang,'music_title')}</SectionLabel>
           <p style={{ color:'var(--muted)', fontSize:16, marginBottom:32 }}>

@@ -1,0 +1,144 @@
+// 3D svět celé stránky: kamera letí podle posouvání nad mořem od nápisu přes lodě a ostrovy k majáku.
+// Načítá se až po zobrazení stránky (viz SeaWorld v nav-hero.jsx). Plátno žije mimo React,
+// takže překreslení obsahu po načtení databáze svět nespustí znovu.
+import { THREE, U, beat, key, accent, makeWorld, setDay } from './svet.js';
+import { makePost, sparks, smoke } from './efekty.js';
+import { begin } from './modely.js';
+import * as O from './ostrovy.js';
+const { clamp, lerp, smoothstep } = THREE.MathUtils, UP = THREE.Object3D.DEFAULT_UP, tallQ = matchMedia('(max-aspect-ratio:19/20)'), root = document.documentElement;
+
+// Zastávky. id odpovídá data-stop v HTML; chybí-li na stránce, let ji vynechá.
+// at = střed, look = kam se kamera dívá, hw a hh = půlšířka a půlvýška záběru, az a el = směr a výška pohledu,
+// side = na které straně zůstane místo pro text, swing = o kolik se kamera pootočí při čtení dlouhého oddílu.
+const STOPS = [
+  { id:'uvod', make:O.napis, at:[0, 0, 0] },
+  { id:'hudba', make:O.lode, at:[0, 0, -64], look:[.2, 5, -65], hw:10.6, hh:6.6, az:5, el:4, side:1, swing:.36 },
+  { id:'bomberman', make:O.bomba, at:[9, 0, -128], look:[9, 2.6, -128], hw:9, hh:5.8, az:-22, el:15, side:-1, r:9.4, seed:11 },
+  { id:'skoda-racer', make:O.trat, at:[-9, 0, -192], look:[-9, 2.6, -192], hw:9.7, hh:5.6, az:19, el:15, side:1, r:10.2, seed:23 },
+  { id:'zivy-sesit', make:O.sesit, at:[9, 0, -256], look:[9, 5.6, -256], hw:8.2, hh:6.6, az:-15, el:5, side:-1, r:8.7, seed:37 },
+  { id:'rovnice-standardniho-modelu', make:O.higgs, at:[-9, 0, -320], look:[-9, 4.2, -320], hw:8.3, hh:5.4, az:14, el:17, side:1, r:7.2, seed:53 },
+  { id:'ostrov-v-oblacich', make:O.oblaka, at:[9, 0, -384], look:[9, 7.8, -384], hw:9, hh:8, az:-15, el:5, side:-1 },
+  { id:'paperlings', make:O.papir, at:[-9, 0, -448], look:[-9, 4.4, -448], hw:8.9, hh:5.8, az:13, el:9, side:1, r:9, seed:97 },
+  { id:'vse', all:1, swing:.62 },
+  { id:'kontakt', make:O.majak, at:[0, 0, -590], look:[0, 6.4, -590], hw:9, hh:8, az:-14, el:6, side:1, swing:.3, r:7.4, seed:71 },
+];
+// Stupně kvality; mp = nejvíc milionů bodů: 8,3 je plné 4K, 3,7 je 2K, 2,1 je Full HD.
+const LV = [{ dpr:2, mp:8.4, refl:.5, sh:4096, ms:4, bloom:1 }, { dpr:1.5, mp:5.2, refl:.5, sh:2048, ms:4, bloom:1 }, { dpr:1.25, mp:3.7, refl:.4, sh:2048, ms:2, bloom:1 }, { dpr:1, mp:2.1, refl:.34, sh:1024, ms:2, bloom:1 }, { dpr:.9, mp:1.3, refl:0, sh:1024, ms:2, bloom:1 }, { dpr:.8, mp:.9, refl:0, sh:512, ms:2, bloom:0 }];
+
+function create(fail) {
+  const cv = document.createElement('canvas'), test = new URLSearchParams(location.search).get('uvodtest'); cv.className = 'sea-canvas'; cv.setAttribute('aria-hidden', 'true');
+  const R = new THREE.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' }); if (!R.capabilities.isWebGL2) throw new Error('WebGL 2'); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.NoToneMapping;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog;
+  const S = STOPS.map((s, i) => Object.assign(s, { day:i, env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 };
+  const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
+  let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, lv = test ? clamp(+test, 0, 5) : matchMedia('(pointer:coarse)').matches ? 1 : 0, live = false, dead = false, paused = false, held = false, built = false, cover = 0;
+  let u = 0, t = 0, T = 0, last = 0, slow = 16, n = 0, tickN = 0, dirty = 1, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, drag = null, moved = 0, raf = 0, cur = '', nIsle = 0;
+
+  function build(s) {
+    if (!s.make || s.o) return; const t0 = performance.now(); begin(s.env[light > .5 ? 1 : 0] ||= W.envFor(s.day, light > .5 ? 1 : 0), s.mats); s.tone = light > .5 ? 1 : 0; s.root = new THREE.Group(); s.root.position.set(...s.at); s.o = s.make(s.root.position); s.root.add(s.o.g); s.root.updateMatrixWorld(true); scene.add(s.root);
+    if (s.r) (s.foam = W.isles[nIsle++]).set(s.at[0], s.at[2], s.r, s.seed); if (s === ships) s.o.covers(opt.albums || []); if (s === hero) s.o.intro = 0; s.ms = Math.round(performance.now() - t0);
+  }
+  // Odlesky v materiálech patří ke konkrétní obloze, při změně režimu se vymění.
+  const tone = (s, l) => { if (s.tone === l) return; s.tone = l; const e = s.env[l] ||= W.envFor(s.day, l); s.mats.forEach(m => { m.envMap = e.map; if (!m.userData.ownK) m.envMapIntensity = e.k; }); };
+
+  // Kde na stránce která zastávka začíná (a) a končí (b).
+  function measure() {
+    const vh = innerHeight, y = scrollY, at = V.map(s => { const r = document.querySelector(`[data-stop="${s.id}"]`).getBoundingClientRect(); return [r.top + y, r.height]; });
+    V.forEach((s, i) => { const [top, H] = at[i]; if (s === hero) { s.a = 0; s.b = vh * .04; } else if (s.swing) { s.a = top; s.b = Math.max(top + 1, top + H - vh); } else s.a = s.b = top + (H - vh) * (tall ? 1 : .5); });
+    const end = root.scrollHeight - vh, z = V.at(-1); if (z && z.swing) { z.b = Math.max(z.a + 1, end); }
+  }
+  const find = () => { const f = S.filter(s => document.querySelector(`[data-stop="${s.id}"]`)); if (f.length !== V.length || f.some((s, i) => s !== V[i])) V = f; };
+  function layout() {
+    if (!host) return; const q = LV[lv]; w = host.clientWidth || 1; h = host.clientHeight || 1; tall = tallQ.matches; const dpr = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.mp * 1e6 / (w * h))); cam.aspect = w / h; cam.fov = tall ? 46 : 42; R.setPixelRatio(dpr); R.setSize(w, h, false);
+    const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); post.resize(W2, H2, W2 * H2 > 5e6 ? Math.min(2, q.ms) : q.ms, q.bloom); W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
+    const L = new THREE.Object3D(), flip = new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), rad = Math.PI / 180, tv = Math.tan(cam.fov / 2 * rad), th = tv * cam.aspect, aim = (s, x, y, z) => { L.position.copy(s.pos); L.lookAt(x, y, z); s.q.copy(L.quaternion).multiply(flip); };
+    S.forEach(s => {
+      if (s === hero) { const el = (tall ? 7.6 : 3.4) * rad, d = Math.max(15.4 / (th * (tall ? .95 : .64)), 4.2 / (tv * .5)), y = tall ? 3 : 2.4; s.pv.set(0, y, 0); s.pos.set(0, y + Math.sin(el) * d, Math.cos(el) * d); aim(s, 0, y, 0); s.off = [0, tall ? .125 : .1]; s.dist = d; return; }
+      if (s.all) { s.pos.set(tall ? 26 : 38, tall ? 44 : 32, tall ? -520 : -508); s.pv.set(-3, 0, tall ? -372 : -392); aim(s, s.pv.x, 0, s.pv.z); s.off = [0, tall ? .16 : .1]; return; }
+      const d = Math.max(s.hw / (th * (tall ? .95 : .53)), s.hh / (tv * (tall ? .5 : .76))), el = (tall ? Math.min(s.el, 13) : s.el) * rad, az = s.az * rad;
+      s.pv.set(...s.look); s.pos.set(s.look[0] + Math.sin(az) * Math.cos(el) * d, s.look[1] + Math.sin(el) * d, s.look[2] + Math.cos(az) * Math.cos(el) * d); aim(s, ...s.look); s.off = tall ? [0, s.id === 'kontakt' ? .1 : .215] : [s.side * .21, 0];
+    });
+    if (hero.o) hero.o.g.scale.y = tall ? 1.45 : 1; if (ships.o) ships.o.g.userData.far = tall ? 90 : 46; ships.o?.dock(tall ? (hero.dist + 66) * th * .56 : clamp((hero.dist + 16) * th * .81, 19, 46), tall ? -66 : -16); measure(); dirty = 1;
+  }
+  const want = () => { const y = scrollY; for (let i = 0; i < V.length; i++) { const s = V[i]; s.goal = clamp((y - s.a) / (s.b - s.a || 1), 0, 1); } for (let i = V.length - 1; i >= 0; i--) if (y >= V[i].a || !i) { const s = V[i], x = V[i + 1]; if (!x || y <= s.b) return i; const e = clamp(((y - s.b) / (x.a - s.b) - .08) / .84, 0, 1); return i + e * e * e * (e * (e * 6 - 15) + 10); } return 0; };
+
+  let buf = null; function level() { // skutečná hudba z přehrávače; na mobilu analyzér není, proto jen klidný tep
+    const an = window.__jwAnalyser; if (an) { if (!buf || buf.length !== an.frequencyBinCount) buf = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 26; i++) s += buf[i]; return clamp(s / 25 / 255 * 1.25 - .18, 0, 1); }
+    const a = document.querySelector('audio'); return a && !a.paused ? .26 + .16 * Math.sin(t * 2.1) + .1 * Math.sin(t * 5.3) : 0;
+  }
+  const a3 = new THREE.Vector3(), eu = new THREE.Euler(), yq = new THREE.Quaternion(), pv = new THREE.Vector3(), foc = new THREE.Vector3();
+  function draw(raw) {
+    const goal = want(), dt = paused ? 0 : Math.min(raw, .05), f = paused ? 0 : 1; t += dt; T += dt; U.t.value = t; dirty = 0; u = test ? goal : u + (goal - u) * (1 - Math.exp(-raw * 3.6)); if (Math.abs(goal - u) < 1e-4) u = goal;
+    beat.value += (level() - beat.value) * .2; U.amp.value = .27 + beat.value * .95; const lg = isLight(); light += (lg - light) * (1 - Math.exp(-raw * 2.2)); if (Math.abs(lg - light) < .002 || test) light = lg; const en = light > .5 ? 1 : 0;
+    const i = clamp(Math.floor(u), 0, V.length - 2), k = clamp(u - i, 0, 1), A = V[i], B = V[i + 1], arc = Math.sin(k * Math.PI), e = V.findIndex(s => s.all), nearE = 1 - clamp(Math.abs(u - e), 0, 1); V.forEach(s => { s.p = test ? s.goal : s.p + (s.goal - s.p) * (1 - Math.exp(-raw * 3)); });
+    // Dlouhý přeskok přes několik zastávek jde horem, ne skrz ostrovy.
+    lift += (Math.min(36, Math.max(0, Math.abs(goal - u) - 1.1) * 11) - lift) * (1 - Math.exp(-raw * 5));
+    cam.position.lerpVectors(A.pos, B.pos, k); cam.position.y += arc * (B.all ? 24 : A.all ? 3 : 4.6) + lift; if (A.r) cam.position.x -= Math.sign(A.at[0]) * arc * 11; cam.quaternion.slerpQuaternions(A.q, B.q, k); pv.lerpVectors(A.pv, B.pv, k);
+    const ie = intro ? 1 - Math.pow(1 - clamp(T / 3.4, 0, 1), 3) : 1; if (ie < 1) { cam.position.y += (1 - ie) * 5; cam.position.z += (1 - ie) * 9; cam.quaternion.premultiply(yq.setFromAxisAngle(a3.set(1, 0, 0), -.09 * (1 - ie))); }
+    orbT *= drag ? 1 : Math.exp(-raw * 1.1); orb += (orbT - orb) * (1 - Math.exp(-raw * 7)); mx += (px - mx) * .05; my += (py - my) * .05; const sw = s => (s.swing || 0) * (s.p - .5) * (s.all ? 1 : s.p), yaw = (orb - mx * .09 * f + Math.sin(t * .17) * .022 * f) * (1 - nearE * .7) + lerp(sw(A), sw(B), k);
+    yq.setFromAxisAngle(UP, yaw); cam.position.sub(pv).applyQuaternion(yq).add(pv); cam.quaternion.premultiply(yq); const sk = V.reduce((m, s, j) => Math.max(m, Math.abs(j - u) < .5 && s.o?.shake || 0), 0) * f;
+    a3.set(Math.sin(t * 47) * sk * .22, (-my * .7 + Math.sin(t * .27) * .18) * f + Math.sin(t * 61) * sk * .22, 0).applyQuaternion(cam.quaternion); cam.position.add(a3); cam.position.y = Math.max(1.5, cam.position.y); cam.setViewOffset(w, h, -lerp(A.off[0], B.off[0], k) * w, lerp(A.off[1], B.off[1], k) * h, w, h); cam.updateMatrixWorld();
+    const near = V[clamp(Math.round(u), 0, V.length - 1)], all = nearE > .28, seen = (s, j) => all && !s.all && s !== hero && s !== ships ? true : Math.abs(j - u) < 1.3 || s === ships && u < 1.5;
+    V.forEach((s, j) => { if (!s.o) return; const v = seen(s, j); if (s.root.visible !== v) s.root.visible = v; if (v) tone(s, en); if (s.foam) s.foam.z = v ? s.r : .001; });
+    if (birds.o) tone(birds, en); const at = near.at || [cam.position.x, 0, cam.position.z]; foc.set(at[0], 2, at[2]); eu.setFromQuaternion(cam.quaternion, 'YXZ'); const day = s => s.day + (s.all ? s.p * .8 : 0);
+    setDay(lerp(day(A), day(B), k), light * light * (3 - 2 * light), foc, { yaw:eu.y * smoothstep(1 - nearE, .8, 1), low:tall ? lerp(.62, 1, clamp(u, 0, 1)) : 1, far:smoothstep(nearE, .05, .8) }); W.follow(cam);
+    ships.o?.sail(clamp(u / Math.max(1, V.indexOf(ships)), 0, 1), intro ? 1 - Math.pow(1 - clamp((T - 1) / 8, 0, 1), 2.4) : 1); V.forEach((s, j) => { if (s.o && s.root.visible && (Math.abs(j - u) < 1.05 || all || s === ships)) s.o.tick(t, dt); });
+    [[hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3])));
+    if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
+    if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t); } }
+    if (opt.labels && ships.o) { const on0 = u < .3 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
+    sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t);
+    if (near.id !== cur && Math.abs(goal - u) < .5) { cur = near.id; opt.onStop?.(cur); }
+  }
+
+  function kill(why) { if (dead) return; dead = true; live = false; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); host = null; cv.remove(); fail(why); try { R.dispose(); R.forceContextLoss(); } catch {} }
+  const busy = () => { if (tickN % 12 === 0) { cover = 0; document.querySelectorAll('.sea-panel').forEach(q => { const r = q.getBoundingClientRect(); cover += Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / innerHeight * Math.min(1, r.width / innerWidth); }); } return cover; };
+  const idle = () => paused && !dirty && !drag && Math.abs(orb) < .002 && Math.abs(isLight() - light) < .002 && Math.abs(want() - u) < 5e-4 && V.every(s => Math.abs(s.p - s.goal) < .002);
+  function frame(now) {
+    raf = 0; if (dead || !host || held || document.hidden) return; raf = requestAnimationFrame(frame); tickN++; const c = busy(), skip = c > .9 ? 3 : c > .55 ? 2 : 1; if (skip > 1 && tickN % skip) return; // za textem stačí méně snímků, šetří to baterii
+    const raw = Math.min((now - last) / 1000, .1); last = now; if (idle()) return; draw(raw);
+    if (!paused && built && skip === 1) { slow = slow * .94 + raw * 1000 * .06; if (++n > (slow > 45 ? 28 : 90) && slow > 24) { if (lv < LV.length - 1) { lv = Math.min(LV.length - 1, lv + (slow > 60 ? 2 : 1)); slow = 16; layout(); } else if (slow > 55) return kill('pomalé'); n = 0; } }
+  }
+  const wake = () => { if (!raf && !dead && live && host && !held && !document.hidden && !test) { last = performance.now(); n = 0; slow = 16; raf = requestAnimationFrame(frame); } };
+  const ro = new ResizeObserver(() => { if (!host) return; if (host.clientWidth !== w || host.clientHeight !== h) layout(); else measure(); dirty = 1; wake(); }); document.addEventListener('visibilitychange', wake); new MutationObserver(() => { dirty = 1; wake(); }).observe(root, { attributes:true, attributeFilter:['data-mode'] });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); kill('ztráta grafiky'); });
+
+  // Plátno leží pod stránkou, klepnutí a tažení proto chytají průhledné části označené data-sea.
+  const free = e => host && live && e.target.closest?.('[data-sea]') && !e.target.closest('a,button,.sea-card'), ray = new THREE.Raycaster(), v2 = new THREE.Vector2(); let hov = 0, hand = '';
+  const hitAt = e => { v2.set(e.clientX / w * 2 - 1, 1 - e.clientY / h * 2); ray.setFromCamera(v2, cam); const s = V.filter(s => s.o && s.root.visible && Math.abs(V.indexOf(s) - u) < .75 || s === ships && s.o && u < .5); return ray.intersectObjects(s.map(q => q.root), true).find(q => { let o = q.object; if (o.isPoints || o.isSprite || o.material?.isShaderMaterial) return false; while (o) { if (!o.visible) return false; o = o.parent; } return true; })?.object; };
+  const owner = o => { while (o.parent && o.parent !== scene) o = o.parent; return V.find(s => s.root === o); };
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; } if (drag && e.pointerId === drag.id) { drag.m = Math.max(drag.m, Math.hypot(e.clientX - drag.x, e.clientY - drag.y)); orbT = clamp(drag.o - (e.clientX - drag.x) / w * 2, -1, 1); dirty = 1; }
+    if (e.pointerType === 'mouse' && !drag && e.timeStamp - hov > 100) { hov = e.timeStamp; const c = free(e) ? hitAt(e) ? 'pointer' : 'grab' : ''; if (c !== hand) { hand = c; root.style.setProperty('--sea-cursor', c || 'auto'); } }
+  }, { passive:true });
+  addEventListener('pointerdown', e => { moved = 0; if (free(e)) drag = { id:e.pointerId, x:e.clientX, y:e.clientY, o:orb, m:0 }; }); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { if (drag) { moved = drag.m; drag = null; } });
+  addEventListener('click', e => { if (moved > 9 || !free(e)) return; const o = hitAt(e), s = o && owner(o); if (!s) return; if (!paused) s.o.tap(o); if (s === ships && o.userData.boat !== undefined) opt.onBoat?.(o.userData.boat); });
+
+  // Nejdřív se postaví to, co je vidět. Zbytek přibývá po jednom, aby se úvod nezasekával.
+  const pause = ms => new Promise(r => setTimeout(r, ms)); let working = false;
+  async function rest() {
+    if (working) return; working = true; built = false; const birdsUp = () => { if (birds.o) return; const l = light > .5 ? 1 : 0; begin(birds.env[l] = W.envFor(1, l), birds.mats); birds.tone = l; birds.o = O.ptaci(); scene.add(birds.o.g); };
+    while (intro && T < 4.4 && want() < .25 && !dead) await pause(120); if (dead) return; birdsUp();
+    for (let s; (s = V.filter(q => q.make && !q.o).sort((a, b) => Math.abs(V.indexOf(a) - want()) - Math.abs(V.indexOf(b) - want()))[0]);) { await new Promise(r => (window.requestIdleCallback || (f => setTimeout(f, 60)))(r, { timeout:want() > .25 ? 60 : 500 })); if (dead) return; build(s); try { await R.compileAsync(s.root, cam, scene); } catch {} dirty = 1; await pause(want() > .25 ? 20 : 160); }
+    built = true; working = false; n = 0; slow = 16;
+  }
+  const api = {
+    get live() { return live; }, get dead() { return dead; },
+    attach(el, o) { opt = o; if (dead) return; ro.disconnect(); host = el; host.prepend(cv); find(); ships.o?.covers(o.albums); ro.observe(host); const m = document.querySelector('main'); if (m) ro.observe(m); layout(); cur = ''; if (live && V.some(s => s.make && !s.o)) rest(); wake(); },
+    detach(el) { if (host === el) { ro.disconnect(); host = null; } },
+    pause(v) { paused = v; dirty = 1; wake(); }, hold(v) { held = v; dirty = 1; wake(); },
+    async start() {
+      const y = want(), first = V.filter(s => s.make).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y)).slice(0, 2); u = y; for (const s of first) build(s); if (!test && first.reduce((m, s) => m + s.ms, 0) < 140) for (const s of V) { await pause(0); if (dead) return; build(s); } layout(); try { await R.compileAsync(scene, cam); } catch {} if (dead) return;
+      intro = !paused && u < .2; if (intro) { T = 0; hero.o.intro = 1; } light = isLight(); if (test) { begin(birds.env[light] = W.envFor(1, light), birds.mats); birds.tone = light; birds.o = O.ptaci(); scene.add(birds.o.g); for (const s of V) build(s); built = true; intro = false; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
+      live = true; const keep = paused; paused = false; draw(.001); paused = keep; dirty = 1; wake(); rest();
+    },
+  };
+  if (test) { R.info.autoReset = false; window.__uvod = { S, R, cam, draw, api, get V() { return V; }, get u() { return u; }, step(k) { for (let i = 0; i < k; i++) { t += .04; T += .04; U.t.value = t; V.forEach((s, j) => s.o && Math.abs(j - want()) < 1.1 && s.o.tick(t, .04)); sparks.tick(.04); smoke.tick(.04); } }, set intro(v) { intro = v; hero.o.intro = +v; T = 0; }, hide(v) { V.forEach(s => { if (s.o) s.o.g.visible = !v; }); birds.o.g.visible = !v; if (v) { hero.o.foam.forEach(q => { q[2] = q[3] = -3; }); ships.o.foam.forEach(q => { q[2] = q[3] = -3; }); } } }; }
+  return api;
+}
+
+let one = null;
+export async function mount(host, opt) { // opt: { albums, labels, hero, onBoat, onStop, onLive, onFail, paused }
+  if (!one) { one = create(why => one.fail?.(why)); one.pause(!!opt.paused); one.fail = opt.onFail; one.attach(host, opt); one.ready = one.start(); } else { one.fail = opt.onFail; one.attach(host, opt); }
+  await one.ready; if (one.live) opt.onLive(); return one;
+}

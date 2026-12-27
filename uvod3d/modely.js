@@ -6,11 +6,11 @@ export const ease = k => k * k * (3 - 2 * k), V = (x, y, z) => new THREE.Vector3
 export const rand = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 // Materiály patří vždy k jednomu ostrovu, protože v nich je odraz jeho oblohy.
-let env = null, cache = new Map();
-export function begin(e) { env = e; cache = new Map(); }
+let env = null, cache = new Map(), list = [];
+export function begin(e, l) { env = e; cache = new Map(); list = l; }
 export function mat(o = {}, d = {}) {
   const own = Object.values(o).some(v => v?.isTexture), k = own ? '' : JSON.stringify([o, d]); if (own || !cache.has(k)) {
-    const { phys, ...r } = o, m = new THREE[phys ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ roughness:.85, metalness:0, envMap:env.map, envMapIntensity:env.k, ...r }); dress(m, d); if (own) return m; cache.set(k, m);
+    const { phys, ...r } = o, m = new THREE[phys ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ roughness:.85, metalness:0, envMap:env.map, envMapIntensity:env.k, ...r }); m.userData.ownK = 'envMapIntensity' in r; list.push(m); dress(m, d); if (own) return m; cache.set(k, m);
   } return cache.get(k);
 }
 export const matte = () => mat({ vertexColors:true, roughness:.92 }, { grain:.16 }), satin = () => mat({ vertexColors:true, roughness:.5 }), gloss = () => mat({ vertexColors:true, roughness:.2, metalness:.05 }, { rim:.6 }), flat = () => mat({ vertexColors:true, roughness:.8, flatShading:true });

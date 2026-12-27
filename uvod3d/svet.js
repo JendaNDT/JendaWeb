@@ -1,5 +1,5 @@
 // Denní doba, obloha, moře s odrazy a světla.
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from '/vendor/three-0.160.1.module.min.js';
 export { THREE };
 const c = h => new THREE.Color(h), { smoothstep } = THREE.MathUtils;
 
@@ -9,35 +9,51 @@ export const wave = (x, z) => U.amp.value * (Math.sin(x * .22 + U.t.value * .9) 
 // Tvar pobřeží: stejný v terénu i ve vodě, aby pěna seděla na břehu.
 export const shore = (a, s) => 1 + .06 * Math.sin(a * 3 + s) + .045 * Math.sin(a * 5 + s * 2.1) + .025 * Math.sin(a * 9 + s * 3.7);
 
-const DAY = [
-  { top:'#0a1f30', mid:'#6e3a50', hor:'#f06a22', deep:'#06303c', sun:'#ffb765', sunI:1, el:7, az:0, moon:0, star:0, aur:0, key:'#ffc48e', keyI:3.8, fill:'#ffe0c4', fillI:1.7, env:.9 },
-  { top:'#0b1c30', mid:'#83364f', hor:'#ff6a30', deep:'#062836', sun:'#ff8f48', sunI:1, el:3.4, az:4, moon:0, star:.05, aur:0, key:'#ffb488', keyI:3.6, fill:'#ffd8c8', fillI:1.6, env:.95 },
+// Dvě denní dráhy: tmavý režim letí od západu slunce přes noc k ránu a zpátky do soumraku, světlý zůstává celou dobu ve dne.
+const DAY = [[
+  { top:'#0a1f30', mid:'#6e3a50', hor:'#f06a22', deep:'#06303c', sun:'#ffb765', disc:'#ffc766', sunI:1, el:7, az:0, moon:0, star:0, aur:0, key:'#ffc48e', keyI:3.8, fill:'#ffe0c4', fillI:1.7, env:.9 },
+  { top:'#0b1c30', mid:'#83364f', hor:'#ff6a30', deep:'#062836', sun:'#ff8f48', disc:'#ffab58', sunI:1, el:3.4, az:4, moon:0, star:.05, aur:0, key:'#ffb488', keyI:3.6, fill:'#ffd8c8', fillI:1.6, env:.95 },
   { top:'#0a1230', mid:'#4a2f6c', hor:'#ea5468', deep:'#0a1f3c', sun:'#ff7350', sunI:.75, el:-.4, az:8, moon:0, star:.35, aur:0, key:'#ffd2bc', keyI:3.3, fill:'#d9d2ff', fillI:1.3, env:1.15 },
   { top:'#050b20', mid:'#1d2a5e', hor:'#7f4e9c', deep:'#081a3a', sun:'#ff7a5a', sunI:.08, el:-6, az:60, moon:.3, star:.8, aur:0, key:'#b9c6ff', keyI:2.7, fill:'#c4b4ff', fillI:1.1, env:1.25 },
   { top:'#030f14', mid:'#0a3032', hor:'#2f7d6a', deep:'#04262a', sun:'#ff7a5a', sunI:0, el:-14, az:120, moon:1, star:1, aur:1, key:'#c8ffe6', keyI:2.4, fill:'#a6dcd0', fillI:.9, env:1.35 },
   { top:'#040820', mid:'#10235a', hor:'#2f66b4', deep:'#061a3e', sun:'#ffb09a', sunI:0, el:-14, az:170, moon:.75, star:1, aur:.12, key:'#cfe0ff', keyI:2.6, fill:'#9fc0ff', fillI:1, env:1.35 },
   { top:'#1a2c64', mid:'#905c9c', hor:'#ff9a86', deep:'#123358', sun:'#ffb09a', sunI:.2, el:-3, az:180, moon:.08, star:.2, aur:0, key:'#ffc4a4', keyI:3.4, fill:'#ffc6dc', fillI:1.2, env:1.1 },
   { top:'#3a72b6', mid:'#a6bade', hor:'#ffcf9e', deep:'#13506e', sun:'#ffdba0', sunI:.8, el:9, az:180, moon:0, star:0, aur:0, key:'#ffdcb0', keyI:3.6, fill:'#d8e6ff', fillI:1.1, env:.85 },
-  { top:'#2f78bf', mid:'#86bfe4', hor:'#ffe3b8', deep:'#0f5a78', sun:'#ffe6b8', sunI:1, el:14, az:180, moon:0, star:0, aur:0, key:'#ffe8c8', keyI:3.6, fill:'#dcebff', fillI:1.1, env:.85 },
-].map(d => { for (const k of ['top', 'mid', 'hor', 'deep', 'sun', 'key', 'fill']) d[k] = c(d[k]); return d; });
-const P = { top:{ value:c('#000') }, mid:{ value:c('#000') }, hor:{ value:c('#000') }, deep:{ value:c('#000') }, sunC:{ value:c('#000') }, sunD:{ value:new THREE.Vector3() }, sunI:{ value:1 },
+  { top:'#2b5f9e', mid:'#7fa4cc', hor:'#ffd2a0', deep:'#0f4c68', sun:'#ffdba0', sunI:.9, el:12, az:180, moon:0, star:0, aur:0, key:'#ffe0b8', keyI:3.5, fill:'#d6e4ff', fillI:1.1, env:.85 },
+  { top:'#0c1a36', mid:'#6a3c62', hor:'#ff7c48', deep:'#082a3e', sun:'#ff9a58', disc:'#ffb45e', sunI:.9, el:3.4, az:14, moon:0, star:.3, aur:0, key:'#ffc09a', keyI:3.4, fill:'#dccfff', fillI:1.4, env:1.05 },
+], [
+  { top:'#2f7fc6', mid:'#92c6e8', hor:'#ffdba6', deep:'#0b6480', sun:'#ffe6b0', disc:'#fff4cc', sunI:.9, el:8.6, az:0, key:'#fff0d6', keyI:3.7, fill:'#f4ecff', fillI:2, env:.9 },
+  { top:'#2a78c2', mid:'#8cc4ea', hor:'#ffe6bc', deep:'#0d6e88', sun:'#fff0c8', disc:'#fff8dc', sunI:.95, el:12, az:5, key:'#fff4e0', keyI:3.8, fill:'#f0f0ff', fillI:1.9, env:.9 },
+  { top:'#2671be', mid:'#7dbbe8', hor:'#ecf2ea', deep:'#0e7390', sun:'#fff4d8', sunI:.7, el:26, az:20, key:'#fff6e6', keyI:3.7, fill:'#e6f0ff', fillI:1.5, env:.85 },
+  { top:'#1f6ab8', mid:'#74b6e8', hor:'#dff0f6', deep:'#0c7896', sun:'#fff8e6', sunI:.5, el:46, az:60, key:'#fff8ec', keyI:3.6, fill:'#dceaff', fillI:1.4, env:.8 },
+  { top:'#2070b4', mid:'#7cc4e4', hor:'#e2f6ee', deep:'#0a8094', sun:'#fff8e6', sunI:.45, el:52, az:110, key:'#fff8ec', keyI:3.5, fill:'#dcf2f0', fillI:1.4, env:.8 },
+  { top:'#2a6cb8', mid:'#86bce8', hor:'#f2eee4', deep:'#0c7090', sun:'#fff4d8', sunI:.5, el:40, az:150, key:'#fff4e0', keyI:3.5, fill:'#e0eaff', fillI:1.4, env:.85 },
+  { top:'#3474ba', mid:'#98c2e6', hor:'#ffe8c8', deep:'#0e6a88', sun:'#ffeccc', sunI:.7, el:26, az:175, key:'#ffeed2', keyI:3.6, fill:'#e2eaff', fillI:1.3, env:.85 },
+  { top:'#3a72b6', mid:'#a6c0e0', hor:'#ffdcae', deep:'#115f80', sun:'#ffe2ae', sunI:.8, el:14, az:180, key:'#ffe4bc', keyI:3.6, fill:'#dce8ff', fillI:1.2, env:.85 },
+  { top:'#2f78bf', mid:'#86bfe4', hor:'#ffe9c8', deep:'#0f6684', sun:'#ffeac0', sunI:.95, el:15, az:180, key:'#ffecd0', keyI:3.6, fill:'#dcebff', fillI:1.2, env:.85 },
+  { top:'#4a78b8', mid:'#c0b8d0', hor:'#ffcb92', deep:'#17597a', sun:'#ffd89a', disc:'#fff0c4', sunI:.95, el:8, az:14, key:'#ffe0b4', keyI:3.6, fill:'#ecdcff', fillI:1.7, env:.9 },
+]].map(p => p.map(d => { d = { moon:0, star:0, aur:0, ...d }; for (const k of ['top', 'mid', 'hor', 'deep', 'sun', 'key', 'fill']) d[k] = c(d[k]); d.disc = d.disc ? c(d.disc) : d.sun.clone().lerp(c('#ffe5aa'), .4); return d; }));
+const P = { top:{ value:c('#000') }, mid:{ value:c('#000') }, hor:{ value:c('#000') }, deep:{ value:c('#000') }, sunC:{ value:c('#000') }, disc:{ value:c('#000') }, sunD:{ value:new THREE.Vector3() }, sunI:{ value:1 },
   moonD:{ value:new THREE.Vector3(-.36, .27, -.9).normalize() }, moonI:{ value:0 }, star:{ value:0 }, aur:{ value:0 }, beat:{ value:0 }, far:{ value:1 }, nt:{ value:null }, wt:{ value:null }, env:{ value:0 } };
 export const beat = P.beat;
 export const key = new THREE.DirectionalLight(), accent = new THREE.PointLight('#fff', 0, 26, 1.6);
 const fill = new THREE.DirectionalLight(), fog = new THREE.Fog('#000', 80, 320), RIM = { value:c('#000') };
 key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .05; key.shadow.radius = 5;
-Object.assign(key.shadow.camera, { left:-15, right:15, top:15, bottom:-15, near:1, far:90 });
+Object.assign(key.shadow.camera, { left:-17, right:17, top:17, bottom:-17, near:1, far:90 });
 
-export function setDay(u, yaw, focus, low = 1) {
-  const i = Math.min(DAY.length - 2, Math.floor(u)), k = u - i, a = DAY[i], b = DAY[i + 1], n = q => a[q] + (b[q] - a[q]) * k;
-  for (const [q, s] of [['top', 'top'], ['mid', 'mid'], ['hor', 'hor'], ['deep', 'deep'], ['sunC', 'sun']]) P[q].value.lerpColors(a[s], b[s], k);
-  const e0 = n('el'), el = (e0 > 0 ? e0 * low : e0) * Math.PI / 180, az = n('az') * Math.PI / 180;
+// d = místo na denní dráze, light = 0 tmavý režim, 1 světlý; mezi nimi se plynule přechází.
+const ca = c('#000'), cb = c('#000'), lerp = THREE.MathUtils.lerp, { DEFAULT_UP } = THREE.Object3D;
+export const mood = { light:0 };
+export function setDay(d, light, focus, { yaw = 0, low = 1, far = 0 } = {}) {
+  const i = Math.max(0, Math.min(DAY[0].length - 2, Math.floor(d))), k = d - i, [[a, b], [e, f]] = DAY.map(p => [p[i], p[i + 1]]), n = q => lerp(lerp(a[q], b[q], k), lerp(e[q], f[q], k), light), mix = (o, q) => o.copy(ca.lerpColors(a[q], b[q], k)).lerp(cb.lerpColors(e[q], f[q], k), light);
+  for (const [q, s] of [['top', 'top'], ['mid', 'mid'], ['hor', 'hor'], ['deep', 'deep'], ['sunC', 'sun'], ['disc', 'disc']]) mix(P[q].value, s);
+  const e0 = n('el'), el = (e0 > 0 ? e0 * low : e0) * Math.PI / 180, az = n('az') * Math.PI / 180; mood.light = light;
   P.sunD.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); P.sunI.value = n('sunI'); P.moonI.value = n('moon'); P.star.value = n('star'); P.aur.value = n('aur');
   if (!focus) return;
   // Hlavní světlo jde šikmo z boku a zezadu: dává tvar i dlouhé stíny.
-  key.color.lerpColors(a.key, b.key, k); key.intensity = n('keyI'); key.position.set(-19, 24, -7).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(focus); key.target.position.copy(focus);
-  fill.color.lerpColors(a.fill, b.fill, k); fill.intensity = n('fillI'); fill.position.set(14, 16, 30).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(focus); fill.target.position.copy(focus);
-  const v = P.far.value = 1 + 2.4 * smoothstep(u, 7.05, 7.8); fog.near = 80 * v; fog.far = 320 * v; fog.color.copy(P.hor.value).lerp(P.mid.value, .3); RIM.value.copy(P.hor.value).multiplyScalar(.4);
+  mix(key.color, 'key'); key.intensity = n('keyI'); key.position.set(-19, 24, -7).applyAxisAngle(DEFAULT_UP, yaw).add(focus); key.target.position.copy(focus);
+  mix(fill.color, 'fill'); fill.intensity = n('fillI'); fill.position.set(14, 16, 30).applyAxisAngle(DEFAULT_UP, yaw).add(focus); fill.target.position.copy(focus);
+  const v = P.far.value = 1 + 2.4 * far; fog.near = 80 * v; fog.far = 320 * v; fog.color.copy(P.hor.value).lerp(P.mid.value, .3); RIM.value.copy(P.hor.value).multiplyScalar(.4);
 }
 
 // Dvě drobné textury spočítané při startu: šum pro mraky a terén, normály pro vlnky.
@@ -57,13 +73,13 @@ vec3 sky(vec3 d){float h=max(d.y,0.);vec3 k=mix(hor,mid,smoothstep(0.,.21,h));k=
 float s=max(dot(d,sunD),0.),m=max(dot(d,moonD),0.);k+=sunC*sunI*(.16*pow(s,6.)+(.3+beat*.5)*pow(s,70.));k+=vec3(.55,.9,.85)*moonI*(.1*pow(m,10.)+.35*pow(m,140.));return k;}`;
 const domeMat = () => new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, uniforms:{ ...P, t:U.t },
   vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 d;uniform float env;${SKY}
+  fragmentShader:`varying vec3 d;uniform float env;uniform vec3 disc;${SKY}
 float cl(vec2 q){float a=texture2D(nt,q*.11+t*.0011).r,b=texture2D(nt,q*.27-t*.0017).r,e=texture2D(nt,q*.8+t*.002).g;return a*.55+b*.3+e*.15;}
 void main(){vec3 v=normalize(d);float below=smoothstep(0.,-.12,v.y);v.y=abs(v.y);vec3 k=sky(v);
 vec2 q=v.xz/(v.y+.13)*vec2(.62,1.25);float n=cl(q),mask=smoothstep(.015,.09,v.y)*smoothstep(.95,.3,v.y);
 float de=smoothstep(.47,.72,n)*mask;vec3 L=sunI>.05?sunD:moonD;float lit=clamp((n-cl(q+normalize(L.xz+1e-4)*.16))*5.+.5,0.,1.);float to=pow(max(dot(v,L),0.),4.);
 vec3 cc=mix(mix(top,mid,.55),hor*1.15+sunC*sunI*.35,lit*.75+to*.25)+vec3(.5,.8,.75)*moonI*.12*lit;cc+=sunC*sunI*to*.5*(1.-de);
-float s=dot(v,sunD),m=dot(v,moonD);k+=mix(sunC,vec3(1.,.78,.4),.6)*3.4*smoothstep(.99735,.9977,s)*smoothstep(.03,.4,sunI)*smoothstep(-.001,.001,d.y);
+float s=dot(v,sunD),m=dot(v,moonD);k+=mix(disc,vec3(1.,.8,.45),.35)*3.4*smoothstep(.99735,.9977,s)*smoothstep(.03,.4,sunI)*smoothstep(-.001,.001,d.y);
 float mo=smoothstep(.99868,.9989,m)*moonI,cr=.72+.4*texture2D(nt,(v.xy-moonD.xy)*3.2+.3).r;k=mix(k,vec3(1.25,1.42,1.34)*cr,mo);
 if(star>.01){vec3 a=abs(v);vec2 sp=vec2(atan(v.z,v.x)*70.,v.y*88.),id=floor(sp),f=fract(sp)-.5;vec4 r=texture2D(nt,(id+.5)/256.);vec4 r2=texture2D(nt,(id.yx+17.5)/256.);f-=(vec2(r2.b,r.b)-.5)*.6;float on=step(.9,r.b),sz=.05+.09*r2.b;
 k+=star*on*smoothstep(sz,0.,length(f))*(.5+1.6*pow(r2.b,4.))*(.7+.3*sin(t*2.+r.b*900.))*smoothstep(.03,.2,v.y)*(1.-mo)*mix(vec3(.75,.85,1.2),vec3(1.2,1.,.8),r2.b);
@@ -79,13 +95,13 @@ export function makeWorld(R) {
   for (let i = 0; i <= ring; i++) { const r = 2.2 * (Math.pow(1.076, i) - 1); for (let j = 0; j < S; j++) { const a = j / S * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } }
   for (let i = 0; i < ring; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + (j + 1) % S; idx.push(a, b, a + S, b, b + S, a + S); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-  const isles = Array.from({ length:6 }, () => new THREE.Vector4(0, 9999, 1, 0)), boxes = Array.from({ length:7 }, () => new THREE.Vector4(0, 9999, 1, 1)), refM = new THREE.Matrix4();
+  const isles = Array.from({ length:7 }, () => new THREE.Vector4(0, 9999, 1, 0)), boxes = Array.from({ length:7 }, () => new THREE.Vector4(0, 9999, 1, 1)), refM = new THREE.Matrix4();
   const su = { ...P, t:U.t, amp:U.amp, isles:{ value:isles }, boxes:{ value:boxes }, refl:{ value:null }, refOn:{ value:0 }, refM:{ value:refM } };
   const sea = new THREE.Mesh(geo, new THREE.ShaderMaterial({ side:THREE.DoubleSide, uniforms:su,
     vertexShader:`uniform float t,amp;varying vec3 w;varying vec3 g;
 void main(){vec4 p=modelMatrix*vec4(position,1.);float a=p.x*.22+t*.9,b=p.z*.31-t*1.1+p.x*.1,e=(p.x+p.z)*.17+t*.6;float h=sin(a)+.6*sin(b)+.4*sin(e);
 p.y+=amp*h;g=vec3(amp*vec2(.22*cos(a)+.06*cos(b)+.068*cos(e),.186*cos(b)+.068*cos(e)),h);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-    fragmentShader:`uniform vec4 isles[6],boxes[7];uniform float amp,far,refOn;uniform sampler2D wt,refl;uniform mat4 refM;varying vec3 w;varying vec3 g;${SKY}
+    fragmentShader:`uniform vec4 isles[7],boxes[7];uniform float amp,far,refOn;uniform sampler2D wt,refl;uniform mat4 refM;varying vec3 w;varying vec3 g;${SKY}
 vec3 W(vec2 p){return texture2D(wt,p).xyz*2.-1.;}
 void main(){vec3 e=cameraPosition-w;float d=length(e);vec3 V=e/d;vec2 p=w.xz;
 vec3 a=W(p*vec2(.014,.031)+t*vec2(.006,.009)),b=W(p*vec2(.043,.076)+t*vec2(-.013,.011)),f=W(p*.163+t*vec2(.026,-.021)),q4=W(p*.41-t*vec2(.04,.05));
@@ -96,7 +112,7 @@ if(refOn>.5){vec4 rc=refM*vec4(w.x,0.,w.z,1.);vec2 uv=rc.xy/rc.w,o=vec2(N.x*.075
 for(int i=0;i<4;i++){float fi=float(i)-1.5;r+=texture2D(refl,clamp(uv+o*(1.+fi*.22)+vec2(0.,fi*.0045),.002,.998));}r*=.25;ref=ref*(1.-r.a)+r.rgb;}
 float crest=clamp(g.z*.28+a.z*.3+.35,0.,1.);vec3 body=mix(deep*.55,deep*1.5+vec3(0.,.035,.04),crest);body+=sunC*sunI*.09*crest*pow(max(dot(-V,sunD),0.),3.);
 float fo=0.,sh=0.,lace=texture2D(nt,p*.19+n*.05+t*.004).g*.6+texture2D(nt,p*.55-n*.03-t*.006).g*.4;
-for(int i=0;i<6;i++){vec2 c=p-isles[i].xy;float l=length(c);if(l<isles[i].z*1.7){float an=atan(c.y,c.x),s=isles[i].w,x=l-isles[i].z*(1.+.06*sin(an*3.+s)+.045*sin(an*5.+s*2.1)+.025*sin(an*9.+s*3.7));
+for(int i=0;i<7;i++){vec2 c=p-isles[i].xy;float l=length(c);if(l<isles[i].z*1.7){float an=atan(c.y,c.x),s=isles[i].w,x=l-isles[i].z*(1.+.06*sin(an*3.+s)+.045*sin(an*5.+s*2.1)+.025*sin(an*9.+s*3.7));
 sh=max(sh,smoothstep(5.,-.4,x));float ph=x*1.05+t*.55+lace*1.6,roll=pow(.5+.5*sin(ph),5.)*smoothstep(4.6,.6,x);float edge=smoothstep(.95,.05,abs(x-.15-.22*sin(t*.7+an*2.)));fo=max(fo,max(edge*1.25,roll*.85));}}
 for(int i=0;i<7;i++){vec2 c=abs(p-boxes[i].xy)-boxes[i].zw;float x=length(max(c,0.))+min(max(c.x,c.y),0.);if(x<2.4){fo=max(fo,smoothstep(1.,.0,abs(x-.1))*1.05+.5*smoothstep(2.4,.3,x)*pow(.5+.5*sin(x*3.4-t*1.6),3.));}}
 fo=smoothstep(.5,1.05,fo*(.1+lace*1.65));fo=max(fo,smoothstep(.74,.92,lace*.7+crest*.42)*.32*nr*step(.33,amp+beat));
@@ -115,7 +131,7 @@ gl_FragColor=vec4(col,1.);}` }));
   // Odlesky: pro každou zastávku malá mapa okolí její oblohy.
   const pm = new THREE.PMREMGenerator(R), es = new THREE.Scene(), ed = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 20), dm), cube = new THREE.WebGLCubeRenderTarget(128, { type:THREE.HalfFloatType, generateMipmaps:false }), cc = new THREE.CubeCamera(.1, 100, cube); es.add(ed);
   return { group:g, fog, isles, boxes, sea, dome,
-    envFor(u) { setDay(u); P.env.value = 1; const st = P.star.value; P.star.value = 0; cc.update(R, es); P.env.value = 0; P.star.value = st; return { map:pm.fromCubemap(cube.texture).texture, k:DAY[Math.round(u)].env }; },
+    envFor(u, l) { setDay(u, l); P.env.value = 1; const st = P.star.value; P.star.value = 0; cc.update(R, es); P.env.value = 0; P.star.value = st; return { map:pm.fromCubemap(cube.texture).texture, k:DAY[l][Math.round(u)].env }; },
     resize(w, h) { rt?.dispose(); rt = w ? new THREE.WebGLRenderTarget(w, h, { type:THREE.HalfFloatType }) : null; su.refl.value = rt?.texture || null; su.refOn.value = rt ? 1 : 0; },
     follow(cam) { dome.position.copy(cam.position); sea.position.set(cam.position.x, 0, cam.position.z); },
     reflect(scene, cam) {

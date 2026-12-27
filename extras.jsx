@@ -33,7 +33,7 @@ function NewsletterSection({ lang }) {
 
   return (
     <section style={{ padding:'80px 24px', background:'transparent' }}>
-      <div ref={ref} className={`panel-sheen fade-up${vis?' in-view':''}`} onPointerMove={moveSurfaceLight} style={{
+      <div ref={ref} className={`sea-panel panel-sheen fade-up${vis?' in-view':''}`} onPointerMove={moveSurfaceLight} style={{
         maxWidth:680, margin:'0 auto',
         padding:'44px 36px',
         border:'1px solid var(--border)',
@@ -130,7 +130,7 @@ function StatsSection({ lang }) {
 
   return (
     <section style={{ padding:'90px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
         <SubLabel>{tx(lang,'stats_title')}</SubLabel>
 
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:14, marginBottom:42 }}>
@@ -209,7 +209,7 @@ function ComparisonSection({ lang }) {
 
   return (
     <section style={{ padding:'90px 24px', background:'transparent' }}>
-      <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1000, margin:'0 auto' }}>
+      <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1000, margin:'0 auto' }}>
         <SectionLabel color="a2" num="03">{tx(lang,'compare_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:36 }}>
           {lang === 'cs' ? 'Porovnej dostupné aplikace' : 'Compare available apps'}
