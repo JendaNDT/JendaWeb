@@ -21,7 +21,7 @@ const render = (state = {}, lang = 'cs') => { preset = state; slot = 0; const no
 const names = nodes => Array.from(nodes.find(n => n.type === ctx.AppGrid && n.props.mode === 'live').props.items.map(a => a.name));
 const more = nodes => nodes.find(n => n.props.className === 'catalog-more');
 
-const live = window.APPS_DATA.filter(get('isLiveApp')), slugs = live.map(a => get('slugify')(a.name));
+const live = window.APPS_DATA.filter(get('isLiveApp')), slugs = live.map(a => get('appKey')(a));
 const categories = get('APP_CATEGORIES'), listed = Object.values(categories).flat();
 assert.equal(new Set(listed).size, listed.length, 'aplikace patří jen do jedné kategorie');
 for (const slug of slugs) assert(listed.includes(slug), slug + ' nemá kategorii v APP_CATEGORIES (shared.jsx)');
@@ -40,6 +40,17 @@ for (const [filter, sample] of [['games', 'Lost Signal'], ['browser', 'Ostrov v 
 }
 assert.equal(names(render({ 0:'browser' })).length, live.filter(a => ['PWA', 'Web'].includes(a.platform)).length);
 nodes = render({ 1:'android' }); assert.equal(names(nodes).length, live.filter(a => /Android/.test(a.platform + a.cs + a.en)).length, 'platformu jde dál najít hledáním'); assert(!more(nodes));
+
+// Přejmenování v administraci: aplikace se páruje podle čísla v databázi, takže filtr, pořadí, náhled
+// i starý odkaz zůstanou a nový název funguje taky.
+{
+  const keys = get('APP_KEYS'), key = get('appKey'), find = get('findApp'), before = live.filter(a => keys[a.id]).map(a => [a, a.name, key(a)]); assert(before.length >= 12);
+  assert.equal(new Set(Object.values(keys)).size, Object.keys(keys).length, 'klíče se neopakují'); for (const [a] of before) assert.equal(keys[a.id], get('slugify')(a.name), 'klíč patří k jiné aplikaci: ' + a.name);
+  const list = f => Array.from(render({ 0:f }).find(n => n.type === ctx.AppGrid && n.props.mode === 'live').props.items.map(a => a.id)), all = () => ['all', 'games', 'learning', 'tools', 'browser'].map(list), old = all(), visuals = get('APP_VISUALS');
+  before.forEach(([a], i) => { a.name = 'Úplně nový název ' + i; }); assert.deepEqual(all(), old, 'filtry a pořadí se přejmenováním nezměnily');
+  for (const [a, , k] of before) { assert.equal(key(a), k); assert.equal(find(live, k), a, 'starý odkaz'); assert.equal(find(live, get('slugify')(a.name)), a, 'nový odkaz'); assert.equal(find(live, String(a.id)), a); if (k !== 'skoda-racer') assert(visuals[key(a)], k); }
+  before.forEach(([a, name]) => { a.name = name; }); for (const [id, file] of [['relax', 'relax-v1'], ['celtic', 'celtic-code-v1']]) assert(get('albumCover')({ id, title:'Jiný název' }).includes(file), 'obal alba drží podle id');
+}
 
 // Removed from the website on 2026-12-27; the files stay in GitHub but are not deployed.
 for (const f of ['data.js', 'shared.jsx', 'apps-music.jsx', 'sw.js', 'vercel.json', 'index.html', 'sitemap.xml']) assert(!/fyzika.pastelkou/i.test(read(f)), f + ' stále zmiňuje Fyziku pastelkou');

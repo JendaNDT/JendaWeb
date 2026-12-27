@@ -1,3 +1,10 @@
+## 2026-12-27 — Přejmenování aplikace nic nerozbije (čeká na nasazení)
+
+- Ostrov, filtr, pořadí v katalogu, náhled i odkaz `#app=…` se párují podle čísla řádku v databázi (`APP_KEYS` a `appKey` v `shared.jsx`), ne podle názvu. Po přejmenování funguje starý i nový odkaz.
+- Obaly alb Relax a Celtic Code drží podle id alba, takže přežijí i přejmenování alba.
+- Nová vydaná aplikace potřebuje řádek v `APP_KEYS`, kategorii v `APP_CATEGORIES`, ostrov ve `SEA_ISLES` a model v `uvod3d/`. Testy hlídají, že seznamy souhlasí.
+- Ověřeno v Chromiu s přejmenovanými čtyřmi aplikacemi a jedním albem v testovacích datech. Databáze se neměnila.
+
 ## 2026-12-27 — Dopilovaný vzhled 3D světa (nasazeno)
 
 - **Nápis Jenda:** sytější přechod od zlaté po červenou, světlá zkosená hrana a tmavé boky, takže nesplývá s oblohou.

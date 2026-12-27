@@ -269,7 +269,7 @@ function App() {
       const apps = window.APPS_DATA || [];
       
       if (appMatch) {
-        const a = apps.find(x => String(x.id) === appMatch[1] || slugify(x.name) === appMatch[1]);
+        const a = findApp(apps, appMatch[1]);
         if (a) {
           setSelectedApp(a);
         } else {

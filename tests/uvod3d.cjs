@@ -17,6 +17,8 @@ const isles = [...nav.match(/const SEA_ISLES = \[([\s\S]*?)\n\];/)[1].matchAll(/
 assert.deepEqual(stops, ['uvod', 'hudba', 'vse', 'kontakt']); assert.deepEqual(built, isles, 'stejné pořadí na stránce a ve scéně'); assert(nav.includes('data-stop="uvod"')); for (const s of ['hudba', 'vse', 'kontakt']) assert(app.includes(`data-stop="${s}"`), s);
 // Každá vydaná aplikace má svůj ostrov. Seznam vydaných aplikací drží filtry katalogu (APP_CATEGORIES).
 const listed = [...read('shared.jsx').match(/const APP_CATEGORIES = \{([\s\S]*?)\n\};/)[1].matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]);
+const keyed = [...read('shared.jsx').match(/const APP_KEYS = \{([\s\S]*?)\n\};/)[1].matchAll(/(\d+):'([a-z0-9-]+)'/g)].map(m => m[2]);
+assert.deepEqual([...keyed].sort(), [...isles].sort(), 'každý ostrov drží na čísle aplikace v databázi, ne na názvu'); assert(!/slugify\(/.test(nav), 'let nepáruje podle názvu');
 // KeepMind v databázi není, je jen v záložním seznamu data.js, proto ostrov nemá.
 assert.deepEqual([...new Set(isles)].sort(), [...new Set(listed)].filter(s => s !== 'keepmind').sort(), 'aplikace bez ostrova nebo ostrov bez aplikace');
 

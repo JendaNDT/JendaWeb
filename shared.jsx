@@ -173,6 +173,17 @@ const appCopy = (app, lang) => {
   const parts = text.split(/\n\s*\n|\s+(?=(?:Verze|Version) \d)/).filter(Boolean);
   return { intro: parts[0] || '', details: parts.slice(1).join('\n\n') };
 };
+// Stálý klíč aplikace podle čísla řádku v databázi. Přejmenování v administraci ho nezmění, takže
+// ostrov, filtr, náhled i starý odkaz zůstanou. Novou vydanou aplikaci sem přidej; bez záznamu platí název.
+const APP_KEYS = {
+  24:'vandrak', 25:'nekourim', 26:'ballista', 27:'engitab', 28:'rt-asistent', 30:'georeminder', 31:'bomberman',
+  32:'rocker', 33:'lost-signal', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
+  37:'rovnice-standardniho-modelu', 38:'zivy-sesit',
+};
+const appKey = app => APP_KEYS[app.id] || slugify(app.name);
+// Odkaz #app=… najde aplikaci podle čísla, dnešního názvu i podle původního názvu.
+const findApp = (apps, ref) => apps.find(a => String(a.id) === ref) || apps.find(a => slugify(a.name) === ref) || apps.find(a => appKey(a) === ref);
+
 // The most downloaded releases lead the catalog; the rest follows the order set in admin.
 const featuredAppSlugs = ['bomberman', 'skoda-racer'];
 const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
@@ -185,7 +196,7 @@ const APP_CATEGORIES = {
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
 const appMatchesFilter = (app, filter) => filter === 'all' || (filter === 'browser' ? isBrowserApp(app)
-  : !!APP_CATEGORIES[filter]?.includes(slugify(app.name)));
+  : !!APP_CATEGORIES[filter]?.includes(appKey(app)));
 
 
 // ── Storage keys ────────────────────────────────────────────────────────
@@ -362,8 +373,9 @@ function albumCover(album) {
   const covers = {
     relax: '/artwork/relax-v1.png',
     'celtic-code': '/artwork/celtic-code-v1.png',
+    celtic: '/artwork/celtic-code-v1.png', // id v databázi, drží i po přejmenování alba
   };
-  return webImage(covers[slugify(album.title)] || '');
+  return webImage(covers[album.id] || covers[slugify(album.title)] || '');
 }
 
 // Procedural fallback for albums that have no artwork yet.

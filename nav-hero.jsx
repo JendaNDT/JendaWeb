@@ -377,7 +377,7 @@ const SEA_ISLES = [
 ];
 const seaIsles = () => {
   const apps = (window.APPS_DATA || []).filter(isLiveApp);
-  return SEA_ISLES.map(([slug, cs, en]) => ({ slug, cs, en, app:apps.find(a => slugify(a.name) === slug) })).filter(s => s.app);
+  return SEA_ISLES.map(([slug, cs, en]) => ({ slug, cs, en, app:apps.find(a => appKey(a) === slug) })).filter(s => s.app);
 };
 
 function SeaWorld({ lang, hold, onFail }) {

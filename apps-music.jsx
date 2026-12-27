@@ -120,7 +120,7 @@ function AppDownloads({ app, lang }) {
 }
 
 function AppCard({ app, lang, mode = 'live', onOpen }) {
-  const visual = mode === 'live' ? (APP_VISUALS[slugify(app.name)] || {
+  const visual = mode === 'live' ? (APP_VISUALS[appKey(app)] || {
     src: app.screenshots?.[0] || app.icon_url,
     kind: app.screenshots?.[0] ? 'phone' : 'icon',
     cs: app.name, en: app.name,
@@ -221,7 +221,7 @@ function AppsSection({ lang, onOpen }) {
     && appMatchesFilter(a, filter);
   const matchingLive = live.filter(matches);
   const matchingStudies = studies.filter(matches);
-  const featured = featuredAppSlugs.map(slug => matchingLive.find(a => slugify(a.name) === slug)).filter(Boolean);
+  const featured = featuredAppSlugs.map(slug => matchingLive.find(a => appKey(a) === slug)).filter(Boolean);
   const otherLive = matchingLive.filter(a => !featured.includes(a));
   const orderedLive = [...featured, ...otherLive];
   // The full catalog starts short; a filter or a search always shows every match.
@@ -298,7 +298,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
   const hasDownloadChoices = appDownloads(app).some(d => d.primary);
   const copy = appCopy(app, lang);
   const screenshots = [...(app.screenshots || [])];
-  const visual = APP_VISUALS[slugify(app.name)];
+  const visual = APP_VISUALS[appKey(app)];
   if (!screenshots.length && visual) screenshots.push(visual.src);
   const screenshotCaptions = screenshots.map(src => APP_SCREENSHOT_CAPTIONS[src]?.[lang] || '');
   const caseStudyUrl = window.CASE_STUDIES?.[app.id] || app.case_study_url;

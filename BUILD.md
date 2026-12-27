@@ -72,7 +72,8 @@ them into `site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; `
 
 Camera stops are the `STOPS` and `ISLES` in `let.js`; each `id` matches a `data-stop` attribute on the
 page. App islands are listed in the same order in `SEA_ISLES` in `nav-hero.jsx`. Every published app has
-its own island: a new app needs a model, a line in both lists and in `APP_CATEGORIES`. An app that is removed from the catalog is skipped
+its own island: a new app needs a model, a line in both lists and in `APP_CATEGORIES`, and its database
+row number in `APP_KEYS` (`shared.jsx`), so that renaming it in the admin does not break the pairing. An app that is removed from the catalog is skipped
 in the flight as well; `tests/uvod3d.cjs` checks that both lists agree with the catalog.
 
 The page first shows a still image (`uvod3d/*.webp`) with a text heading. Without WebGL or a graphics
