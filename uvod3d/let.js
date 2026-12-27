@@ -46,7 +46,7 @@ function create(fail) {
   const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 5;
   const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
   let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, lv = test ? clamp(+test, 0, 5) : matchMedia('(pointer:coarse)').matches ? 1 : 0, live = false, dead = false, paused = false, held = false, built = false, cover = 0;
-  let u = 0, t = 0, T = 0, last = 0, slow = 16, n = 0, tickN = 0, dirty = 1, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, drag = null, moved = 0, raf = 0, cur = '';
+  let u = 0, t = 0, T = 0, last = 0, slow = 16, n = 0, tickN = 0, dirty = 1, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, shown = '', drag = null, moved = 0, raf = 0, cur = '';
 
   function build(s) {
     if (!s.make || s.o) return; const t0 = performance.now(); begin(s.env[light > .5 ? 1 : 0] ||= W.envFor(s.day, light > .5 ? 1 : 0), s.mats); s.tone = light > .5 ? 1 : 0; s.root = new THREE.Group(); s.root.position.set(...s.at); s.o = s.make(s.root.position); s.root.add(s.o.g); s.root.updateMatrixWorld(true); scene.add(s.root);
@@ -82,7 +82,7 @@ function create(fail) {
   }
   const a3 = new THREE.Vector3(), eu = new THREE.Euler(), yq = new THREE.Quaternion(), pv = new THREE.Vector3(), foc = new THREE.Vector3();
   function draw(raw) {
-    const goal = want(), dt = paused ? 0 : Math.min(raw, .05), f = paused ? 0 : 1; t += dt; T += dt; U.t.value = t; dirty = 0; u = test ? goal : u + (goal - u) * (1 - Math.exp(-raw * 3.6)); if (Math.abs(goal - u) < 1e-4) u = goal;
+    const goal = want(), dt = paused ? 0 : Math.min(raw, .05), f = paused ? 0 : 1; t += dt; T += dt; U.t.value = t; dirty = 0; u = test ? goal : u + (goal - u) * (1 - Math.exp(-raw * 4.6)); if (Math.abs(goal - u) < 1e-4) u = goal;
     beat.value += (level() - beat.value) * .2; U.amp.value = .27 + beat.value * .95; const lg = isLight(); light += (lg - light) * (1 - Math.exp(-raw * 2.2)); if (Math.abs(lg - light) < .002 || test) light = lg; const en = light > .5 ? 1 : 0;
     const i = clamp(Math.floor(u), 0, V.length - 2), k = clamp(u - i, 0, 1), A = V[i], B = V[i + 1], arc = Math.sin(k * Math.PI), e = V.findIndex(s => s.all), nearE = 1 - clamp(Math.abs(u - e), 0, 1); V.forEach(s => { s.p = test ? s.goal : s.p + (s.goal - s.p) * (1 - Math.exp(-raw * 3)); });
     // Dlouhý přeskok přes několik zastávek jde horem, ne skrz ostrovy.
@@ -100,8 +100,9 @@ function create(fail) {
     [[hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3])));
     if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
     if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t, dt); } }
+    const out = clamp(u, 0, 1).toFixed(2); if (out !== shown) root.style.setProperty('--sea-u', shown = out); // texty úvodu zmizí dřív, než kamera dopluje k lodím
     if (birds.pod) { birds.air.near(cam.position.z); birds.air.tick(t); birds.pod.tick(t, dt); if ((leap -= dt) < 0 && !birds.pod.busy()) { leap = 7 + Math.random() * 7; jump(); } }
-    if (opt.labels && ships.o) { const on0 = u < .3 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
+    if (opt.labels && ships.o) { const on0 = u < .14 && live, top = on0 ? opt.hero.getBoundingClientRect().top : 0; ships.o.boats.forEach((b, j) => { const lb = opt.labels[j]; if (!lb) return; const on = on0 && b.on && (!intro || T > 5 + j); if (on) { b.o.getWorldPosition(a3); a3.y = tall ? 11.4 : -.5; a3.z += 1.5; a3.project(cam); lb.style.transform = `translate(-50%,${tall ? '-100%' : '0'}) translate(${((a3.x + 1) / 2 * w).toFixed(1)}px,${((1 - a3.y) / 2 * h - top).toFixed(1)}px)`; } lb.classList.toggle('is-on', !!on); }); }
     sparks.tick(dt); smoke.tick(dt); W.reflect(scene, cam); R.shadowMap.needsUpdate = true; post.render(scene, cam, t, shine);
     if (near.id !== cur && Math.abs(goal - u) < .5) { cur = near.id; opt.onStop?.(cur); }
   }

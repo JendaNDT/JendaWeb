@@ -228,7 +228,7 @@ function Nav({ lang, setLang, mode, setMode }) {
       setScrolled(window.scrollY > 50);
       const edge = window.innerWidth <= 640 ? 100 : 66;
       setClear(document.documentElement.classList.contains('sea-live') && ![...document.querySelectorAll('.sea-panel,.sea-card,footer')].some(el => {
-        const r = el.getBoundingClientRect(); return r.top < edge && r.bottom > 0;
+        const r = el.getBoundingClientRect(); return r.top < edge && r.bottom > 0 && (!el.matches('.sea-card') || +getComputedStyle(el).opacity > 0.25); // karta, která se už rozplynula, se nepočítá
       }));
       const y = window.scrollY + window.innerHeight * 0.35;
       let cur = 'hero';

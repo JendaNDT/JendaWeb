@@ -1,4 +1,11 @@
-## 2026-12-27 — Racci a delfíni z Blenderu (čeká na nasazení)
+## 2026-12-27 — Rychlejší posouvání mezi ostrovy (čeká na nasazení)
+
+- Na ostrov připadá nejvýš 500 px stránky místo jedné a půl obrazovky (`--isle` v `index.html`). Kolečkem po 100 px je to 5 cvaknutí na ostrov (dřív 16 na Full HD a 21 na 2K), celý let 77 místo 231. Kratší jsou i mezery mezi tabulemi pod letem. Na mobilu je ostrov po 86 % obrazovky místo 146 %.
+- Karty sousedních ostrovů se střídají prolnutím, texty úvodu zmizí cestou k lodím. Odkaz na ostrov zastaví přesně u jeho zastávky. Katalog se objeví až za posledním ostrovem.
+- Rychlost kolečka se nijak nepřepisuje, jen je kratší stránka, takže se posouvání chová přirozeně i na touchpadu.
+- Ověřeno v Chromiu: 1366 × 768, 1600 × 900, 1920 × 1080, 2560 × 1440, mobil na výšku i na šířku. Prolínání karet umí jen novější prohlížeče, jinde karty normálně odjedou.
+
+## 2026-12-27 — Racci a delfíni z Blenderu (nasazeno)
 
 - **Racci:** trup s hlavou, okem a žlutým zobákem, šedý hřbet, lomená křídla s letkami a černými špičkami, vějířový ocas. Křídla se plynule ohýbají v rameni i v zápěstí, racek většinou plachtí a občas několikrát mávne, v zatáčce se nakloní.
 - **Delfíni:** hladké tělo se zobcem, linií úst, okem, hřbetní, prsními a ocasní ploutví, tmavý hřbet a světlé břicho. Ve skoku se prohnou po oblouku a ocas dokmitá.

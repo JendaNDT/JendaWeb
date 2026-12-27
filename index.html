@@ -578,6 +578,7 @@
     .sea-name { position:absolute; top:40%; left:50%; margin:0; transform:translate(-50%,-50%); font:800 min(12.4vw,32svh)/.9 'Syne',sans-serif; letter-spacing:-.02em; background:linear-gradient(#fff6dc 25%,#ff8a1c 72%,#e23a06); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; pointer-events:none; transition:opacity .55s ease,transform .7s ease-in; }
     .sea-live .sea-name { opacity:0; transform:translate(-50%,-10%); }
     .sea-copy { position:relative; z-index:1; width:min(42em,100%); padding:2.2em 1.5em calc(9svh + .3em); text-align:center; pointer-events:none; }
+    .sea-live .sea-copy { opacity:calc(1 - (var(--sea-u,0) - .2) * 2.4); }
     .sea-copy::before { content:''; position:absolute; z-index:-1; inset:-12% -14% 0; background:radial-gradient(closest-side,rgba(5,15,25,.74) 25%,rgba(5,15,25,0)); }
     html[data-mode="light"] .sea-copy::before { background:radial-gradient(closest-side,rgba(3,44,66,.66) 25%,rgba(3,44,66,0)); }
     .sea-copy a, .sea-copy button { pointer-events:auto; }
@@ -599,8 +600,11 @@
     .sea-boat:hover { background:#f97316; color:#190b02; }
 
     /* Ostrovy: karta u kraje, zbytek obrazovky patří scéně. */
-    .sea-isle { align-items:center; padding:90px max(20px,5vw) 70px; margin-bottom:46svh; }
-    #ostrovy .sea-isle:last-child { margin-bottom:0; }
+    /* --isle = kolik stránky patří jednomu ostrovu. Kolečko posune o 100 px bez ohledu na monitor, proto pevný strop:
+       asi pět cvaknutí na ostrov. Karty sousedů se do obrazovky vejdou taky, takže se při posouvání střídají prolnutím. */
+    :root { --isle:clamp(330px,52svh,500px); }
+    .sea-isle { height:var(--isle); min-height:0; align-items:center; padding:0 max(20px,5vw); }
+    #ostrovy { margin-bottom:calc((100svh - var(--isle)) / 2 + 3svh); } /* katalog se objeví až za posledním ostrovem */
     .sea-isle.is-right { justify-content:flex-end; }
     .sea-card { width:min(27em,40vw); padding:1.6em; border-radius:1.5em; color:var(--text); background:linear-gradient(155deg,color-mix(in srgb,var(--app,var(--a1)) 20%,color-mix(in srgb,var(--bg) 90%,transparent)),color-mix(in srgb,var(--bg) 88%,transparent) 58%); border:1px solid color-mix(in srgb,var(--text) 13%,transparent); border-top-color:color-mix(in srgb,var(--app,var(--a1)) 60%,color-mix(in srgb,var(--text) 20%,transparent)); box-shadow:0 1.5em 3.6em rgba(2,6,12,.34),inset 0 1px 0 rgba(255,255,255,.1); cursor:auto; touch-action:auto; }
     .sea-card h2 { font:800 1.55em/1.12 'Syne',sans-serif; letter-spacing:-.03em; text-wrap:balance; overflow-wrap:break-word; }
@@ -617,7 +621,7 @@
     .sea-btn { display:inline-flex; align-items:center; gap:.45em; min-height:44px; padding:.65em 1.3em; border-radius:99px; border:1px solid; font-weight:600; font-size:1em; transition:transform .25s ease,filter .25s ease; }
     .sea-btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
     .sea-links a:not(.sea-btn) { display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-decoration:underline; text-decoration-color:var(--a1); text-underline-offset:.35em; }
-    .sea-window { height:88svh; }
+    .sea-window { height:min(70svh,680px); }
     html:not(.sea-live) .sea-hint { display:none; }
 
     /* Zastávky a vypnutí pohybu. */
@@ -635,7 +639,7 @@
 
     /* Katalog, statistiky a kontakt jako tabule nad mořem. */
     .sea3d .studio-section::before { display:none; }
-    .sea3d main section:not([data-sea]) { padding:0 max(16px,3vw) !important; margin-bottom:24svh; }
+    .sea3d main section:not([data-sea]) { padding:0 max(16px,3vw) !important; margin-bottom:clamp(70px,13svh,150px); }
     @media (min-width:901px) { .sea3d main section:not([data-sea]) { padding:0 max(58px,3vw) !important; } }
     .sea3d .sea-panel { padding:clamp(22px,3.4vw,54px) !important; border-radius:28px; border:1px solid color-mix(in srgb,var(--text) 10%,transparent); background:color-mix(in srgb,var(--bg) 88%,transparent); box-shadow:0 34px 90px rgba(2,6,12,.34),inset 0 1px 0 rgba(255,255,255,.09); }
     .sea3d .studio-section > .sea-panel { max-width:1290px !important; }
@@ -656,8 +660,8 @@
     @supports (animation-timeline:view()) {
       @media (prefers-reduced-motion:no-preference) {
         @keyframes sea-rise { from { opacity:.25; transform:perspective(1100px) rotateX(-20deg) translateY(56px); } to { opacity:1; transform:none; } }
-        @keyframes sea-card { 0% { opacity:0; transform:translateY(70px) scale(.96); } 22%, 78% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-60px) scale(.97); } }
-        .sea-live .sea-card { animation:sea-card linear both; animation-timeline:view(); animation-range:cover 12% cover 88%; }
+        @keyframes sea-card { 0% { opacity:0; transform:translateY(46px) scale(.96); pointer-events:none; } 24%, 76% { opacity:1; transform:none; pointer-events:auto; } 100% { opacity:0; transform:translateY(-46px) scale(.97); pointer-events:none; } }
+        .sea-live .sea-card { animation:sea-card linear both; animation-timeline:view(); animation-range:cover 27% cover 73%; }
         .sea3d .app-slot, .sea3d .album-card { animation:sea-rise linear both; animation-timeline:view(); animation-range:entry 0% entry 62%; transform-origin:50% 100%; }
       }
     }
@@ -667,15 +671,17 @@
       .sea-copy { padding-bottom:calc(6svh + .4em); }
       .sea-hero::after { height:7svh; }
       .sea-stats { gap:.2em 1.15em; }
-      .sea-isle, .sea-isle.is-right { align-items:flex-end; justify-content:center; padding:110px 14px 24px; }
+      :root { --isle:86svh; }
+      .sea-isle, .sea-isle.is-right { align-items:flex-end; justify-content:center; padding:0 14px 24px; }
+      #ostrovy { margin-bottom:8svh; }
       .sea-card { width:min(34em,100%); padding:1.15em 1.15em 1.25em; }
       .sea-card h2, .sea-card .sea-app h2 { font-size:1.3em; }
       .sea-card p { margin-top:.6em; }
       .sea-intro { -webkit-line-clamp:3; }
       .sea-links { margin-top:.85em; }
       .has-player .sea-isle { padding-bottom:98px; }
-      .sea-window { height:92svh; }
-      .sea-live .sea-card { animation-range:cover 4% cover 96% !important; }
+      .sea-window { height:84svh; }
+      .sea-live .sea-card { animation-range:cover 5% cover 86% !important; }
       .sea-app > div { min-width:0; }
     }
     @media (max-aspect-ratio:19/20) and (max-height:620px) {
@@ -699,7 +705,7 @@
       .sea-desc { font-size:1em; max-width:40em; }
       .sea-actions { margin-top:.6em; }
       .sea-hero::after { height:5svh; }
-      .sea-isle { padding:74px 20px 14px; }
+      .sea-isle { padding:30px 20px 0; }
       .sea-card { width:46vw; padding:1em 1.2em; }
       .sea-intro { -webkit-line-clamp:2; }
     }
@@ -715,7 +721,7 @@
       .site-nav:not(.is-scrolled) { background:transparent !important; backdrop-filter:none !important; }
       .sea3d .site-nav.is-clear, .sea3d .site-nav.is-scrolled.is-clear { background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 62%,transparent) 62%,transparent) !important; }
       .sea-hero::before { height:150px; background:linear-gradient(color-mix(in srgb,var(--bg) 90%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 62%,transparent); }
-      .sea3d main section:not([data-sea]) { padding:0 8px !important; margin-bottom:20svh; }
+      .sea3d main section:not([data-sea]) { padding:0 8px !important; margin-bottom:14svh; }
       .sea3d .sea-panel { padding:24px 14px !important; border-radius:22px; background:color-mix(in srgb,var(--bg) 90%,transparent); }
     }
     .albums-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; margin-bottom:46px; }
@@ -1121,6 +1127,8 @@
       font-size: 12px; font-weight: 600;
       color: var(--text);
     }
+    #hudba.sea-isle, #ostrovy, #ostrovy .sea-isle { scroll-margin-top:calc((100svh - var(--isle)) / 2); }
+    @media (max-aspect-ratio:19/20) { #hudba.sea-isle, #ostrovy, #ostrovy .sea-isle { scroll-margin-top:calc(100svh - var(--isle)); } }
   </style>
 </head>
 <body>
@@ -1175,8 +1183,8 @@
     }
   </script>
   <!-- site-runtime:start -->
-  <meta name="jw-release" content="jw-v109-4b7d0638a863a3d8">
-  <meta name="jw-uvod3d" content="/site-assets/uvod3d.b9960ab3b37e045b.js">
+  <meta name="jw-release" content="jw-v109-6ffeec8c49e60516">
+  <meta name="jw-uvod3d" content="/site-assets/uvod3d.70f161909ce1381d.js">
   <script>
 // Small startup guard, embedded into HTML by build_site.cjs (no extra request).
 (() => {
@@ -1223,7 +1231,7 @@
 </script>
   <script src="/site-assets/data.517b8ccb38805af7.js" data-jw-required defer></script>
   <script src="/site-assets/supabase-data.82f7719c7bd5efd2.js" data-jw-required defer></script>
-  <script src="/site-assets/app.aecba1a2082a8dd4.js" data-jw-required defer></script>
+  <script src="/site-assets/app.6cac511676f9e846.js" data-jw-required defer></script>
   <!-- site-runtime:end -->
 </body>
 </html>
