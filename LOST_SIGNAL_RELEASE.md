@@ -1,5 +1,16 @@
 # Lost Signal web preview
 
+> **Dočasně mimo web (27. 12. 2026).** Hra ještě není hotová, autor ji chtěl z webu zatím odebrat.
+> Soubory jsou v repozitáři a záznam 33 v databázi, nic se nesmazalo. Návrat na web:
+>
+> 1. V `data.js` smazat 33 z `window.HIDDEN_APPS`.
+> 2. V `.vercelignore` smazat řádek `/lost-signal/`, v `sitemap.xml` vrátit adresu hry.
+> 3. V `shared.jsx` vrátit `33:'lost-signal'` do `APP_KEYS` a `'lost-signal'` do `APP_CATEGORIES.games`.
+> 4. Funkci `ovladac` z `uvod3d/odlozeny-lost-signal.js` vrátit do `ostrovy2.js`, přidat řádek do `ISLES` v
+>    `let.js` (`{ id:'lost-signal', make:Q.ovladac, day:3.65, up:3.6, hw:9, hh:6.4, az:15, el:21, r:9.2, seed:149 }`)
+>    a do `SEA_ISLES` v `nav-hero.jsx` (`['lost-signal', 'Klepni a chyť ztracený signál.', 'Tap to catch the lost signal.']`).
+> 5. `node build_site.cjs` a testy.
+
 Public entry: `/lost-signal/`. Versioned assets: `/lost-signal/releases/0.3.0-web.1/`.
 The game is exported with Godot 4.7.1 Compatibility, single threaded, from the current
 Lost Signal preview.9 source plus touch/browser integration. All 37 campaign missions,

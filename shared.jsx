@@ -177,21 +177,21 @@ const appCopy = (app, lang) => {
 // ostrov, filtr, náhled i starý odkaz zůstanou. Novou vydanou aplikaci sem přidej; bez záznamu platí název.
 const APP_KEYS = {
   24:'vandrak', 25:'nekourim', 26:'ballista', 27:'engitab', 28:'rt-asistent', 30:'georeminder', 31:'bomberman',
-  32:'rocker', 33:'lost-signal', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
+  32:'rocker', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
   37:'rovnice-standardniho-modelu', 38:'zivy-sesit', 39:'shadowling',
 };
 const appKey = app => APP_KEYS[app.id] || slugify(app.name);
 // Odkaz #app=… najde aplikaci podle čísla, dnešního názvu i podle původního názvu.
 const findApp = (apps, ref) => apps.find(a => String(a.id) === ref) || apps.find(a => slugify(a.name) === ref) || apps.find(a => appKey(a) === ref);
 
-// The most downloaded releases lead the catalog; the rest follows the order set in admin.
-const featuredAppSlugs = ['bomberman', 'skoda-racer'];
+// První v katalogu, pak pořadí z administrace, na úplný konec lastAppSlugs. Stejně začíná a končí i let (SEA_ISLES).
+const featuredAppSlugs = ['zivy-sesit', 'shadowling', 'bomberman', 'skoda-racer'], lastAppSlugs = ['rocker'];
 const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
 const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
-  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings'],
   learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };

@@ -726,21 +726,21 @@ const appCopy = (app, lang) => {
 // ostrov, filtr, náhled i starý odkaz zůstanou. Novou vydanou aplikaci sem přidej; bez záznamu platí název.
 const APP_KEYS = {
   24:'vandrak', 25:'nekourim', 26:'ballista', 27:'engitab', 28:'rt-asistent', 30:'georeminder', 31:'bomberman',
-  32:'rocker', 33:'lost-signal', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
+  32:'rocker', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
   37:'rovnice-standardniho-modelu', 38:'zivy-sesit', 39:'shadowling',
 };
 const appKey = app => APP_KEYS[app.id] || slugify(app.name);
 // Odkaz #app=… najde aplikaci podle čísla, dnešního názvu i podle původního názvu.
 const findApp = (apps, ref) => apps.find(a => String(a.id) === ref) || apps.find(a => slugify(a.name) === ref) || apps.find(a => appKey(a) === ref);
 
-// The most downloaded releases lead the catalog; the rest follows the order set in admin.
-const featuredAppSlugs = ['bomberman', 'skoda-racer'];
+// První v katalogu, pak pořadí z administrace, na úplný konec lastAppSlugs. Stejně začíná a končí i let (SEA_ISLES).
+const featuredAppSlugs = ['zivy-sesit', 'shadowling', 'bomberman', 'skoda-racer'], lastAppSlugs = ['rocker'];
 const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
 const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
-  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings'],
   learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
@@ -1505,8 +1505,8 @@ function Nav({ lang, setLang, mode, setMode }) {
   };
 
   __useEffect_nh(() => {
-    // POZOR: pořadí musí odpovídat pořadí sekcí na stránce shora dolů (od jw-v40: Hudba → Aplikace → Kontakt)
-    const ids = ['music', 'apps', 'contact'];
+    // POZOR: pořadí musí odpovídat pořadí sekcí na stránce shora dolů (Aplikace → Hudba → Kontakt)
+    const ids = ['apps', 'music', 'contact'];
     const fn = () => {
       setScrolled(window.scrollY > 50);
       const edge = window.innerWidth <= 640 ? 100 : 66;
@@ -1521,7 +1521,7 @@ function Nav({ lang, setLang, mode, setMode }) {
       }
       // Let nad ostrovy patří k aplikacím, i když je jejich katalog až pod ním.
       const isles = document.getElementById('ostrovy');
-      if (cur === 'music' && isles && isles.offsetTop <= y) cur = 'apps';
+      if (cur === 'hero' && isles && isles.offsetTop <= y) cur = 'apps';
       const lighthouse = document.getElementById('majak');
       if (lighthouse && lighthouse.offsetTop <= y) cur = 'contact';
       setActive(cur);
@@ -1567,8 +1567,8 @@ function Nav({ lang, setLang, mode, setMode }) {
   };
 
   const links = [
-    { href:'#music',   lbl: tx(lang, 'nav_music') },
     { href:'#apps',    lbl: tx(lang, 'nav_apps') },
+    { href:'#music',   lbl: tx(lang, 'nav_music') },
     { href:'#contact', lbl: tx(lang, 'nav_contact') },
   ];
 
@@ -1643,21 +1643,20 @@ function loadSea() {
 
 // Zastávky letu: aplikace, co na jejím ostrově vyzkoušet a v jakém pořadí se míjejí.
 const SEA_ISLES = [
+  ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
+  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
   ['bomberman', 'Klepni na bombu.', 'Tap the bomb.'],
   ['skoda-racer', 'Klepni na trať a motokáry dostanou turbo.', 'Tap the track to give the karts a boost.'],
-  ['rocker', 'Klepni a kytara zahraje.', 'Tap to strike a chord.'],
-  ['lost-signal', 'Klepni a chyť ztracený signál.', 'Tap to catch the lost signal.'],
-  ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
-  ['vandrak', 'Klepni a přilož do ohně.', 'Tap to feed the campfire.'],
   ['engitab', 'Klepni a roztoč ozubená kola.', 'Tap to spin up the gears.'],
-  ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
+  ['vandrak', 'Klepni a přilož do ohně.', 'Tap to feed the campfire.'],
   ['georeminder', 'Klepni na špendlík a přijde upozornění.', 'Tap the pin to get a reminder.'],
-  ['rt-asistent', 'Klepni a spusť snímkování svaru.', 'Tap to X-ray the weld.'],
+  ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
   ['ostrov-v-oblacich', 'Klepni a věže vypálí salvu.', 'Tap and the towers will fire.'],
-  ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
+  ['rt-asistent', 'Klepni a spusť snímkování svaru.', 'Tap to X-ray the weld.'],
   ['nekourim', 'Klepni a strom se zhluboka nadechne.', 'Tap and the tree takes a deep breath.'],
+  ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
   ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
-  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
+  ['rocker', 'Klepni a kytara zahraje.', 'Tap to strike a chord.'],
 ];
 const seaIsles = () => {
   const apps = (window.APPS_DATA || []).filter(isLiveApp);
@@ -1721,7 +1720,7 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
     const tracks = (window.TRACKS_DATA || []).filter(isPlayableTrack);
     const featured = tracks[0];
     if (featured && onPlay) onPlay(featured, tracks);
-    scrollToSection('tracks');
+    scrollToSection(sea ? 'hudba' : 'tracks'); // ve 3D k lodím, celý seznam skladeb je až dole
   };
   return (
     <section id="hero" className="sea-hero" data-sea data-stop="uvod">
@@ -1761,11 +1760,11 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
   );
 }
 
-// Karta u lodí: první pohled na hudbu, pod ní pokračuje katalog alb a skladeb.
+// Karta u lodí: první pohled na hudbu. Alba a skladby jsou až dole pod katalogem aplikací.
 function SeaMusic({ lang, onOpenAlbum }) {
   const cs = lang === 'cs';
   return (
-    <section id="hudba" className="sea-isle" data-sea aria-labelledby="sea-music-title">
+    <section id="hudba" className="sea-isle" data-sea data-stop="hudba" aria-labelledby="sea-music-title">
       <div className="sea-card">
         <h2 id="sea-music-title">{cs ? 'Hudba na vlnách' : 'Music on the waves'}</h2>
         <p>{cs ? 'Každá loď veze jedno album. Pusť si ho a moře se rozhýbe s hudbou.' : 'Each boat carries an album. Play one and the sea will move with the music.'}</p>
@@ -2048,7 +2047,8 @@ function AppsSection({ lang, onOpen }) {
   const matchingStudies = studies.filter(matches);
   const featured = featuredAppSlugs.map(slug => matchingLive.find(a => appKey(a) === slug)).filter(Boolean);
   const otherLive = matchingLive.filter(a => !featured.includes(a));
-  const orderedLive = [...featured, ...otherLive];
+  const isLast = a => lastAppSlugs.includes(appKey(a));
+  const orderedLive = [...featured, ...otherLive.filter(a => !isLast(a)), ...otherLive.filter(isLast)];
   // The full catalog starts short; a filter or a search always shows every match.
   const canCollapse = filter === 'all' && !q && orderedLive.length > APPS_PREVIEW_COUNT;
   const visibleLive = canCollapse && !showAll ? orderedLive.slice(0, APPS_PREVIEW_COUNT) : orderedLive;
@@ -2066,7 +2066,7 @@ function AppsSection({ lang, onOpen }) {
   return (
     <section id="apps" className="studio-section">
       <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
-        <SectionLabel color="a1" num="02">{tx(lang,'apps_title')}</SectionLabel>
+        <SectionLabel color="a1" num="01">{tx(lang,'apps_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:28 }}>
           {lang === 'cs' ? `${live.length} aplikací k vyzkoušení · Android, Windows, macOS a web` : `${live.length} apps to try · Android, Windows, macOS and web`}
         </p>
@@ -2524,7 +2524,7 @@ function MusicSection({ lang, onPlay, onToggle, onOpenAlbum, currentTrack, playi
     <section id="music" className="studio-section">
       <div className="sea-panel" style={{ maxWidth:1200, margin:'0 auto' }}>
         <div ref={ref} className={`fade-up${vis?' in-view':''}`}>
-          <SectionLabel color="a2" num="01">{tx(lang,'music_title')}</SectionLabel>
+          <SectionLabel color="a2" num="02">{tx(lang,'music_title')}</SectionLabel>
           <p style={{ color:'var(--muted)', fontSize:16, marginBottom:32 }}>
             {tx(lang,'music_sub')}
           </p>
@@ -4908,7 +4908,7 @@ function App() {
   // Selže-li 3D během prohlížení, let zmizí a čtenář zůstane u stejného oddílu.
   const leaveSea = __useC_app(() => {
     const above = id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.6;
-    const id = above('contact') ? 'contact' : above('apps') || above('ostrovy') ? 'apps' : above('music') ? 'music' : '';
+    const id = above('contact') ? 'contact' : above('music') ? 'music' : above('apps') || above('ostrovy') ? 'apps' : '';
     const el = document.getElementById(id);
     seaAnchorRef.current = el ? { el, top:above(id) ? el.getBoundingClientRect().top : 82 } : null;
     setSea(false);
@@ -5187,13 +5187,11 @@ function App() {
       <main>
         <Hero lang={lang} sea={sea} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
         {/* data-stop = zastávky kamery 3D světa, bez něj jsou obaly prázdné a stránka vypadá jako dřív. */}
-        <div data-stop="hudba">
-          {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
-          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
-        </div>
+        {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
         {sea && <SeaFlight lang={lang} onOpen={handleOpenAppModal} />}
         <div data-stop="vse">
           <AppsSection lang={lang} onOpen={handleOpenAppModal} />
+          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
           <ComparisonSection lang={lang} />
           <StatsSection lang={lang} />
           <NewsletterSection lang={lang} />

@@ -14,7 +14,9 @@ assert(html.includes('<section class="sea-hero"') && html.includes('<h1 class="s
 // Každý ostrov v 3D scéně má svou aplikaci v letu a naopak; zastávky kamery existují v HTML.
 const nav = read('nav-hero.jsx'), app = read('app.jsx'), flight = read('uvod3d/let.js');
 const isles = [...nav.match(/const SEA_ISLES = \[([\s\S]*?)\n\];/)[1].matchAll(/\['([a-z0-9-]+)',/g)].map(m => m[1]), ids = s => [...s.matchAll(/\{ id:'([a-z0-9-]+)'/g)].map(m => m[1]), built = ids(flight.match(/const ISLES = \[([\s\S]*?)\n\]\.map/)[1]), stops = ids(flight.match(/const STOPS = \[([\s\S]*?)\n\];/)[1]);
-assert.deepEqual(stops, ['uvod', 'hudba', 'vse', 'kontakt']); assert.deepEqual(built, isles, 'stejné pořadí na stránce a ve scéně'); assert(nav.includes('data-stop="uvod"')); for (const s of ['hudba', 'vse', 'kontakt']) assert(app.includes(`data-stop="${s}"`), s);
+assert.deepEqual(stops, ['uvod', 'hudba', 'vse', 'kontakt']); assert.deepEqual(built, isles, 'stejné pořadí na stránce a ve scéně'); assert(nav.includes('data-stop="uvod"')); assert(nav.includes('data-stop="hudba"')); for (const s of ['vse', 'kontakt']) assert(app.includes(`data-stop="${s}"`), s);
+assert(app.indexOf('<SeaFlight') < app.indexOf('<AppsSection') && app.indexOf('<AppsSection') < app.indexOf('<MusicSection'), 'hudba je až pod katalogem aplikací');
+const lead = read('shared.jsx').match(/featuredAppSlugs = \[([^\]]*)\], lastAppSlugs = \[([^\]]*)\]/), slugsIn = s => [...s.matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]); assert.deepEqual(isles.slice(0, 4), slugsIn(lead[1]), 'let i katalog začínají stejně'); assert.deepEqual(isles.slice(-1), slugsIn(lead[2]), 'a stejně končí');
 // Každá vydaná aplikace má svůj ostrov. Seznam vydaných aplikací drží filtry katalogu (APP_CATEGORIES).
 const listed = [...read('shared.jsx').match(/const APP_CATEGORIES = \{([\s\S]*?)\n\};/)[1].matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]);
 const keyed = [...read('shared.jsx').match(/const APP_KEYS = \{([\s\S]*?)\n\};/)[1].matchAll(/(\d+):'([a-z0-9-]+)'/g)].map(m => m[2]);

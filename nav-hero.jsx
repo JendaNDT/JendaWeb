@@ -222,8 +222,8 @@ function Nav({ lang, setLang, mode, setMode }) {
   };
 
   __useEffect_nh(() => {
-    // POZOR: pořadí musí odpovídat pořadí sekcí na stránce shora dolů (od jw-v40: Hudba → Aplikace → Kontakt)
-    const ids = ['music', 'apps', 'contact'];
+    // POZOR: pořadí musí odpovídat pořadí sekcí na stránce shora dolů (Aplikace → Hudba → Kontakt)
+    const ids = ['apps', 'music', 'contact'];
     const fn = () => {
       setScrolled(window.scrollY > 50);
       const edge = window.innerWidth <= 640 ? 100 : 66;
@@ -238,7 +238,7 @@ function Nav({ lang, setLang, mode, setMode }) {
       }
       // Let nad ostrovy patří k aplikacím, i když je jejich katalog až pod ním.
       const isles = document.getElementById('ostrovy');
-      if (cur === 'music' && isles && isles.offsetTop <= y) cur = 'apps';
+      if (cur === 'hero' && isles && isles.offsetTop <= y) cur = 'apps';
       const lighthouse = document.getElementById('majak');
       if (lighthouse && lighthouse.offsetTop <= y) cur = 'contact';
       setActive(cur);
@@ -284,8 +284,8 @@ function Nav({ lang, setLang, mode, setMode }) {
   };
 
   const links = [
-    { href:'#music',   lbl: tx(lang, 'nav_music') },
     { href:'#apps',    lbl: tx(lang, 'nav_apps') },
+    { href:'#music',   lbl: tx(lang, 'nav_music') },
     { href:'#contact', lbl: tx(lang, 'nav_contact') },
   ];
 
@@ -360,21 +360,20 @@ function loadSea() {
 
 // Zastávky letu: aplikace, co na jejím ostrově vyzkoušet a v jakém pořadí se míjejí.
 const SEA_ISLES = [
+  ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
+  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
   ['bomberman', 'Klepni na bombu.', 'Tap the bomb.'],
   ['skoda-racer', 'Klepni na trať a motokáry dostanou turbo.', 'Tap the track to give the karts a boost.'],
-  ['rocker', 'Klepni a kytara zahraje.', 'Tap to strike a chord.'],
-  ['lost-signal', 'Klepni a chyť ztracený signál.', 'Tap to catch the lost signal.'],
-  ['zivy-sesit', 'Klepni na sešit a pusť kuličku.', 'Tap the notebook to release the ball.'],
-  ['vandrak', 'Klepni a přilož do ohně.', 'Tap to feed the campfire.'],
   ['engitab', 'Klepni a roztoč ozubená kola.', 'Tap to spin up the gears.'],
-  ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
+  ['vandrak', 'Klepni a přilož do ohně.', 'Tap to feed the campfire.'],
   ['georeminder', 'Klepni na špendlík a přijde upozornění.', 'Tap the pin to get a reminder.'],
-  ['rt-asistent', 'Klepni a spusť snímkování svaru.', 'Tap to X-ray the weld.'],
+  ['rovnice-standardniho-modelu', 'Klepni a vystřel kuličku na vrchol.', 'Tap to launch the ball to the top.'],
   ['ostrov-v-oblacich', 'Klepni a věže vypálí salvu.', 'Tap and the towers will fire.'],
-  ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
+  ['rt-asistent', 'Klepni a spusť snímkování svaru.', 'Tap to X-ray the weld.'],
   ['nekourim', 'Klepni a strom se zhluboka nadechne.', 'Tap and the tree takes a deep breath.'],
+  ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
   ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
-  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
+  ['rocker', 'Klepni a kytara zahraje.', 'Tap to strike a chord.'],
 ];
 const seaIsles = () => {
   const apps = (window.APPS_DATA || []).filter(isLiveApp);
@@ -438,7 +437,7 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
     const tracks = (window.TRACKS_DATA || []).filter(isPlayableTrack);
     const featured = tracks[0];
     if (featured && onPlay) onPlay(featured, tracks);
-    scrollToSection('tracks');
+    scrollToSection(sea ? 'hudba' : 'tracks'); // ve 3D k lodím, celý seznam skladeb je až dole
   };
   return (
     <section id="hero" className="sea-hero" data-sea data-stop="uvod">
@@ -478,11 +477,11 @@ function Hero({ lang, sea, onPlay, onOpenAlbum }) {
   );
 }
 
-// Karta u lodí: první pohled na hudbu, pod ní pokračuje katalog alb a skladeb.
+// Karta u lodí: první pohled na hudbu. Alba a skladby jsou až dole pod katalogem aplikací.
 function SeaMusic({ lang, onOpenAlbum }) {
   const cs = lang === 'cs';
   return (
-    <section id="hudba" className="sea-isle" data-sea aria-labelledby="sea-music-title">
+    <section id="hudba" className="sea-isle" data-sea data-stop="hudba" aria-labelledby="sea-music-title">
       <div className="sea-card">
         <h2 id="sea-music-title">{cs ? 'Hudba na vlnách' : 'Music on the waves'}</h2>
         <p>{cs ? 'Každá loď veze jedno album. Pusť si ho a moře se rozhýbe s hudbou.' : 'Each boat carries an album. Play one and the sea will move with the music.'}</p>

@@ -1,3 +1,11 @@
+## 2026-12-27 — Web hlavně o aplikacích: nové pořadí, hudba dolů, bez Lost Signalu (čeká na nasazení)
+
+- **Let:** po nápisu a lodích jdou rovnou ostrovy. Panel s alby a skladbami je až pod katalogem aplikací, u lodí zůstala malá karta se dvěma alby. Lišta má pořadí Aplikace, Hudba, Kontakt. „Poslechnout hudbu“ v úvodu pustí skladbu a zastaví u lodí.
+- **Pořadí v letu i katalogu:** první Živý sešit, druhý Shadowling, pak BomberMan a Škoda Racer, poslední Rocker (`featuredAppSlugs`, `lastAppSlugs` v `shared.jsx`, `SEA_ISLES`, `ISLES`). Zbytek katalogu dál řídí administrace.
+- **Denní doba v letu** je přepočítaná na nové pořadí, od soumraku přes noc k ránu.
+- **Lost Signal** je dočasně mimo web, protože není hotový: není v katalogu, hledání, letu ani v mapě webu a stránka hry se nenasazuje. V databázi a v repozitáři zůstal, postup návratu je v `LOST_SIGNAL_RELEASE.md`.
+- Ověřeno v Chromiu se softwarovým kreslením, tmavý i světlý režim, počítač a mobil. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
+
 ## 2026-12-27 — Přejmenování aplikace nic nerozbije (čeká na nasazení)
 
 - Ostrov, filtr, pořadí v katalogu, náhled i odkaz `#app=…` se párují podle čísla řádku v databázi (`APP_KEYS` a `appKey` v `shared.jsx`), ne podle názvu. Po přejmenování funguje starý i nový odkaz.
@@ -6,7 +14,7 @@
 - Nová vydaná aplikace potřebuje řádek v `APP_KEYS`, kategorii v `APP_CATEGORIES`, ostrov ve `SEA_ISLES` a model v `uvod3d/`. Testy hlídají, že seznamy souhlasí.
 - Ověřeno v Chromiu s přejmenovanými čtyřmi aplikacemi a jedním albem v testovacích datech. Databáze se neměnila.
 
-## 2026-12-27 — Shadowling 0.8.0 v katalogu
+## 2026-12-27 — Shadowling 0.8.0 v katalogu (nasazeno)
 
 - Nová hra pro Android: APK ke stažení, ikona, šest snímků, český a anglický popis, označená jako alfa verze. Podrobnosti v `SHADOWLING_RELEASE.md`.
 - Patnáctý ostrov v letu: zahrada s Jádrem úsvitu, věží a Shadowlingem. Klepnutí přepne den a noc, v noci se rozsvítí lampa a zpevní fialové plošiny.

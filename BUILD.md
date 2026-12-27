@@ -65,7 +65,7 @@ otherwise it is missing from the catalog filters; `tests/catalog.cjs` checks thi
 
 The 3D world behind the page lives in `uvod3d/`: `svet.js` (time of day, sky, sea, reflections),
 `efekty.js` (glow, particles), `modely.js` (shapes and terrain), `ostrovy.js` (name, boats, six islands,
-lighthouse), `ostrovy2.js` (the other nine islands), `pismo.js` (letter outlines) and `let.js` (camera, quality levels, input). The build joins
+lighthouse), `ostrovy2.js` (the other eight islands), `pismo.js` (letter outlines) and `let.js` (camera, quality levels, input). The build joins
 them into `site-assets/uvod3d.<hash>.js` and puts its address into a meta tag; `SeaWorld` in
 `nav-hero.jsx` loads it only after the page has finished loading. It imports the versioned
 `vendor/three-0.160.1.module.min.js`.

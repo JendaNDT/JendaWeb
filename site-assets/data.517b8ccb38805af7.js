@@ -356,3 +356,7 @@ Object.assign(window.STRINGS.en, {
   about_title: 'About me',
   about_text: 'I’m Jenda, and I enjoy creating with AI. I build apps for computers, phones and the web, and experiment with my own music. This is where I share what I make.'
 });
+// Dočasně skryté aplikace (číslo řádku v databázi). 33 = Lost Signal, hra ještě není hotová.
+// Postup návratu je v LOST_SIGNAL_RELEASE.md. V databázi a v administraci záznam zůstává.
+window.HIDDEN_APPS = [33];
+window.APPS_DATA = window.APPS_DATA.filter(function (a) { return window.HIDDEN_APPS.indexOf(a.id) < 0; });

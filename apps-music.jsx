@@ -230,7 +230,8 @@ function AppsSection({ lang, onOpen }) {
   const matchingStudies = studies.filter(matches);
   const featured = featuredAppSlugs.map(slug => matchingLive.find(a => appKey(a) === slug)).filter(Boolean);
   const otherLive = matchingLive.filter(a => !featured.includes(a));
-  const orderedLive = [...featured, ...otherLive];
+  const isLast = a => lastAppSlugs.includes(appKey(a));
+  const orderedLive = [...featured, ...otherLive.filter(a => !isLast(a)), ...otherLive.filter(isLast)];
   // The full catalog starts short; a filter or a search always shows every match.
   const canCollapse = filter === 'all' && !q && orderedLive.length > APPS_PREVIEW_COUNT;
   const visibleLive = canCollapse && !showAll ? orderedLive.slice(0, APPS_PREVIEW_COUNT) : orderedLive;
@@ -248,7 +249,7 @@ function AppsSection({ lang, onOpen }) {
   return (
     <section id="apps" className="studio-section">
       <div ref={ref} className={`sea-panel fade-up${vis?' in-view':''}`} style={{ maxWidth:1200, margin:'0 auto' }}>
-        <SectionLabel color="a1" num="02">{tx(lang,'apps_title')}</SectionLabel>
+        <SectionLabel color="a1" num="01">{tx(lang,'apps_title')}</SectionLabel>
         <p style={{ color:'var(--muted)', fontSize:16, marginBottom:28 }}>
           {lang === 'cs' ? `${live.length} aplikací k vyzkoušení · Android, Windows, macOS a web` : `${live.length} apps to try · Android, Windows, macOS and web`}
         </p>
@@ -706,7 +707,7 @@ function MusicSection({ lang, onPlay, onToggle, onOpenAlbum, currentTrack, playi
     <section id="music" className="studio-section">
       <div className="sea-panel" style={{ maxWidth:1200, margin:'0 auto' }}>
         <div ref={ref} className={`fade-up${vis?' in-view':''}`}>
-          <SectionLabel color="a2" num="01">{tx(lang,'music_title')}</SectionLabel>
+          <SectionLabel color="a2" num="02">{tx(lang,'music_title')}</SectionLabel>
           <p style={{ color:'var(--muted)', fontSize:16, marginBottom:32 }}>
             {tx(lang,'music_sub')}
           </p>

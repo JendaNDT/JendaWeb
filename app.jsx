@@ -139,7 +139,7 @@ function App() {
   // Selže-li 3D během prohlížení, let zmizí a čtenář zůstane u stejného oddílu.
   const leaveSea = __useC_app(() => {
     const above = id => document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.6;
-    const id = above('contact') ? 'contact' : above('apps') || above('ostrovy') ? 'apps' : above('music') ? 'music' : '';
+    const id = above('contact') ? 'contact' : above('music') ? 'music' : above('apps') || above('ostrovy') ? 'apps' : '';
     const el = document.getElementById(id);
     seaAnchorRef.current = el ? { el, top:above(id) ? el.getBoundingClientRect().top : 82 } : null;
     setSea(false);
@@ -418,13 +418,11 @@ function App() {
       <main>
         <Hero lang={lang} sea={sea} onPlay={handlePlay} onOpenAlbum={handleOpenAlbum} />
         {/* data-stop = zastávky kamery 3D světa, bez něj jsou obaly prázdné a stránka vypadá jako dřív. */}
-        <div data-stop="hudba">
-          {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
-          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
-        </div>
+        {sea && <SeaMusic lang={lang} onOpenAlbum={handleOpenAlbum} />}
         {sea && <SeaFlight lang={lang} onOpen={handleOpenAppModal} />}
         <div data-stop="vse">
           <AppsSection lang={lang} onOpen={handleOpenAppModal} />
+          <MusicSection lang={lang} onPlay={handlePlay} onToggle={() => setPlaying(p => !p)} onOpenAlbum={handleOpenAlbum} currentTrack={playerTrack} playing={playing} />
           <ComparisonSection lang={lang} />
           <StatsSection lang={lang} />
           <NewsletterSection lang={lang} />

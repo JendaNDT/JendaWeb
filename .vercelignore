@@ -6,3 +6,5 @@ rt-asistent-src/
 /binaries/fyzika-pastelkou-*
 /screenshots/fyzika-pastelkou*
 /icons/fyzika-pastelkou.*
+# Lost Signal is unfinished and temporarily off the website; how to bring it back: LOST_SIGNAL_RELEASE.md.
+/lost-signal/

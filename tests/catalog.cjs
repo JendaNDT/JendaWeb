@@ -27,15 +27,15 @@ assert.equal(new Set(listed).size, listed.length, 'aplikace patří jen do jedn�
 for (const slug of slugs) assert(listed.includes(slug), slug + ' nemá kategorii v APP_CATEGORIES (shared.jsx)');
 
 let nodes = render();
-assert.deepEqual(names(nodes).slice(0, 2), ['BomberMan', 'Škoda Racer']);
+assert.deepEqual(names(nodes).slice(0, 4), ['Živý sešit', 'Shadowling', 'BomberMan', 'Škoda Racer']);
 assert.equal(names(nodes).length, 6); assert.match(text(more(nodes)), new RegExp(`\\(${live.length}\\)`)); assert.equal(more(nodes).props['aria-expanded'], false);
 more(nodes).props.onClick(); assert.deepEqual(Array.from(updates.at(-1)), [3, true]);
-nodes = render({ 3:true }); assert.equal(names(nodes).length, live.length); assert.equal(more(nodes).props['aria-expanded'], true);
+nodes = render({ 3:true }); assert.equal(names(nodes).length, live.length); assert.equal(names(nodes).at(-1), 'Rocker', 'Rocker je poslední'); assert.equal(more(nodes).props['aria-expanded'], true);
 for (const lang of ['cs', 'en']) {
   const pills = render({}, lang).filter(n => n.props.className === 'catalog-pill').map(text);
   assert.equal(pills.length, 5); assert(!pills.some(p => /PWA/.test(p)), 'filtr bez zkratky PWA'); assert(!pills.some(p => / 0$/.test(p)), 'žádný prázdný filtr');
 }
-for (const [filter, sample] of [['games', 'Lost Signal'], ['browser', 'Ostrov v oblacích'], ['tools', 'Rocker'], ['learning', 'Živý sešit']]) {
+for (const [filter, sample] of [['games', 'Paperlings'], ['browser', 'Ostrov v oblacích'], ['tools', 'Rocker'], ['learning', 'Živý sešit']]) {
   nodes = render({ 0:filter }); assert(names(nodes).includes(sample), filter); assert(!more(nodes), 'filtr ukáže všechny shody bez dalšího tlačítka');
 }
 assert.equal(names(render({ 0:'browser' })).length, live.filter(a => ['PWA', 'Web'].includes(a.platform)).length);
@@ -50,6 +50,13 @@ nodes = render({ 1:'android' }); assert.equal(names(nodes).length, live.filter(a
   before.forEach(([a], i) => { a.name = 'Úplně nový název ' + i; }); assert.deepEqual(all(), old, 'filtry a pořadí se přejmenováním nezměnily');
   for (const [a, , k] of before) { assert.equal(key(a), k); assert.equal(find(live, k), a, 'starý odkaz'); assert.equal(find(live, get('slugify')(a.name)), a, 'nový odkaz'); assert.equal(find(live, String(a.id)), a); if (k !== 'skoda-racer') assert(visuals[key(a)], k); }
   before.forEach(([a, name]) => { a.name = name; }); for (const [id, file] of [['relax', 'relax-v1'], ['celtic', 'celtic-code-v1']]) assert(get('albumCover')({ id, title:'Jiný název' }).includes(file), 'obal alba drží podle id');
+}
+
+// Dočasně skrytá aplikace zmizí ze záložních dat, z databáze i z mezipaměti prohlížeče a stránka hry se nenasazuje.
+{
+  assert.deepEqual([...window.HIDDEN_APPS], [33]); assert(!window.APPS_DATA.some(a => a.id === 33)); assert(read('.vercelignore').split('\n').includes('/lost-signal/')); assert(!/lost-signal/.test(read('sitemap.xml')));
+  const w = { HIDDEN_APPS:window.HIDDEN_APPS, STRINGS:{ cs:{}, en:{} }, dispatchEvent() {} }, cached = JSON.stringify({ apps:[{ id:33, name:'Lost Signal' }, { id:38, name:'Živý sešit' }], config:{} });
+  vm.runInNewContext(read('supabase-data.js'), { window:w, localStorage:{ getItem:() => cached, setItem() {} }, fetch:() => new Promise(() => {}), console, Event:class {} }); assert.deepEqual(Array.from(w.APPS_DATA, a => a.id), [38]);
 }
 
 // Removed from the website on 2026-12-27; the files stay in GitHub but are not deployed.

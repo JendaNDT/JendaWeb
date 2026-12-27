@@ -48,7 +48,8 @@
   // --- nasazení obsahu na window globály, které web čte ---
   function applyContent(c) {
     if (!c) return;
-    if (c.apps)    window.APPS_DATA   = c.apps;
+    // Dočasně skryté aplikace drží window.HIDDEN_APPS v data.js.
+    if (c.apps)    window.APPS_DATA   = c.apps.filter(function (a) { return (window.HIDDEN_APPS || []).indexOf(a.id) < 0; });
     if (c.albums)  window.ALBUMS      = c.albums;
     if (c.tracks)  window.TRACKS_DATA = c.tracks;
     if (c.socials) window.SOCIALS     = c.socials;
