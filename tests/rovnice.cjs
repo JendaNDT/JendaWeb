@@ -38,6 +38,9 @@ for(const [H,k] of [[0,'udoli'],[-246,'vrchol'],[-492,'leve'],[70,'stena'],[-120
 const m0=PK.cisla.story[0].at(0).m,calc=([M,Z,h])=>{const s=1-(M/Z)**2,g=2*M/246.22;return {c:M/Z,s,a:h*h/4/M/M,g,e:4*Math.PI/(g*g*s)};},c0=calc(m0);assert(Math.abs(c0.e-132)<.5);for(const x of m0)assert(PK.cisla.story[0].t.includes(String(x).replace('.',',')));
 const moved=(i)=>{const m=[...m0];m[i]*=1.01;const c=calc(m);return Object.keys(c).filter(k=>Math.abs(c[k]-c0[k])>1e-9).join('');};assert.deepEqual([0,1,2].map(moved),['csage','cse','a']);
 assert.equal(PK.cisla.pick({m:[95,91,125]},'m0'),'chyba');assert.equal(PK.cisla.pick({m:[0,91,125]},'m0'),null);assert.equal(PK.cisla.pick({m:[...m0]},'reset'),'zpet');for(const k of ['w','z','h'])assert(PK.cisla.react[k]);
+// Náhled odkazu: obrázek existuje v uvedené velikosti a počty v popisu sedí s aplikací.
+const og=k=>html.match(new RegExp('<meta property="og:'+k+'" content="([^"]+)"'))[1],pic=fs.readFileSync(path.join(root,og('image').replace('https://jenda.cool/','')));let at=2;while(pic[at+1]<0xc0||pic[at+1]>0xc2)at+=2+pic.readUInt16BE(at+2);
+assert.equal(pic.readUInt16BE(at+7)+'x'+pic.readUInt16BE(at+5),og('image:width')+'x'+og('image:height'));assert(og('description').includes(A.LIST.length+' animací')&&og('description').includes(labs.length+' pokusů')&&og('description').includes('mluvený komentář'));assert.equal(html.match(/<meta name="description" content="([^"]+)"/)[1],og('description'));
 const config=JSON.parse(read('vercel.json'));
 assert(config.redirects.some(x=>x.source==='/rovnice'&&x.destination==='/rovnice/'));
 assert(config.headers.find(x=>x.source==='/rovnice/:path*').headers.some(x=>x.key==='Cache-Control'&&x.value.includes('must-revalidate')));

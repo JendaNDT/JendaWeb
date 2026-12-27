@@ -1,3 +1,9 @@
+## 2026-12-27 — Rovnice: nový náhled odkazu
+
+- Popis pro sdílení a vyhledávače nově zmiňuje pokusy a mluvený komentář. Nový obrázek `rovnice/nahled.jpg` (1200 × 630, skutečná scéna z kapitoly Kvarky) nahradil `og.jpg`. Jiný název proto, aby sociální sítě neukazovaly starý uložený obrázek.
+- Test hlídá velikost obrázku a počty animací a pokusů v popisu.
+- Uživatelem potvrzeno na Androidu v Chromu: 3D běží plynule a hlas mluví.
+
 ## 2026-12-27 — Rovnice: hlas i ve zbylých pokusech
 
 - Nový soubor `rovnice/pokusy.js`: mluvený průvodce pokusy Slož částici, Jeden čtverec a Dosaď čísla. Po zapnutí **Hlasu** pokus sám předvede (skládá kvarky, veze kuličku, označuje řádky) a pak komentuje, co uživatel dělá.
