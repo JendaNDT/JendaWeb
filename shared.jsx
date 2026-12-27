@@ -173,15 +173,15 @@ const appCopy = (app, lang) => {
   const parts = text.split(/\n\s*\n|\s+(?=(?:Verze|Version) \d)/).filter(Boolean);
   return { intro: parts[0] || '', details: parts.slice(1).join('\n\n') };
 };
-// Three most downloaded releases lead the catalog; the rest follows the order set in admin.
-const featuredAppSlugs = ['bomberman', 'fyzika-pastelkou', 'skoda-racer'];
+// The most downloaded releases lead the catalog; the rest follows the order set in admin.
+const featuredAppSlugs = ['bomberman', 'skoda-racer'];
 const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
 const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
   games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
-  learning: ['fyzika-pastelkou', 'zivy-sesit', 'rovnice-standardniho-modelu'],
+  learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
 const appMatchesFilter = (app, filter) => filter === 'all' || (filter === 'browser' ? isBrowserApp(app)
@@ -320,7 +320,6 @@ const WEBP_IMAGES = new Set([
   '/icons/ballista.png',
   '/icons/bomberman-2.0.5.png',
   '/icons/engitab.png',
-  '/icons/fyzika-pastelkou.png',
   '/icons/georeminder-ci196.png',
   '/icons/skoda-racer.png',
   '/icons/vandrak.png',
@@ -332,11 +331,6 @@ const WEBP_IMAGES = new Set([
   '/screenshots/bomberman-2.2.0/map-vote.png',
   '/screenshots/bomberman-2.2.0/team-battle.png',
   '/screenshots/bomberman-2.3.0/save-overwrite-cs.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/editor.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/experiment.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/magnifier.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/repeat.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/water-oil.png',
   '/screenshots/lost-signal-web.1/mission-01.png',
   '/screenshots/rocker/metronome-desktop-v1.jpg',
   '/screenshots/rovnice-web.2/higgs.jpg',

@@ -2,3 +2,7 @@
 rt-asistent-src/
 # Scripts for preparing assets; not part of the website.
 /tools/
+# Fyzika pastelkou was removed from the website on 2026-12-27; its files stay only in GitHub.
+/binaries/fyzika-pastelkou-*
+/screenshots/fyzika-pastelkou*
+/icons/fyzika-pastelkou.*

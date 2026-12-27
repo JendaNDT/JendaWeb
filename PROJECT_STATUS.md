@@ -1,3 +1,9 @@
+## 2026-12-27 — Fyzika pastelkou odebrána z webu
+
+- Na žádost autora pryč z databáze (řádek `apps` id 29), záložního seznamu v `data.js`, katalogu, vyhledávání, filtrů, service workeru a hlaviček ve `vercel.json`. Soubory ke stažení a obrázky zůstávají v GitHubu, ale `.vercelignore` je na web nepustí.
+- Záloha záznamu: `tools/zalohy/fyzika-pastelkou-29.json`. Postup návratu je ve `FYZIKA_RELEASE.md`.
+- Katalog má 14 aplikací. První jsou BomberMan a Škoda Racer, dál platí pořadí z adminu.
+
 ## 2026-12-27 — Koncepty bez ohlasů, lehčí obrázky, nový katalog (čeká na nasazení)
 
 - **Studie:** všech 20 stránek má štítek Koncept a větu, že aplikace není ke stažení. Oddíl Výsledek s vymyšlenými ohlasy je pryč. V hledání a v deníku se jim říká koncepty. Štítky typu „2024 · 3 týdny“ zůstaly.

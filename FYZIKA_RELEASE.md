@@ -1,3 +1,14 @@
+# Fyzika pastelkou — 2026-12-27, staženo z webu
+
+Na žádost autora aplikace na jenda.cool už není. Soubory k vydáním, obrázky a ikona
+zůstávají v tomto repozitáři, ale na web se nenasazují (`.vercelignore`).
+Záznam z databáze (id 29, 32 zahájených stažení) je v `tools/zalohy/fyzika-pastelkou-29.json`.
+Návrat: vrátit commit s odebráním a vložit záznam zpět do tabulky `apps`.
+
+---
+
+Záznamy o dřívějších vydáních níže jsou beze změny.
+
 # Fyzika pastelkou — 2026-09-20, clearer next actions
 
 Release **0.1.22-android.24 (code 24)** highlights the next lesson after

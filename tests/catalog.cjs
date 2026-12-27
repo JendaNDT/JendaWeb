@@ -27,7 +27,7 @@ assert.equal(new Set(listed).size, listed.length, 'aplikace patří jen do jedn�
 for (const slug of slugs) assert(listed.includes(slug), slug + ' nemá kategorii v APP_CATEGORIES (shared.jsx)');
 
 let nodes = render();
-assert.deepEqual(names(nodes).slice(0, 3), ['BomberMan', 'Fyzika pastelkou', 'Škoda Racer']);
+assert.deepEqual(names(nodes).slice(0, 2), ['BomberMan', 'Škoda Racer']);
 assert.equal(names(nodes).length, 6); assert.match(text(more(nodes)), new RegExp(`\\(${live.length}\\)`)); assert.equal(more(nodes).props['aria-expanded'], false);
 more(nodes).props.onClick(); assert.deepEqual(Array.from(updates.at(-1)), [3, true]);
 nodes = render({ 3:true }); assert.equal(names(nodes).length, live.length); assert.equal(more(nodes).props['aria-expanded'], true);
@@ -40,6 +40,10 @@ for (const [filter, sample] of [['games', 'Lost Signal'], ['browser', 'Ostrov v 
 }
 assert.equal(names(render({ 0:'browser' })).length, live.filter(a => ['PWA', 'Web'].includes(a.platform)).length);
 nodes = render({ 1:'android' }); assert.equal(names(nodes).length, live.filter(a => /Android/.test(a.platform + a.cs + a.en)).length, 'platformu jde dál najít hledáním'); assert(!more(nodes));
+
+// Removed from the website on 2026-12-27; the files stay in GitHub but are not deployed.
+for (const f of ['data.js', 'shared.jsx', 'apps-music.jsx', 'sw.js', 'vercel.json', 'index.html', 'sitemap.xml']) assert(!/fyzika.pastelkou/i.test(read(f)), f + ' stále zmiňuje Fyziku pastelkou');
+for (const rule of ['/binaries/fyzika-pastelkou-*', '/screenshots/fyzika-pastelkou*', '/icons/fyzika-pastelkou.*']) assert(read('.vercelignore').split('\n').includes(rule), rule);
 
 const copies = [...get('WEBP_IMAGES')]; assert(copies.length > 30);
 for (const src of copies) {

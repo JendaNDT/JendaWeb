@@ -722,15 +722,15 @@ const appCopy = (app, lang) => {
   const parts = text.split(/\n\s*\n|\s+(?=(?:Verze|Version) \d)/).filter(Boolean);
   return { intro: parts[0] || '', details: parts.slice(1).join('\n\n') };
 };
-// Three most downloaded releases lead the catalog; the rest follows the order set in admin.
-const featuredAppSlugs = ['bomberman', 'fyzika-pastelkou', 'skoda-racer'];
+// The most downloaded releases lead the catalog; the rest follows the order set in admin.
+const featuredAppSlugs = ['bomberman', 'skoda-racer'];
 const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
 const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
   games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
-  learning: ['fyzika-pastelkou', 'zivy-sesit', 'rovnice-standardniho-modelu'],
+  learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
 const appMatchesFilter = (app, filter) => filter === 'all' || (filter === 'browser' ? isBrowserApp(app)
@@ -869,7 +869,6 @@ const WEBP_IMAGES = new Set([
   '/icons/ballista.png',
   '/icons/bomberman-2.0.5.png',
   '/icons/engitab.png',
-  '/icons/fyzika-pastelkou.png',
   '/icons/georeminder-ci196.png',
   '/icons/skoda-racer.png',
   '/icons/vandrak.png',
@@ -881,11 +880,6 @@ const WEBP_IMAGES = new Set([
   '/screenshots/bomberman-2.2.0/map-vote.png',
   '/screenshots/bomberman-2.2.0/team-battle.png',
   '/screenshots/bomberman-2.3.0/save-overwrite-cs.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/editor.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/experiment.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/magnifier.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/repeat.png',
-  '/screenshots/fyzika-pastelkou-0.1.23/water-oil.png',
   '/screenshots/lost-signal-web.1/mission-01.png',
   '/screenshots/rocker/metronome-desktop-v1.jpg',
   '/screenshots/rovnice-web.2/higgs.jpg',
@@ -1695,7 +1689,6 @@ const APP_VISUALS = {
   'lost-signal': { src:'/screenshots/lost-signal-web.1/mission-01.png', kind:'desktop', cs:'Tři hrdinové uvnitř rozbitého ovladače.', en:'Three heroes inside a broken remote.' },
   rocker: { src:'/screenshots/rocker/metronome-desktop-v1.jpg', kind:'desktop', cs:'Metronom pro tvoje cvičení.', en:'A metronome for your practice.' },
   bomberman: { src:'/screenshots/bomberman-2.1.1/battle.png', kind:'desktop', cs:'Bomby, bludiště a společná hra v LAN.', en:'Bombs, mazes and LAN multiplayer.' },
-  'fyzika-pastelkou': { src:'/screenshots/fyzika-pastelkou-0.1.23/experiment.png', kind:'landscape', cs:'Kresli. Zkoušej. Objevuj.', en:'Draw. Try. Discover.' },
   georeminder: { src:'/screenshots/showcase/georeminder-dark-v1.png', kind:'phone', cs:'Připomínka na správném místě.', en:'A reminder in the right place.' },
   engitab: { src:'/screenshots/showcase/engitab-dark-v1.png', kind:'phone', cs:'Celá dílna v kapse.', en:'Your workshop, in your pocket.' },
   nekourim: { src:'/screenshots/showcase/nekourim-dark-v1.png', kind:'phone', cs:'Každý den bez cigarety se počítá.', en:'Every smoke-free day counts.' },
@@ -1737,11 +1730,6 @@ const APP_SCREENSHOT_CAPTIONS = {
   '/screenshots/tower-defense-web.3/mrizka.jpg': { cs:'Výraznější mřížka: zlatá pole kopců a náhled věže s dosahem.', en:'A clearer grid: golden hill cells and a tower preview with its range.' },
   '/screenshots/tower-defense-web.3/stanice.jpg': { cs:'Pohled shora ve Vesmírné stanici na mapě Tři brány.', en:'The top-down view in the Space Station on the Three Gates map.' },
   '/screenshots/tower-defense-web.3/telefon.jpg': { cs:'Telefon na šířku: pohled shora a mřížka přímo v horní liště.', en:'Phone in landscape: top-down view and grid right in the top bar.' },
-  '/screenshots/fyzika-pastelkou-0.1.23/experiment.png': { cs:'Nakresli cestu přes jablíčko do koše.', en:'Draw a path past the apple and into the basket.' },
-  '/screenshots/fyzika-pastelkou-0.1.23/water-oil.png': { cs:'Zkoumej, jak se tělesa chovají ve vodě a oleji.', en:'Explore how objects behave in water and oil.' },
-  '/screenshots/fyzika-pastelkou-0.1.23/magnifier.png': { cs:'Lupa pomáhá přesně připojit drát.', en:'Use the magnifier to connect a wire precisely.' },
-  '/screenshots/fyzika-pastelkou-0.1.23/repeat.png': { cs:'Sbal lištu a zopakuj pokus jedním klepnutím.', en:'Collapse the toolbar and repeat an experiment with one tap.' },
-  '/screenshots/fyzika-pastelkou-0.1.23/editor.png': { cs:'Připrav vlastní úlohu v editoru.', en:'Create your own lesson in the editor.' },
 };
 
 function AppReleaseStage({ app, lang }) {

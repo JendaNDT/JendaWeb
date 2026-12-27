@@ -1,9 +1,9 @@
 // sw.js — Service worker for offline-first PWA
 // site-runtime:start
-const VERSION = "jw-v109-fc0096c6f0a529b9";
+const VERSION = "jw-v109-5ef1ecd399378167";
 const RUNTIME = [
-  "/site-assets/app.c96990d9a326c0c6.js",
-  "/site-assets/data.6ee6daf6e295a382.js",
+  "/site-assets/app.6ba016f3092e66e8.js",
+  "/site-assets/data.58856746d9a2a1cf.js",
   "/site-assets/supabase-data.4d8170e487cb9876.js"
 ];
 // site-runtime:end
@@ -40,7 +40,6 @@ const SHELL = [
   '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon-180.png',
-  '/icons/fyzika-pastelkou.webp',
   '/icons/georeminder-ci196.webp',
 ];
 
