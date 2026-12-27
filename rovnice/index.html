@@ -129,8 +129,17 @@ main{flex:1;min-height:0}
 .lab-s .hh{margin-top:28px;font-size:20px}.had{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px;margin-top:10px!important}
 .had div{border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);border-radius:9px;padding:7px 8px;text-align:center;line-height:1.25;font-size:14px}.had b,.had div>span{display:block}.had .y{border-style:solid;border-color:var(--ink);background:color-mix(in srgb,var(--paper) 45%,transparent)}.had .now{background:var(--ink);color:var(--paper)}
 .lab-s .end{margin-top:28px!important}
-#pokusy,#slovnik{height:100%;overflow-y:auto}#pokusy .lab-s{min-height:100%}
+#pokusy,#slovnik{height:100%;overflow-y:auto}
 .lab-s{padding:clamp(24px,4vw,52px) max(16px,4vw);color:var(--ink)}
+#pokusy:not([hidden]){display:flex;flex-direction:column}#pokusy .lab-s{min-height:0;flex:1 0 auto}
+.hw{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.hb{display:flex;align-items:center;gap:7px;padding:0 13px;border-radius:99px;background:#14131a;color:#fff;font-size:15px;min-height:40px;flex:none}.hb[aria-pressed=true]{background:#fff;color:#14131a}
+#hat{display:block;width:100%;height:250px}
+#pk{position:sticky;bottom:0;z-index:2;flex:none;background:var(--ink);color:var(--paper);padding:10px max(16px,4vw) 6px}#pk :focus-visible{outline-color:var(--paper)}
+#pk-t{min-height:5.7em;font-size:16px;line-height:1.4;max-width:68ch}#pk-t b{display:block;font-size:19px;line-height:1.2;margin-bottom:2px}
+#pk-b{display:flex;gap:4px;align-items:center;max-width:680px}#pk-p{width:46px;display:grid;place-content:center;flex:none;margin-left:-12px}
+#pokusy .hi{background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 0 0 4px var(--ink)}#out span.hi{box-shadow:0 0 0 4px var(--ink),12px 0 0 4px var(--ink)}#pokusy input.hi{box-shadow:none}#bars .hi u,#bars .hi .tr{--ink:light-dark(#fff,#14131a)}
+@media(max-width:679px){#pk-t{font-size:15.5px;min-height:5.6em}}@media(max-width:679px) and (max-height:700px){#pk-t{font-size:15px;min-height:4.2em}}@media(min-width:820px){#pk-t{max-width:100ch;min-height:4.3em}}@media(max-height:520px){#hat{height:150px}#pk{padding-block:6px 2px}#pk-t{min-height:0;font-size:14.5px}#pk-t b{display:inline;font-size:15.5px;margin-right:8px}#pk-b button{min-height:34px}}
 .lab-s>*{max-width:1160px;margin-inline:auto}
 .lab-s h2{font-size:clamp(26px,3.6vw,40px)}
 .lab-s>p{margin-top:8px;font-size:17px}
@@ -195,8 +204,8 @@ a{color:inherit;text-underline-offset:3px}
 @media(max-width:819px){#t-say.fr #t-bar{display:none}#t-say.fr{padding-bottom:10px}#t-acts .st{display:block}}
 #t-bar{display:flex;gap:4px;align-items:center}
 #t-play{width:46px;display:grid;place-content:center;flex:none}
-#t-seg{flex:1;display:flex;gap:4px}#t-seg button{flex:1;padding:0;display:grid;align-items:center}
-#t-seg i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--paper) var(--f,0%),color-mix(in srgb,var(--paper) 30%,transparent) 0)}
+#t-seg,#pk-s{flex:1;display:flex;gap:4px}#t-seg button,#pk-s button{flex:1;padding:0;display:grid;align-items:center}
+#t-seg i,#pk-s i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--paper) var(--f,0%),color-mix(in srgb,var(--paper) 30%,transparent) 0)}
 #t-acts{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:4px}
 #t-acts button{background:var(--paper);color:var(--ink);border-radius:8px;padding:0 10px;font-weight:600;font-size:14.5px}
 #t-acts .l{background:none;color:var(--paper);border:2px solid var(--paper)}
@@ -271,7 +280,7 @@ a{color:inherit;text-underline-offset:3px}
 
 <div id="pokusy" hidden>
 <section class="lab-s" data-lab="slozit" style="background:var(--hmota)">
-<h2>Slož částici z kvarků</h2>
+<div class="hw"><h2>Slož částici z kvarků</h2><button class="hb" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3h13v9.5H8L4.5 16v-3.5h-2z"/><path d="M6 6.4h6M6 9.2h4"/></svg>Hlas</button></div>
 <p><span>Na řádku 20 stojí u kvarku u zlomek +⅔ a u kvarku d zlomek −⅓. Přidávej kvarky a sleduj, jaký náboj vyjde. Pruh nad písmenem znamená antičástici s opačným nábojem.</span></p>
 <div class="two">
 <div><div class="bag" id="bag"></div>
@@ -283,10 +292,10 @@ a{color:inherit;text-underline-offset:3px}
 <div class="btns end"><button class="btn lite" data-go="pokus-ctverec">Další pokus: Jeden čtverec</button></div></section>
 
 <section class="lab-s" data-lab="ctverec" style="background:var(--higgs)">
-<h2>Tři kusy rovnice jsou jeden čtverec</h2>
+<div class="hw"><h2>Tři kusy rovnice jsou jeden čtverec</h2><button class="hb" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3h13v9.5H8L4.5 16v-3.5h-2z"/><path d="M6 6.4h6M6 9.2h4"/></svg>Hlas</button></div>
 <p><span>Členy s H², H³ a H⁴ stojí na řádcích 7, 9 a 10 a vypadají nesouvisle. Dohromady ale tvoří jednu křivku se dvěma údolími. Posouvej kuličku: součet tří členů a jediný čtverec musí vyjít pokaždé stejně.</span></p>
 <div class="two">
-<div><svg id="hat" style="display:block;width:100%;height:250px" role="img" aria-label="Křivka energie Higgsova pole se dvěma údolími"></svg>
+<div><svg id="hat" role="img" aria-label="Křivka energie Higgsova pole se dvěma údolími"></svg>
 <label for="hs">Hodnota H: <b id="hv"></b></label><input type="range" id="hs" min="-570" max="78" step="1" value="-150">
 <button class="btn" id="dice">Náhodná hodnota</button></div>
 <div><div class="cmp" id="cmp"></div><p class="note" style="margin-top:12px">Čísla jsou v jednotkách 10⁸ GeV⁴. Křivka platí pro φ = 0. Vesmír leží v pravém údolí, kde H = 0.</p></div>
@@ -294,7 +303,7 @@ a{color:inherit;text-underline-offset:3px}
 <div class="btns end"><button class="btn lite" data-go="pokus-cisla">Další pokus: Dosaď čísla</button><button class="btn lite" data-go="anim-higgs">Klobouk ve 3D</button></div></section>
 
 <section class="lab-s" data-lab="cisla" style="background:var(--sila)">
-<h2>Spočítej rovnici s naměřenými čísly</h2>
+<div class="hw"><h2>Spočítej rovnici s naměřenými čísly</h2><button class="hb" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3h13v9.5H8L4.5 16v-3.5h-2z"/><path d="M6 6.4h6M6 9.2h4"/></svg>Hlas</button></div>
 <p><span>Rovnice sama hmotnosti nepředpovídá, musíš je do ní dosadit z měření. Pak z ní ale plynou další čísla. Zkus hodnoty změnit.</span></p>
 <div class="two">
 <div class="in"><label for="mw">Hmotnost W (GeV)<input id="mw" type="number" inputmode="decimal" step="0.01" min="1"></label><label for="mz">Hmotnost Z (GeV)<input id="mz" type="number" inputmode="decimal" step="0.01" min="1"></label><label for="mh">Hmotnost Higgse (GeV)<input id="mh" type="number" inputmode="decimal" step="0.1" min="1"></label><button class="btn" id="reset">Naměřené hodnoty</button></div>
@@ -306,6 +315,7 @@ a{color:inherit;text-underline-offset:3px}
 <p class="note" style="margin-top:14px"><span>Hmotnosti jsou zaokrouhlené hodnoty podle <a href="https://pdg.lbl.gov">Particle Data Group</a>. Síla g se tu počítá z klidové hodnoty Higgsova pole 246,22 GeV, která je známá z rozpadu mionu.</span></p>
 <div class="btns end"><button class="btn lite" data-go="pokus-objev">Další pokus: Objev Higgsův boson</button></div>
 </section>
+<div id="pk" hidden><p id="pk-t" aria-live="polite"></p><div id="pk-b"><button id="pk-p"></button><div id="pk-s"></div></div></div>
 </div>
 
 <div id="slovnik" hidden><div id="sl-top"></div><div id="sl-body"></div><template id="sl-o"><section class="lab-s" style="background:var(--paper)">
@@ -315,7 +325,7 @@ a{color:inherit;text-underline-offset:3px}
 <p>Verze s hmotnými neutriny a členy M<sup>R</sup> odpovídá tématu odborného článku <a href="https://arxiv.org/abs/hep-th/0610241">Gravity and the standard model with neutrino mixing</a>. Že obrázek pochází právě odtud, je odhad.</p>
 <p>Srozumitelný výklad známější verze má časopis <a href="https://www.symmetrymagazine.org/article/the-deconstructed-standard-model-equation">Symmetry</a> (anglicky). Ta počítá s neutriny bez hmotnosti.</p>
 <p>V rovnici chybí gravitace, temná hmota i temná energie. Členy M<sup>R</sup> jsou rozšíření, které zatím žádný pokus nepotvrdil.</p>
-<p>Komentář k animacím čte počítačový hlas Jirka z projektu <a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a>. Nahrávky, na kterých se učil, jsou volně použitelné (CC0).</p>
+<p>Komentář k animacím a pokusům čte počítačový hlas Jirka z projektu <a href="https://github.com/OHF-Voice/piper1-gpl">Piper</a>. České nahrávky, na kterých se učil, jsou volně použitelné (CC0).</p>
 </div></section></template></div>
 <dialog id="gd"><div id="gd-b"></div><form method="dialog"><button class="btn">Zavřít</button></form></dialog>
 </main>
@@ -335,6 +345,7 @@ a{color:inherit;text-underline-offset:3px}
 <script src="3d/vesmir.js"></script>
 <script src="rozbor.js"></script>
 <script src="slovnik.js"></script>
+<script src="pokusy.js"></script>
 <script>
 {
 const r=String.raw, $=i=>document.getElementById(i);
@@ -532,11 +543,11 @@ function pick(i){state.i=(i+T.length)%T.length;state.k=0;seen.add(T[state.i].id)
 function view(v){
   const from=$('rovnice').hidden;
   for(const x of ['animace','rovnice','pokusy','slovnik'])$(x).hidden=x!==v;
-  const id3=v==='animace'?state.sc:v==='pokusy'?state.lab:'',d3=E3.has(id3);$('tri').hidden=!d3;if(d3)$(v).hidden=true;else E3.hide();
+  const id3=v==='animace'?state.sc:v==='pokusy'?state.lab:'',d3=E3.has(id3);$('tri').hidden=!d3;if(d3)$(v).hidden=true;else E3.hide();if(v!=='pokusy'||d3)PR.leave();
   $('chips').hidden=false;chips(v);if(v==='rovnice'&&from)$('chips').scrollLeft=0;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v));
   if(d3&&v==='pokusy'){const i=LABS.findIndex(l=>l[0]===state.lab),n=LABS[i+1];E3.show(state.lab,{next:{go:'pokus-'+n[0],chip:n[1]},terms:LABS[i][2].map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('pokusy')});return}
-  if(d3){const i=ANIM.LIST.findIndex(s=>s.id===state.sc);E3.show(state.sc,{next:ANIM.LIST[i+1],terms:ANIM.LIST[i].terms.map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('animace')})}else if(v==='animace')ANIM.show(state.sc);if(v==='pokusy'){if(['objev','vesmir'].includes(state.lab)){state.lab='slozit';chips(v)}document.querySelectorAll('[data-lab]').forEach(e=>e.hidden=e.dataset.lab!==state.lab);$('pokusy').scrollTop=0;labs()}if(v==='rovnice'&&!from)return;if(v==='rovnice'&&state.z===null)reveal();
+  if(d3){const i=ANIM.LIST.findIndex(s=>s.id===state.sc);E3.show(state.sc,{next:ANIM.LIST[i+1],terms:ANIM.LIST[i].terms.map(k=>T.find(t=>t.id===k))}).then(ok=>{if(!ok)view('animace')})}else if(v==='animace')ANIM.show(state.sc);if(v==='pokusy'){if(['objev','vesmir'].includes(state.lab)){state.lab='slozit';chips(v)}document.querySelectorAll('[data-lab]').forEach(e=>e.hidden=e.dataset.lab!==state.lab);$('pokusy').scrollTop=0;labs();PR.enter(state.lab)}if(v==='rovnice'&&!from)return;if(v==='rovnice'&&state.z===null)reveal();
 }
 function route(){
   const h=location.hash.slice(1),i=T.findIndex(t=>t.id===h);
@@ -550,15 +561,15 @@ function route(){
 
 /* ---------- pokusy ---------- */
 const HAD={'d u u':['proton','+1'],'d d u':['neutron','0'],'u u u':['Δ⁺⁺','+2'],'d d d':['Δ⁻','−1'],'db ub ub':['antiproton','−1'],'db db ub':['antineutron','0'],'ub ub ub':['anti-Δ⁺⁺','−2'],'db db db':['anti-Δ⁻','+1'],'db u':['pion π⁺','+1'],'d ub':['pion π⁻','−1'],'u ub':['pion π⁰ (u)','0'],'d db':['pion π⁰ (d)','0']};
-const Q=['u','d','ub','db'],cz=(x,n=2)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n}).replace('-','−');
-function quarks(){
+const Q=['u','d','ub','db'],cz=(x,n=2)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n}).replace(/^-(?=[0,]*$)/,'').replace('-','−');
+function quarks(keep=true){
   const q=state.q,n=q.length,t=q.reduce((a,p)=>a+P[p][2],0),an=q.filter(p=>p.length>1).length;
   $('bag').innerHTML=[0,1,2].map(i=>q[i]?`<i class="on">${K(P[q[i]][0])}<span>${FR(P[q[i]][2])}</span></i>`:'<i></i>').join('');
   $('qb').innerHTML=Q.map(p=>`<button class="btn" data-q="${p}" ${n>2?'disabled style="opacity:.4"':''} aria-label="Přidat ${P[p][1]}">${K(P[p][0])}&nbsp; ${FR(P[p][2])}</button>`).join('');
   $('qs').textContent=n?FR(t):'0';
   const key=[...q].sort().join(' '),N={'d u u':'Proton','d d u':'Neutron','u u u':'Částice Δ⁺⁺, rozpadne se skoro okamžitě','d d d':'Částice Δ⁻, rozpadne se skoro okamžitě','db ub ub':'Antiproton','db db ub':'Antineutron','ub ub ub':'Antičástice k Δ⁺⁺','db db db':'Antičástice k Δ⁻','db u':'Pion π⁺','d ub':'Pion π⁻','u ub':'Součást neutrálního pionu π⁰','d db':'Součást neutrálního pionu π⁰'};
   $('qn').textContent=N[key]||(n===0?'Přidej první kvark.':n===1?'Samotný kvark nikdo nikdy neviděl. Přidej další.':n===2?'Dva kvarky nestačí, barvy se nevyruší. Přidej třetí.':'Tahle trojice nedrží. Funguje jen kvark s antikvarkem, tři kvarky, nebo tři antikvarky.');
-  $('undo').disabled=!n;if(HAD[key]&&!had.has(key)){had.add(key);store('sbirka',[...had])}
+  $('undo').disabled=!n;if(keep&&HAD[key]&&!had.has(key)){had.add(key);store('sbirka',[...had])}
   $('hadn').textContent=`${had.size} z ${Object.keys(HAD).length}`;$('had').innerHTML=Object.entries(HAD).map(([k,[n,c]])=>`<div class="${had.has(k)?'y':''}${k===key?' now':''}">${had.has(k)?`<b>${n}</b><span>${K(k.split(' ').map(p=>P[p][0]).join('\\,'))} &nbsp;${c}</span>`:'<b>?</b><span>'+(k.split(' ').length===3?'tři kvarky':'dvojice')+'</span>'}</div>`).join('');
 }
 const VEV=246.22;
@@ -567,7 +578,7 @@ function hat(){
   const V=x=>g*g*al/8*(x*x+4*M/g*x)**2/U,a=2*M*M*al*H*H/U,b=g*al*M*H**3/U,c=g*g*al*H**4/8/U;
   $('hv').textContent=cz(H,0)+' GeV';$('hs').value=H;
   $('cmp').innerHTML=[['Člen s H² (řádek 7)',a],['Člen s H³ (řádek 9)',b],['Člen s H⁴ (řádek 10)',c]].map(x=>`<span>${x[0]}</span><span>${cz(x[1],3)}</span>`).join('')+`<span class="tot">Součet tří členů</span><span class="tot">${cz(a+b+c,3)}</span><span class="tot">Jeden čtverec ⅛g²α<sub>h</sub>(H² + 4MH/g)²</span><span class="tot">${cz(V(H),3)}</span>`;
-  const s=$('hat'),w=s.clientWidth||320,h=250,X=x=>12+(x+570)/648*(w-24),mx=V(-VEV),Y=v=>h-44-Math.min(v/mx,1.04)*(h-76);
+  const s=$('hat'),w=s.clientWidth||320,h=s.clientHeight||250,X=x=>12+(x+570)/648*(w-24),mx=V(-VEV),Y=v=>h-44-Math.min(v/mx,1.04)*(h-76);
   let d='';for(let x=-570;x<=78;x+=4)d+=(d?'L':'M')+X(x).toFixed(1)+' '+Y(V(x)).toFixed(1);
   const base=h-44;
   s.innerHTML=`<path d="${d}L${X(78)} ${base+22}L${X(-570)} ${base+22}Z" fill="var(--ink)" opacity=".16"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(H)}" cy="${Y(V(H))-11}" r="11" fill="var(--gluon)" stroke="var(--ink)" stroke-width="3"/><g fill="var(--ink)" font-size="14" text-anchor="middle"><text x="${X(-2*VEV)}" y="${h-4}">H = −492</text><text x="${X(0)}" y="${h-4}">H = 0</text><text x="${X(-VEV)}" y="${h-4}">vrchol</text></g>`;
@@ -587,6 +598,11 @@ function fill(){['mw','mz','mh'].forEach((k,i)=>$(k).value=state.m[i])}
 const GL=window.SLOVNIK,LK=x=>GL.link(sub(x));
 function gloss(){GL.init({K,sub,S,count:i=>T.filter(t=>S[i][1].test(t.x)).length,tab:()=>{hash('slovnik-'+GL.tab)},part:n=>{state.z=null;state.f=['p',F.findIndex(f=>f[0]===n)];const m=matches();state.i=m.indexOf(true);state.k=0;mark();panel(true);hash(T[state.i].id);save()}})}
 
+/* ---------- průvodce pokusy ---------- */
+const PR=window.POKUSY;
+PR.init({link:x=>GL.link(x,2),get:()=>({q:state.q,H:state.H,m:state.m,had:had.size}),
+  set(o){if(o.q&&o.q.join()!==state.q.join()){state.q=[...o.q];quarks(false)}if(o.H!==undefined&&Math.round(o.H)!==state.H){state.H=Math.round(o.H);hat()}if(o.m&&o.m.join()!==state.m.join()){state.m=[...o.m];fill();masses();hat()}}});
+
 /* ---------- ovládání ---------- */
 const save=()=>window.claude?.hot?.snapshot(()=>state);
 document.addEventListener('click',e=>{
@@ -600,13 +616,13 @@ document.addEventListener('click',e=>{
   if(d.f!==undefined){if(state.z)quizDo(0);else if(d.f==='-1'&&!state.f)return hash('cela');const l=$('chips').scrollLeft;state.f=+d.f<0?null:['p',+d.f];mark();$('chips').scrollLeft=l;const m=matches();if(m&&!m[state.i])pick(m.indexOf(true));save()}
   if(d.s!==undefined){state.f=['s',+d.s];const m=matches();state.i=m.indexOf(true);state.k=0;mark();panel(true);hash(T[state.i].id);save()}
   if(d.k!==undefined){const y=$('panel').scrollTop;state.k=+d.k;panel();$('panel').scrollTop=y;save()}
-  if(d.q&&state.q.length<3){state.q.push(d.q);quarks();save()}
-  if(d.set){state.q=d.set.split(',');quarks();save()}
-  if(b.id==='undo'){state.q.pop();quarks();save()}
+  if(d.q&&state.q.length<3){state.q.push(d.q);quarks();PR.touch('q');save()}
+  if(d.set){state.q=d.set.split(',');quarks();PR.touch('q');save()}
+  if(b.id==='undo'){state.q.pop();quarks();PR.touch('q');save()}
   if(b.id==='prev'||b.id==='next'){const s=b.id==='next'?1:-1,m=matches();let i=state.i;do i=(i+s+T.length)%T.length;while(m&&!m[i]);pick(i);$(b.id).focus({preventScroll:true})}
   if(b.id==='size'){$('panel').classList.toggle('big');panel();reveal()}
-  if(b.id==='dice'){state.H=Math.round(Math.random()*648-570);hat();save()}
-  if(b.id==='reset'){state.m=[80.37,91.19,125.2];fill();labs();save()}
+  if(b.id==='dice'){state.H=Math.round(Math.random()*648-570);hat();PR.touch('H');save()}
+  if(b.id==='reset'){state.m=[80.37,91.19,125.2];fill();labs();PR.touch('reset');save()}
 });
 document.addEventListener('keydown',e=>{
   if(e.target.classList?.contains('t')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}
@@ -614,8 +630,8 @@ document.addEventListener('keydown',e=>{
   if($('rovnice').hidden||state.z||e.target.closest('.crop,input'))return;
   if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();
 });
-$('hs').addEventListener('input',e=>{state.H=+e.target.value;hat();save()});
-['mw','mz','mh'].forEach((k,i)=>$(k).addEventListener('input',e=>{state.m[i]=parseFloat(e.target.value)||0;masses();if(state.m.every(x=>x>0))hat();save()}));
+$('hs').addEventListener('input',e=>{state.H=+e.target.value;hat();PR.touch('H');save()});
+['mw','mz','mh'].forEach((k,i)=>$(k).addEventListener('input',e=>{state.m[i]=parseFloat(e.target.value)||0;masses();if(state.m.every(x=>x>0))hat();PR.touch('m'+i);save()}));
 addEventListener('hashchange',route);
 /* stránka sama se neposouvá, posouvají se jen její části */
 const fix=()=>{const s=document.scrollingElement;if(s&&s.scrollTop)s.scrollTop=0;if(document.body.scrollTop)document.body.scrollTop=0};addEventListener('scroll',fix,true);addEventListener('load',()=>setTimeout(fix,50));

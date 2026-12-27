@@ -1,3 +1,12 @@
+## 2026-12-27 — Rovnice: hlas i ve zbylých pokusech
+
+- Nový soubor `rovnice/pokusy.js`: mluvený průvodce pokusy Slož částici, Jeden čtverec a Dosaď čísla. Po zapnutí **Hlasu** pokus sám předvede (skládá kvarky, veze kuličku, označuje řádky) a pak komentuje, co uživatel dělá.
+- 41 nových nahrávek (celkem 96, složka `rovnice/hlas/` má 6,1 MB, stahuje se jen právě potřebná a jedna další). Volba Hlas je společná s 3D scénami.
+- Předvádění se spustí samo jen při první návštěvě pokusu, dotyk ovládání ho ukončí. Částice z předvádění se do sbírky nepočítají.
+- Když se nahrávka nenačte, předvádění jede dál s textem.
+- Opravy: „−0,000“ v pokusu Jeden čtverec, nižší křivka na telefonu naležato, návrat do stejné 3D kapitoly spustí správnou nahrávku.
+- Ověřeno: roky objevu antiprotonu a antineutronu a uchování antiprotonů v CERNu ve zdrojích, čísla v komentáři přepočítává test, nahrávky přepsány zpět do textu. Poslech na skutečném telefonu chybí.
+
 ## 2026-12-27 — Rovnice: mluvený komentář
 
 - Tlačítko **Hlas** v 3D kapitolách i 3D pokusech. 55 předem připravených nahrávek (`rovnice/hlas/*.mp3`, 3,7 MB celkem, stahuje se jen ta právě potřebná a jedna další). Volba se pamatuje v prohlížeči (`rovnice-hlas`).

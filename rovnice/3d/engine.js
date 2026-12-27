@@ -113,6 +113,7 @@ E.hit = (f0, f1, vol, len, type = 'sine') => { if (!E.sOn) return; const { A, m 
 E.buzz = ms => { if (E.sOn && navigator.vibrate) try { navigator.vibrate(ms); } catch (_) { } };
 function voices() { for (const s of E.scenes) if (s.voices && !s.vo) { s.out = E.au.A.createGain(); s.out.gain.value = 0; s.out.connect(E.au.m); s.vo = s.voices(E, s.out); } for (const s of E.scenes) if (s.out) E.to(s.out.gain, s === S ? 1 : 0, .08); }
 
+const ICO = { pause: '<path d="M6 3v14M14 3v14"/>', play: '<path d="M5 3l12 7-12 7z" fill="currentColor"/>', again: '<path d="M4 10a6 6 0 101.8-4.3M4 3v4h4"/>' };
 /* ---------- mluvený komentář: jedna nahrávka na každou část příběhu ---------- */
 const HL = window.HLAS || {}, vx = typeof Audio === 'undefined' ? null : new Audio(), V = { on: false, key: '', done: true, bad: false, wait: false, busy: false, end: 0 };
 try { V.on = !!vx && localStorage.getItem('rovnice-hlas') === '1'; } catch (_) { }
@@ -125,13 +126,13 @@ function voiceSync() {
   if (go && vx.paused && !V.busy && !V.wait) { V.busy = true; vx.play().then(() => { V.busy = false; }, e => { V.busy = false; if (e.name === 'NotAllowedError') V.wait = true; else if (e.name !== 'AbortError') V.bad = true; }); }
   if (!go && !vx.paused) vx.pause();
 }
-if (vx) { vx.preload = 'auto'; vx.onended = () => { V.done = true; V.end = E.st; }; vx.onerror = () => { if (V.key) V.bad = true; }; addEventListener('pointerdown', () => { V.wait = false; }, true); }
+if (vx) { vx.preload = 'auto'; vx.onended = () => { V.done = true; V.end = E.st; }; vx.onerror = () => { if (V.key) V.bad = true; }; /* prohlížeč zvuk povolí až při zvednutí prstu, dřívější pokus by se jen zamítl */ for (const n of ['pointerup', 'keyup', 'click']) addEventListener(n, () => { V.wait = false; }, true); }
 const talking = () => !!vx && !!V.key && !V.done && !V.bad && !vx.paused, loud = () => E.sOn && E.playing ? talking() ? .2 : .5 : 0;
-E.vx = vx; E.voiceState = () => ({ ...V, t: vx ? vx.currentTime : 0, paused: vx ? vx.paused : true, talking: talking() });
+E.vx = vx; E.ICO = ICO; E.voiceOn = () => V.on; E.setVoice = v => { V.on = !!vx && !!v; try { localStorage.setItem('rovnice-hlas', V.on ? '1' : '0'); } catch (_) { } $('voi').setAttribute('aria-pressed', V.on); };
+E.voiceState = () => ({ ...V, t: vx ? vx.currentTime : 0, paused: vx ? vx.paused : true, talking: talking() });
 
 /* ---------- příběh ---------- */
 let S = null, shown = '', act = {}, grab = null;
-const ICO = { pause: '<path d="M6 3v14M14 3v14"/>', play: '<path d="M5 3l12 7-12 7z" fill="currentColor"/>', again: '<path d="M4 10a6 6 0 101.8-4.3M4 3v4h4"/>' };
 function icon() { const k = E.mode === 'free' ? 'again' : E.playing ? 'pause' : 'play'; $('play').innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="${k === 'again' ? 2.5 : 3.5}" stroke-linejoin="round" stroke-linecap="round">${ICO[k]}</svg>`; $('play').setAttribute('aria-label', { pause: 'Pozastavit příběh', play: 'Pustit příběh', again: 'Přehrát příběh znovu' }[k]); }
 const lk = x => window.APP?.link ? window.APP.link(x) : x;
 function cap() { const s = S.story[E.step], h = E.mode === 'story' ? `<b>${s.h}</b>${lk(s.t)}` : `<b>Teď ty</b>${lk(S.freeText)}`; if (h !== shown) $('cap').innerHTML = shown = h; $('acts').hidden = E.mode !== 'free'; $('say').classList.toggle('fr', E.mode === 'free'); $('hint').hidden = E.mode !== 'free' || S.used || !S.hint; $('hint').textContent = S.hint; }
@@ -179,7 +180,7 @@ function bind() {
   $('seg').onclick = e => { const b = e.target.closest('button'); if (b) { E.playing = true; E.go(+b.dataset.i); } };
   $('play').onclick = () => { if (E.mode === 'free') { E.playing = true; E.go(0); } else { E.playing = !E.playing; icon(); } };
   $('snd').onclick = () => { try { E.au ||= audio(); E.sOn = !E.sOn; if (E.sOn) E.au.A.resume(); voices(); $('snd').setAttribute('aria-pressed', E.sOn); E.buzz(15); } catch (e) { E.sOn = false; $('snd').hidden = true; } };
-  $('voi').hidden = !vx; $('voi').setAttribute('aria-pressed', V.on); $('voi').onclick = () => { V.on = !V.on; try { localStorage.setItem('rovnice-hlas', V.on ? '1' : '0'); } catch (_) { } $('voi').setAttribute('aria-pressed', V.on); if (V.on) { E.playing = true; E.go(E.mode === 'free' ? 0 : E.step); vx.play().catch(() => { }); } else hush(); };
+  $('voi').hidden = !vx; $('voi').setAttribute('aria-pressed', V.on); $('voi').onclick = () => { E.setVoice(!V.on); if (V.on) { E.playing = true; E.go(E.mode === 'free' ? 0 : E.step); vx.play().catch(() => { }); } else hush(); };
   $('inf').onclick = () => $('dlg').showModal(); $('terms').onclick = e => { const b = e.target.closest('button'); if (b) { $('dlg').close(); window.APP.go(b.dataset.term); } };
   cv.addEventListener('pointerdown', e => { const [x, y] = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (_) { } const hit = S.down(x, y); if (hit && E.mode === 'story') E.free(); if (hit) { S.used = true; $('hint').hidden = true; } E.playing = true; icon(); grab = { hit, x, y, az: goal.az, el: goal.el }; });
   cv.addEventListener('pointermove', e => { if (!grab) return; const [x, y] = pos(e); if (grab.hit) return S.move(x, y); if (E.mode === 'story' && Math.hypot(x - grab.x, y - grab.y) > 12) { E.free(); grab.az = goal.az = cam.az; grab.el = goal.el; } if (E.mode === 'free') { goal.az = grab.az + (x - grab.x) * .008; goal.el = clamp(grab.el + (y - grab.y) * .005, S.minEl ?? .08, 1.35); } });
@@ -197,7 +198,7 @@ async function boot() {
 let booting = null, want = null;
 E.show = (id, info = {}) => {
   want = id; on = true; Object.assign(E, info); booting ||= boot().then(() => { ready = true; }, e => { E.broken = true; console.error(e); });
-  return booting.then(() => { if (E.broken || !on || want !== id) return !E.broken; size(); if (!S || S.id !== MAP[id]) { E.playing = !calm; E.setScene(MAP[id]); } if (E.au && E.sOn) E.au.A.resume(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); return true; });
+  return booting.then(() => { if (E.broken || !on || want !== id) return !E.broken; size(); if (!S || S.id !== MAP[id]) { E.playing = !calm; E.setScene(MAP[id]); } else if (V.on && !(V.key && vx.src.endsWith('/' + V.key + '.mp3'))) { if (E.mode === 'story') E.go(E.step); else hush(); } if (E.au && E.sOn) E.au.A.resume(); last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); return true; });
 };
 E.hide = () => { on = false; want = null; if (vx) vx.pause(); if (E.au) E.au.A.suspend(); };
 return E;

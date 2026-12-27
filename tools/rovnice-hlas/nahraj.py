@@ -1,4 +1,4 @@
-"""Vyrobí mluvený komentář k 3D příběhům v rovnice/hlas/.
+"""Vyrobí mluvený komentář k 3D příběhům a k průvodci pokusy v rovnice/hlas/.
 
 Potřebuje: node, ffmpeg, `pip install piper-tts numpy` a hlas cs_CZ-jirka-medium (.onnx a .onnx.json).
 Použití:   python tools/rovnice-hlas/nahraj.py CESTA/cs_CZ-jirka-medium.onnx [klíč ...]
@@ -38,7 +38,31 @@ OV={
 'objev-1':'Čtyři stopy. Občas z místa vyletí čtyři elektrony nebo miony. Mohly vzniknout z Higgse, který se rozpadl na dva bosony zet.',
 'objev-4':'Hrbolek u sto dvaceti pěti gigaelektronvoltů. Tady jich přibývá víc, než by mělo. Když jistota přesáhne pět sigma, je to objev. Přesně tak to fyzici oznámili čtvrtého července dva tisíce dvanáct.',
 'objev-f':'Teď ty. Srážej, dokud jistota nepřesáhne pět sigma. Pak začni znovu a uvidíš, že objev přijde pokaždé jindy.',
-'vesmir-4':'Stejně těžké kvarky. Stačí i maličkost. Kdyby kvark dé nebyl těžší než ú, byl by proton těžší než neutron a vodík by zase zmizel.'}
+'vesmir-4':'Stejně těžké kvarky. Stačí i maličkost. Kdyby kvark dé nebyl těžší než ú, byl by proton těžší než neutron a vodík by zase zmizel.',
+'slozit-0':'Dva ú a jeden dé. Kvark ú přidá dvě třetiny náboje, kvark dé jednu třetinu ubere. Dohromady vyjde plus jedna a máš proton.',
+'slozit-1':'Vyměň jeden kvark. Jedno ú nahraď kvarkem dé. Součet je nula a máš neutron. Z protonů a neutronů se skládají jádra atomů.',
+'slozit-2':'Kvark s antikvarkem. Pruh nad písmenem znamená antičástici s opačným nábojem. Kvark ú a antikvark dé drží spolu jako pion, ale jen pár setin mikrosekundy.',
+'slozit-deltapp':'Částice delta dvakrát plus. Tři stejné kvarky ve stejném stavu, to se zdálo zakázané. Právě kvůli téhle hádance fyziky napadlo, že kvarky mají barvu.',
+'slozit-deltam':'Částice delta mínus. Tři kvarky dé a náboj mínus jedna. Rozpadne se dřív, než světlo stihne přeletět jádro atomu železa.',
+'slozit-antiproton':'Antiproton. Zrcadlový proton se záporným nábojem. Objevili ho v roce devatenáct set padesát pět a v Cernu ho dokážou uchovat déle než rok.',
+'slozit-antineutron':'Antineutron. Náboj má nula jako neutron, ale skládá se z antikvarků. Objevili ho v roce devatenáct set padesát šest.',
+'slozit-antideltapp':'Antičástice k částici delta dvakrát plus. Tři antikvarky ú a náboj mínus dva. Vzniká jen při prudkých srážkách a hned se rozpadne.',
+'slozit-antideltam':'Antičástice k částici delta mínus. Tři antikvarky dé. Náboj vyjde plus jedna jako u protonu, a přesto je to úplně jiná částice.',
+'slozit-pionp':'Pion pí plus. Piony jsou nejlehčí složeniny kvarků. Když se rozpadají vysoko v atmosféře, vznikají miony, které tebou právě prolétají.',
+'slozit-pionm':'Pion pí mínus. Antičástice k pionu pí plus, proto má opačný náboj. Výměna pionů pomáhá držet pohromadě jádra atomů.',
+'slozit-pion0':'Půlka neutrálního pionu. Skutečný neutrální pion je směs dvou dvojic: ú s anti ú, a dé s anti dé. Skoro vždycky se rozpadne na dva fotony.',
+'slozit-vse':'Sbírka je kompletní. Máš všech dvanáct. Žádná jiná dvojice ani trojice z kvarků ú a dé nedá dohromady bílou.',
+'ctverec-0':'Kde leží vesmír. Vodorovně je hodnota pole, svisle energie. Vesmír odpočívá v pravém údolí, kde je há nula. Všechny tři členy tam dají nulu.',
+'ctverec-1':'Do kopce. Kulička stoupá doleva. Člen s há na druhou roste, člen s há na třetí od něj ubírá a člen s há na čtvrtou zase přidává.',
+'cisla-0':'Tři čísla z měření. Rovnice sama hmotnosti nepředpoví. Boson vé má osmdesát celých třicet sedm gigaelektronvoltu, zet devadesát jedna celých devatenáct a Higgs sto dvacet pět celých dva.',
+'cisla-1':'Úhel míchání. Podíl hmotností vé a zet je kosinus úhlu míchání. Ten říká, jak se ze dvou původních polí namíchal foton a boson zet.',
+'cisla-2':'Číslo Higgse. Z hmotnosti Higgse vyjde alfa s indexem há. Určuje, jak strmé jsou stěny v pokusu Jeden čtverec.',
+'cisla-3':'Vyjde i elektřina. Ze stejných čísel plyne i síla elektřiny. Její převrácená hodnota vyjde kolem sto třiceti dvou, měření dává sto třicet sedm v klidu a asi sto dvacet osm při energii zet.',
+'cisla-4':'Higgs a částice. Čím těžší částice, tím silnější vazba na Higgse. Kvark top má asi sedm desetin, elektron jen dvě miliontiny.',
+'cisla-w':'Jiná hmotnost vé. Pohnula se všechna čísla. Na hmotnosti vé stojí úhel míchání, slabá síla i elektřina.',
+'cisla-z':'Jiná hmotnost zet. Pohnul se úhel míchání a s ním elektřina. Síla slabé interakce gé zůstala, ta na zet nezávisí.',
+'cisla-h':'Jiná hmotnost Higgse. Pohnulo se jediné číslo, alfa s indexem há. I proto před objevem nikdo přesně nevěděl, kde Higgse hledat.',
+'cisla-chyba':'Takhle to nejde. Boson vé musí být lehčí než zet. Kosinus žádného úhlu totiž nemůže být větší než jedna.'}
 
 def fix(x):
     x=x.replace('Teď ty. ','Teď je řada na tobě. ')
@@ -47,7 +71,7 @@ def fix(x):
     return x
 T = {k: fix(OV.get(k) or f'{h}. {t}') for k, h, t, _ in D}
 for k, x in T.items():
-    bad = [b for b in re.findall(r'[0-9=+−∂²φγ⁻⁺„“]|\b[A-Z]\b|\bd\b', x) if b not in 'IVZ']
+    bad = [b for b in re.findall(r'[^\w\s.,:;!?]|[0-9αφγπΔ²³⁴]|\b[A-Z]\b|\bd\b|GeV', x) if b not in 'IVZ']
     if bad: print('Pozor, doplň mluvené znění do OV:', k, bad)
 
 model = sys.argv[1]; only = sys.argv[2:] or list(T)
