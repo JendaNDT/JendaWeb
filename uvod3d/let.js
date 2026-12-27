@@ -27,6 +27,7 @@ const ISLES = [
   { id:'ballista', make:Q.strelnice, day:6.3, up:3.4, hw:9, hh:6.2, az:12, el:13, r:9.6, seed:223 },
   { id:'nekourim', make:Q.plice, day:6.65, up:4.8, hw:8.6, hh:6.8, az:-14, el:7, r:9, seed:239 },
   { id:'paperlings', make:O.papir, day:7, up:4.4, hw:8.9, hh:5.8, az:13, el:9, r:9, seed:97 },
+  { id:'shadowling', make:Q.zahrada, day:7.3, up:5, hw:8.9, hh:7, az:-13, el:8, r:9.2, seed:257 },
 ].map((s, i) => { const side = i % 2 ? 1 : -1, x = -9 * side, z = -128 - 64 * i; return { ...s, side, at:[x, 0, z], look:[x, s.up, z] }; }), END = ISLES.at(-1).at[2];
 const STOPS = [
   { id:'uvod', make:O.napis, day:0, at:[0, 0, 0] },

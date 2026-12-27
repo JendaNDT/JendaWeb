@@ -727,7 +727,7 @@ const appCopy = (app, lang) => {
 const APP_KEYS = {
   24:'vandrak', 25:'nekourim', 26:'ballista', 27:'engitab', 28:'rt-asistent', 30:'georeminder', 31:'bomberman',
   32:'rocker', 33:'lost-signal', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
-  37:'rovnice-standardniho-modelu', 38:'zivy-sesit',
+  37:'rovnice-standardniho-modelu', 38:'zivy-sesit', 39:'shadowling',
 };
 const appKey = app => APP_KEYS[app.id] || slugify(app.name);
 // Odkaz #app=… najde aplikaci podle čísla, dnešního názvu i podle původního názvu.
@@ -740,7 +740,7 @@ const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? '
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
-  games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
   learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
@@ -881,6 +881,7 @@ const WEBP_IMAGES = new Set([
   '/icons/bomberman-2.0.5.png',
   '/icons/engitab.png',
   '/icons/georeminder-ci196.png',
+  '/icons/shadowling.png',
   '/icons/skoda-racer.png',
   '/icons/vandrak.png',
   '/icons/zivy-sesit.png',
@@ -898,6 +899,12 @@ const WEBP_IMAGES = new Set([
   '/screenshots/rovnice-web.2/vlny.jpg',
   '/screenshots/rovnice-web.3/objev.jpg',
   '/screenshots/rovnice-web.3/rozbor.jpg',
+  '/screenshots/shadowling-0.8/jeskyne.jpg',
+  '/screenshots/shadowling-0.8/kamaradi.jpg',
+  '/screenshots/shadowling-0.8/reka.jpg',
+  '/screenshots/shadowling-0.8/titul.jpg',
+  '/screenshots/shadowling-0.8/vez.jpg',
+  '/screenshots/shadowling-0.8/zahrada.jpg',
   '/screenshots/showcase/ballista-dark-v1.png',
   '/screenshots/showcase/engitab-dark-v1.png',
   '/screenshots/showcase/georeminder-dark-v1.png',
@@ -1650,10 +1657,12 @@ const SEA_ISLES = [
   ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
   ['nekourim', 'Klepni a strom se zhluboka nadechne.', 'Tap and the tree takes a deep breath.'],
   ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
+  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
 ];
 const seaIsles = () => {
   const apps = (window.APPS_DATA || []).filter(isLiveApp);
-  return SEA_ISLES.map(([slug, cs, en]) => ({ slug, cs, en, app:apps.find(a => appKey(a) === slug) })).filter(s => s.app);
+  // Strana karty patří k ostrovu (viz side v let.js), i když jiná aplikace z katalogu zmizí.
+  return SEA_ISLES.map(([slug, cs, en], i) => ({ slug, cs, en, right:i % 2 === 0, app:apps.find(a => appKey(a) === slug) })).filter(s => s.app);
 };
 
 function SeaWorld({ lang, hold, onFail }) {
@@ -1778,8 +1787,8 @@ function SeaFlight({ lang, onOpen }) {
   if (!isles.length) return null;
   return (
     <div id="ostrovy">
-      {isles.map(({ slug, app, cs:hintCs, en:hintEn }, i) => (
-        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug} style={{ '--app':app.color || 'var(--a1)' }}>
+      {isles.map(({ slug, app, right, cs:hintCs, en:hintEn }) => (
+        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${right ? ' is-right' : ''}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug} style={{ '--app':app.color || 'var(--a1)' }}>
           <div className="sea-card">
             <div className="sea-app">
               {app.icon_url ? <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />
@@ -1811,6 +1820,7 @@ Object.assign(window, { Nav, Hero, BackgroundFX, SeaWorld, SeaMusic, SeaFlight, 
 const { useState: __useS, useEffect: __useE, useLayoutEffect: __useL, useMemo: __useM, useCallback: __useC, useRef: __useR } = React;
 
 const APP_VISUALS = {
+  shadowling: { src:'/screenshots/shadowling-0.8/zahrada.jpg', kind:'landscape', cs:'Přepni den a noc a najdi cestu.', en:'Switch day and night to find the way.' },
   'zivy-sesit': { src:'/screenshots/zivy-sesit-0.18/stroj.jpg', kind:'landscape', cs:'Nakresli to a pusť to.', en:'Draw it and set it going.' },
   'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
@@ -1830,6 +1840,12 @@ const APPS_PREVIEW_COUNT = 6;
 
 // Captions follow the image URL, including when a catalog changes its order.
 const APP_SCREENSHOT_CAPTIONS = {
+  '/screenshots/shadowling-0.8/titul.jpg': { cs:'Titulní obrazovka: Shadowling, kamarádi a věž za zahradou.', en:'The title screen: Shadowling, his friends and the tower behind the garden.' },
+  '/screenshots/shadowling-0.8/zahrada.jpg': { cs:'Noc ve Ztracených zahradách: fialové stíny jsou teď pevné a dá se po nich přejít.', en:'Night in the Lost Gardens: the purple shadows are solid now and you can cross them.' },
+  '/screenshots/shadowling-0.8/jeskyne.jpg': { cs:'Jeskyně ve dne. Lucerník hlídá cestu, ve tmě usne.', en:'The caves by day. The lantern creature guards the way and falls asleep in the dark.' },
+  '/screenshots/shadowling-0.8/reka.jpg': { cs:'Řeky: loďka z listí, háčky a lampy u zátoky.', en:'The rivers: a boat made of leaves, hooks and lamps by the bay.' },
+  '/screenshots/shadowling-0.8/vez.jpg': { cs:'Věž v horách, Jádro úsvitu a sluneční sova.', en:'The tower in the mountains, the Dawn Core and the sun owl.' },
+  '/screenshots/shadowling-0.8/kamaradi.jpg': { cs:'Album s dvaceti zachráněnými kamarády.', en:'The album of twenty rescued friends.' },
   '/screenshots/zivy-sesit-0.18/mapa.jpg': { cs:'Mapa se všemi devíti třídami a volným kreslením.', en:'The map with all nine grades and free drawing.' },
   '/screenshots/zivy-sesit-0.18/stroj.jpg': { cs:'Kladivo strčí do kuličky, ta sepne vypínač a žárovka se rozsvítí.', en:'A hammer hits the ball, the ball closes the switch and the bulb lights up.' },
   '/screenshots/zivy-sesit-0.18/kapaliny.jpg': { cs:'Volná stránka: med, voda a olej se usadí podle hustoty.', en:'A free page: honey, water and oil settle by density.' },

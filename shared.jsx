@@ -178,7 +178,7 @@ const appCopy = (app, lang) => {
 const APP_KEYS = {
   24:'vandrak', 25:'nekourim', 26:'ballista', 27:'engitab', 28:'rt-asistent', 30:'georeminder', 31:'bomberman',
   32:'rocker', 33:'lost-signal', 34:'paperlings', 35:'skoda-racer', 36:'ostrov-v-oblacich',
-  37:'rovnice-standardniho-modelu', 38:'zivy-sesit',
+  37:'rovnice-standardniho-modelu', 38:'zivy-sesit', 39:'shadowling',
 };
 const appKey = app => APP_KEYS[app.id] || slugify(app.name);
 // Odkaz #app=… najde aplikaci podle čísla, dnešního názvu i podle původního názvu.
@@ -191,7 +191,7 @@ const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? '
   : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
 // Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
 const APP_CATEGORIES = {
-  games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  games: ['bomberman', 'skoda-racer', 'shadowling', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
   learning: ['zivy-sesit', 'rovnice-standardniho-modelu'],
   tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
 };
@@ -332,6 +332,7 @@ const WEBP_IMAGES = new Set([
   '/icons/bomberman-2.0.5.png',
   '/icons/engitab.png',
   '/icons/georeminder-ci196.png',
+  '/icons/shadowling.png',
   '/icons/skoda-racer.png',
   '/icons/vandrak.png',
   '/icons/zivy-sesit.png',
@@ -349,6 +350,12 @@ const WEBP_IMAGES = new Set([
   '/screenshots/rovnice-web.2/vlny.jpg',
   '/screenshots/rovnice-web.3/objev.jpg',
   '/screenshots/rovnice-web.3/rozbor.jpg',
+  '/screenshots/shadowling-0.8/jeskyne.jpg',
+  '/screenshots/shadowling-0.8/kamaradi.jpg',
+  '/screenshots/shadowling-0.8/reka.jpg',
+  '/screenshots/shadowling-0.8/titul.jpg',
+  '/screenshots/shadowling-0.8/vez.jpg',
+  '/screenshots/shadowling-0.8/zahrada.jpg',
   '/screenshots/showcase/ballista-dark-v1.png',
   '/screenshots/showcase/engitab-dark-v1.png',
   '/screenshots/showcase/georeminder-dark-v1.png',

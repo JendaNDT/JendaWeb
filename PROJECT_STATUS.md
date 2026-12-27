@@ -2,8 +2,16 @@
 
 - Ostrov, filtr, pořadí v katalogu, náhled i odkaz `#app=…` se párují podle čísla řádku v databázi (`APP_KEYS` a `appKey` v `shared.jsx`), ne podle názvu. Po přejmenování funguje starý i nový odkaz.
 - Obaly alb Relax a Celtic Code drží podle id alba, takže přežijí i přejmenování alba.
+- Shadowling (číslo 39) je v párování taky.
 - Nová vydaná aplikace potřebuje řádek v `APP_KEYS`, kategorii v `APP_CATEGORIES`, ostrov ve `SEA_ISLES` a model v `uvod3d/`. Testy hlídají, že seznamy souhlasí.
 - Ověřeno v Chromiu s přejmenovanými čtyřmi aplikacemi a jedním albem v testovacích datech. Databáze se neměnila.
+
+## 2026-12-27 — Shadowling 0.8.0 v katalogu
+
+- Nová hra pro Android: APK ke stažení, ikona, šest snímků, český a anglický popis, označená jako alfa verze. Podrobnosti v `SHADOWLING_RELEASE.md`.
+- Patnáctý ostrov v letu: zahrada s Jádrem úsvitu, věží a Shadowlingem. Klepnutí přepne den a noc, v noci se rozsvítí lampa a zpevní fialové plošiny.
+- **Oprava:** karta u ostrova stojí vždy naproti němu. Dřív se strana počítala z pořadí v katalogu, a když jedna aplikace chyběla (třeba v záložním seznamu), další karty ostrovy zakrývaly.
+- Ověřeno v Chromiu se softwarovým kreslením: 1280 × 720, 1600 × 900 a mobil 390 px, klepnutí na ostrov, karta a okno aplikace. Skutečný telefon, Safari a plynulost na opravdové grafické kartě nezkoušeny.
 
 ## 2026-12-27 — Dopilovaný vzhled 3D světa (nasazeno)
 
