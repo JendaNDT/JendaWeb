@@ -1,4 +1,4 @@
-## 2026-12-27 — Ostrov pro každou aplikaci (čeká na nasazení)
+## 2026-12-27 — Ostrov pro každou aplikaci (nasazeno)
 
 - Let má všech 14 aplikací z katalogu, předtím jich mělo ostrov jen šest.
 - **Nové ostrovy:** Rocker (pódium s kytarou a aparátem), Lost Signal (rozlomený ovladač se třemi hrdiny), Vandrák (tábor pod horami), EngiTab (dílna s ozubenými koly), GeoReminder (městečko se špendlíkem), RT Asistent (rentgen svaru), Ballista (balista a terč), Nekouřím (strom ve tvaru plic). Na každý jde klepnout.
