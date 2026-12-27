@@ -374,10 +374,12 @@ const SEA_ISLES = [
   ['ballista', 'Klepni a balista vystřelí na terč.', 'Tap to fire at the target.'],
   ['nekourim', 'Klepni a strom se zhluboka nadechne.', 'Tap and the tree takes a deep breath.'],
   ['paperlings', 'Klepni a postavičky vyskočí.', 'Tap to make the characters jump.'],
+  ['shadowling', 'Klepni a přepni den a noc.', 'Tap to switch between day and night.'],
 ];
 const seaIsles = () => {
   const apps = (window.APPS_DATA || []).filter(isLiveApp);
-  return SEA_ISLES.map(([slug, cs, en]) => ({ slug, cs, en, app:apps.find(a => slugify(a.name) === slug) })).filter(s => s.app);
+  // Strana karty patří k ostrovu (viz side v let.js), i když jiná aplikace z katalogu zmizí.
+  return SEA_ISLES.map(([slug, cs, en], i) => ({ slug, cs, en, right:i % 2 === 0, app:apps.find(a => slugify(a.name) === slug) })).filter(s => s.app);
 };
 
 function SeaWorld({ lang, hold, onFail }) {
@@ -502,8 +504,8 @@ function SeaFlight({ lang, onOpen }) {
   if (!isles.length) return null;
   return (
     <div id="ostrovy">
-      {isles.map(({ slug, app, cs:hintCs, en:hintEn }, i) => (
-        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${i % 2 ? '' : ' is-right'}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug} style={{ '--app':app.color || 'var(--a1)' }}>
+      {isles.map(({ slug, app, right, cs:hintCs, en:hintEn }) => (
+        <section key={slug} id={'ostrov-' + slug} className={`sea-isle${right ? ' is-right' : ''}`} data-sea data-stop={slug} aria-labelledby={'sea-' + slug} style={{ '--app':app.color || 'var(--a1)' }}>
           <div className="sea-card">
             <div className="sea-app">
               {app.icon_url ? <img src={webImage(app.icon_url)} alt="" width="56" height="56" loading="lazy" />

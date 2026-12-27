@@ -2,6 +2,7 @@
 const { useState: __useS, useEffect: __useE, useLayoutEffect: __useL, useMemo: __useM, useCallback: __useC, useRef: __useR } = React;
 
 const APP_VISUALS = {
+  shadowling: { src:'/screenshots/shadowling-0.8/zahrada.jpg', kind:'landscape', cs:'Přepni den a noc a najdi cestu.', en:'Switch day and night to find the way.' },
   'zivy-sesit': { src:'/screenshots/zivy-sesit-0.18/stroj.jpg', kind:'landscape', cs:'Nakresli to a pusť to.', en:'Draw it and set it going.' },
   'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
@@ -21,6 +22,12 @@ const APPS_PREVIEW_COUNT = 6;
 
 // Captions follow the image URL, including when a catalog changes its order.
 const APP_SCREENSHOT_CAPTIONS = {
+  '/screenshots/shadowling-0.8/titul.jpg': { cs:'Titulní obrazovka: Shadowling, kamarádi a věž za zahradou.', en:'The title screen: Shadowling, his friends and the tower behind the garden.' },
+  '/screenshots/shadowling-0.8/zahrada.jpg': { cs:'Noc ve Ztracených zahradách: fialové stíny jsou teď pevné a dá se po nich přejít.', en:'Night in the Lost Gardens: the purple shadows are solid now and you can cross them.' },
+  '/screenshots/shadowling-0.8/jeskyne.jpg': { cs:'Jeskyně ve dne. Lucerník hlídá cestu, ve tmě usne.', en:'The caves by day. The lantern creature guards the way and falls asleep in the dark.' },
+  '/screenshots/shadowling-0.8/reka.jpg': { cs:'Řeky: loďka z listí, háčky a lampy u zátoky.', en:'The rivers: a boat made of leaves, hooks and lamps by the bay.' },
+  '/screenshots/shadowling-0.8/vez.jpg': { cs:'Věž v horách, Jádro úsvitu a sluneční sova.', en:'The tower in the mountains, the Dawn Core and the sun owl.' },
+  '/screenshots/shadowling-0.8/kamaradi.jpg': { cs:'Album s dvaceti zachráněnými kamarády.', en:'The album of twenty rescued friends.' },
   '/screenshots/zivy-sesit-0.18/mapa.jpg': { cs:'Mapa se všemi devíti třídami a volným kreslením.', en:'The map with all nine grades and free drawing.' },
   '/screenshots/zivy-sesit-0.18/stroj.jpg': { cs:'Kladivo strčí do kuličky, ta sepne vypínač a žárovka se rozsvítí.', en:'A hammer hits the ball, the ball closes the switch and the bulb lights up.' },
   '/screenshots/zivy-sesit-0.18/kapaliny.jpg': { cs:'Volná stránka: med, voda a olej se usadí podle hustoty.', en:'A free page: honey, water and oil settle by density.' },
