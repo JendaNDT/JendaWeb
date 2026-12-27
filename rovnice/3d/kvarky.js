@@ -3,7 +3,7 @@
 const E = window.E3, { gl, clamp, mix, ss, num, add, norm, cross, TAU } = E, r = String.raw;
 const COL = [[.88, .13, .2], [.09, .62, .34], [.18, .38, .93]], BREAK = 1.3, SIG = .9, DIR = norm([.86, .3, .42]), Q = .115;
 const len = a => Math.hypot(...a), lerp = (a, b, t) => a.map((x, i) => mix(x, b[i], t)), rnd = (a, b) => a + Math.random() * (b - a), ball3 = R => { let p; do p = [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]; while (len(p) > 1); return p.map(x => x * R); };
-let q = [], mes = [], g = null, wait = 1, pull = null, auto = 0, sparks = [], sea = [], flash = 0, fp = [0, 0, 0], pair = 0, P = {}, beat = 0, turn = 0;
+let q = [], mes = [], g = null, wait = 1, pull = null, auto = 0, sparks = [], sea = [], flash = 0, fp = [0, 0, 0], pair = 0, beat = 0, turn = 0;
 const J = [0, 0, 0];
 const reset = () => { q = [0, 1, 2].map(i => ({ f: 'uud'[i], col: i, a: i * TAU / 3 + 1, p: [0, 0, 0], v: [0, 0, 0] })); q.forEach((k, i) => k.p = home(i)); mes = []; g = null; wait = .6; pull = null; auto = 0; sparks = []; flash = 0; pair = 0; };
 const home = i => { const k = q[i], R = .45 + .03 * Math.sin(E.clock * 2.3 + i * 2), t = .55 + .25 * Math.sin(turn * .3), c = Math.cos(k.a) * R, s = Math.sin(k.a) * R; return [c, s * Math.sin(t), s * Math.cos(t)]; };
@@ -51,16 +51,7 @@ E.scenes.splice(1, 0, {
     return { val: mes.length ? n[0].toUpperCase() + n.slice(1) + ' + ' + pions() : 'Proton', lit: { qg: g ? Math.max(1 - g.t * 2.2, g.t * 2.2 - 1.2, .25) : .1, g3: clamp((l - .4) / .5), g4: clamp((l - .55) / .75) * .9, np: pair * 1.6 },
       cells: [['', 'délka trubice', num(l, 2) + ' fm', 'praskne kolem 1,3'], ['', 'energie v ní', num(l * SIG, 2) + ' GeV', '0,9 na femtometr'], ['', 'náboj celku', (t > 0 ? '+' : '') + num(t), mes.length ? `${num(b)} + ${num(t - b)}, sedí` : '⅔ + ⅔ − ⅓'], ['', 'volné kvarky', '0', 'vždycky']] };
   },
-  gl(E) {
-    P.tube = E.prog(`layout(location=0)in vec2 a;uniform mat4 uVP;uniform vec3 uA,uB,uU,uV;uniform float uR,uTime;out vec3 vN;out vec3 vP;out float vT;void main(){vec3 n=cos(a.y)*uU+sin(a.y)*uV;float l=distance(uA,uB),w=1.+.09*sin(a.x*l*16.-uTime*5.);vN=n;vT=a.x*l;vP=mix(uA,uB,a.x)+n*uR*w;gl_Position=uVP*vec4(vP,1.);}`,
-      `in vec3 vN;in vec3 vP;in float vT;uniform vec3 uEye,uSky;uniform float uTime,uHot,uDark;out vec4 o;${E.ENV}
-void main(){vec3 N=normalize(vN),V=normalize(uEye-vP);float f=max(dot(N,V),0.),fr=pow(1.-f,2.);float b=.5+.5*sin(vT*38.-uTime*9.);vec3 c=mix(vec3(1.,.86,.72),vec3(1.,.95,.45),uHot);c=mix(c,vec3(1.),b*.35);c+=env(reflect(-V,N),uSky)*fr*.4+pow(max(dot(N,normalize(L+V)),0.),60.);o=vec4(c,clamp(.26+.5*fr+.16*b+uHot*.22,0.,.95));}`);
-    P.shell = E.prog(`layout(location=0)in vec3 a;uniform mat4 uVP;uniform vec4 uS;uniform float uTime;out vec3 vN;out vec3 vP;void main(){vec3 n=a;float w=1.+.018*sin(a.x*7.+uTime*1.7)+.018*sin(a.y*8.-uTime*1.3+a.z*5.);vN=n;vP=uS.xyz+a*uS.w*w;gl_Position=uVP*vec4(vP,1.);}`,
-      `in vec3 vN;in vec3 vP;uniform vec3 uEye,uSky;uniform float uA,uDark;out vec4 o;${E.ENV}
-void main(){vec3 N=normalize(vN),V=normalize(uEye-vP);float f=abs(dot(N,V)),fr=pow(1.-f,2.4);vec3 c=mix(uSky,vec3(1.,.95,.88),.55+.35*fr)+pow(max(dot(N,normalize(L+V)),0.),70.)*.8;o=vec4(c,uA*(.10+.62*fr+pow(max(dot(N,normalize(L+V)),0.),70.)*.6));}`);
-    const v = [], A = 26, C = 18; for (let i = 0; i <= A; i++) for (let j = 0; j <= C; j++) v.push(i / A, j / C * TAU); P.mesh = E.mesh(v, 2, E.gridIdx(A, C));
-  },
-  rope(a, b, hot) { const d = add(b, a, -1), l = len(d); if (l < .05) return; const w = norm(d), U = norm(cross(w, Math.abs(w[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), V = cross(w, U), n = Math.min(150, 24 + (l * 95 | 0)), pts = []; for (let i = 0; i <= n; i++) { const t = i / n, h = t * l * 52 - E.clock * 5, R = .036 * Math.min(1, t * 8, (1 - t) * 8); pts.push(add(add(add(a, d, t), U, Math.cos(h) * R), V, Math.sin(h) * R)); } E.ribbon(pts, .0085, .95, mix(0, 1, hot) > .5 ? [.75, .16, .05] : [.42, .1, .06]); const u = E.use(P.tube); gl.uniform3fv(u.uA, a); gl.uniform3fv(u.uB, b); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uV, V); gl.uniform1f(u.uR, .064); gl.uniform1f(u.uHot, hot); E.drawMesh(P.mesh); },
+  gl() { },
   draw() {
     E.floor(-.05, -1.15, -.03, 1.9, .24);
     const letter = (p, s, c, col = [1, 1, 1, 1]) => E.sprite(E.toward(p, s * 1.06), s * 2.5, E.glyph(c), col), quark = (p, k, big = 1) => E.sphere(p, Q * big, COL[k], 0, null, 1), balls = [];
@@ -69,9 +60,9 @@ void main(){vec3 N=normalize(vN),V=normalize(uEye-vP);float f=abs(dot(N,V)),fr=p
     let gp = null; if (g) { const a = q[g.a].p, b = q[g.b].p, t = ss(0, 1, g.t), up = norm(add(add(a, b), [0, .4, 0])); gp = add(lerp(a, b, t), up, Math.sin(t * Math.PI) * .2); E.sphere(gp, .05, COL[g.ca], .15, COL[g.cb]); }
     gl.depthMask(false);
     E.blend(1); sea.forEach(s => { const a = Math.sin(s.t * Math.PI) ** 2; E.sprite(s.p, .05 + .07 * a, -1, [...lerp(COL[s.c], [1, .95, .8], .5), a]); E.sprite(s.p, .028, -1, [1, 1, 1, a]); }); E.blend(0);
-    q.forEach(k => { const l = len(k.p); this.rope(J, add(k.p, norm(k.p), -Q * .7), clamp((l - .5) / .75)); }); mes.forEach(m => { const [a, b] = qm(m); this.rope(a, b, clamp((m.sep - .35) * 3)); });
+    q.forEach(k => { const l = len(k.p); E.rope(J, add(k.p, norm(k.p), -Q * .7), clamp((l - .5) / .75)); }); mes.forEach(m => { const [a, b] = qm(m); E.rope(a, b, clamp((m.sep - .35) * 3)); });
     if (g) { const a = q[g.a].p, b = q[g.b].p, up = norm(add(add(a, b), [0, .4, 0])), pts = []; for (let i = 0; i <= 40; i++) { const f = i / 40, t = ss(0, 1, Math.max(0, g.t - .3 * (1 - f))), h = f * 26, R = .022 * f; pts.push(add(add(add(lerp(a, b, t), up, Math.sin(t * Math.PI) * .2), E.ax.u, Math.sin(h) * R), E.ax.s, Math.cos(h) * R)); } E.ribbon(pts, .008, f => f, [1, 1, 1]); }
-    const sh = (c, R, al) => { const u = E.use(P.shell); gl.uniform4f(u.uS, ...c, R); gl.uniform1f(u.uA, al); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); E.drawMesh(E.sph); gl.cullFace(gl.BACK); E.drawMesh(E.sph); gl.disable(gl.CULL_FACE); };
+    const sh = E.shell;
     balls.forEach(b => letter(b[0], b[1], b[2], b[3])); mes.forEach(m => sh(m.c, .36, clamp(1 - (m.sep - .3) * 3))); sh(J, .84, clamp(1.25 - (longest() - .5)));
     E.blend(1); sparks.forEach(s => E.sprite(s.p, .07 * clamp(s.t * 2), -1, [1, .85, .5, clamp(s.t * 1.6)])); if (flash > 0) { E.sprite(fp, .3 + (1 - flash) * 1.3, -1, [1, .9, .6, flash]); E.sprite(fp, .25, -1, [1, 1, 1, flash]); } if (gp) E.sprite(gp, .22, -1, [1, 1, 1, .4]); E.blend(0); gl.depthMask(true);
   },

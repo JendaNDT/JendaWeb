@@ -1,3 +1,10 @@
+## 2026-12-27 — Rovnice: všech sedm kapitol ve 3D
+
+- Na žádost autora převedeny i zbylé kapitoly: Setkání (nákres v čase se skleněnou deskou „teď“), Rozpad (jeden posuvník času pro celý děj), Neutrina (detektor, který losuje podle vzorce) a Duchové. Soubory `rovnice/3d/setkani.js`, `rozpad.js`, `neutrina.js`, `duchove.js`.
+- Základ `engine.js` nově umí trubky a vlnovky, popisky v prostoru, skleněnou desku a duchy. Trubice a slupka z Kvarků se přesunuly do něj.
+- Na telefonech má volné hraní zhuštěné ovládání, aby na scénu zbylo víc místa. Ploché verze v `anim.js` zůstávají jako záloha bez WebGL 2.
+- Ověřeno: `build_site.cjs` + `--check`, všechny testy z `BUILD.md`, proklikání všech kapitol, tlačítek a posuvníků v Chromiu (360 až 1180 px, na šířku, bez WebGL). Všech 24 dějů v Setkání zachovává náboj. Skutečný telefon pro 3D zatím nepotvrzen.
+
 ## 2026-12-27 — Rovnice: kapitoly Vlny, Kvarky a Higgs ve 3D
 
 - Na žádost autora mají tři ze sedmi animovaných kapitol novou podobu: vedený příběh s kamerou a zpomalením, živě se rozsvěcující kousky rovnice, volné hraní prstem, volitelný zvuk a vibrace. Zbývají Setkání, Rozpad, Neutrina a Duchové.
