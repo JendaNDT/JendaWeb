@@ -3,15 +3,16 @@
   "name": "Rovnice standardního modelu",
   "platform": "PWA",
   "color": "#ffc93c",
-  "cs": "Slavná rovnice částicové fyziky vysvětlená česky a bez předchozích znalostí. Sedm animací, které ovládáš prstem: vytáhni kvark z protonu, pusť kuličku do Higgsova údolí, rozlož neutron krok za krokem nebo sleduj, jak neutrino cestou mění druh.\n\nCelá rovnice je rozdělená na 44 kousků. Klepni na jeden a uvidíš animovaný nákres, vysvětlení, tip na ověření a výřez z původního obrázku. K tomu tři pokusy s vlastními čísly a slovník symbolů. U každé animace je napsáno, co je spočítané a co zjednodušené.\n\nOtevře se v prohlížeči, bez instalace a zdarma. Aplikace je česky. Zkoušeno na telefonu s Androidem v Chromu a na počítači v Chromiu, iPhone a Safari zatím ne.",
-  "en": "The famous equation of particle physics explained in Czech, with no prior knowledge needed. Seven animations you control by touch: pull a quark out of a proton, drop a ball into the Higgs valley, take a neutron decay apart step by step, or watch a neutrino change its type in flight.\n\nThe whole equation is split into 44 pieces. Tap one to see an animated diagram, an explanation, a way to check it and a crop of the original image. There are also three experiments with your own numbers and a glossary of symbols. Every animation says what is calculated and what is simplified.\n\nOpens in the browser, free and with nothing to install. The app is in Czech. Tested on an Android phone in Chrome and on a computer in Chromium; iPhone and Safari have not been tested yet.",
+  "cs": "Slavná rovnice částicové fyziky vysvětlená česky a bez předchozích znalostí. Sedm animací, které ovládáš prstem: vytáhni kvark z protonu, pusť kuličku do Higgsova údolí, rozlož neutron krok za krokem nebo sleduj, jak neutrino cestou mění druh.\n\nCelá rovnice je rozdělená na 44 kousků. Klepni na jeden a rozebereš ho po jednotlivých písmenech, uvidíš nákres, tip na ověření i výřez z původního obrázku. K tomu kvíz, slovník a pět pokusů: třeba objevíš Higgsův boson z vlastních srážek nebo si nastavíš jiný vesmír. U každé animace je napsáno, co je spočítané a co zjednodušené.\n\nOtevře se v prohlížeči, bez instalace a zdarma. Aplikace je česky. Zkoušeno na telefonu s Androidem v Chromu a na počítači v Chromiu, iPhone a Safari zatím ne.",
+  "en": "The famous equation of particle physics explained in Czech, with no prior knowledge needed. Seven animations you control by touch: pull a quark out of a proton, drop a ball into the Higgs valley, take a neutron decay apart step by step, or watch a neutrino change its type in flight.\n\nThe whole equation is split into 44 pieces. Tap one to take it apart letter by letter, with a diagram, a way to check it and a crop of the original image. There is also a quiz, a glossary and five experiments: discover the Higgs boson from your own collisions, or set up a different universe. Every animation says what is calculated and what is simplified.\n\nOpens in the browser, free and with nothing to install. The app is in Czech. Tested on an Android phone in Chrome and on a computer in Chromium; iPhone and Safari have not been tested yet.",
   "link": "/rovnice/",
   "icon_url": "/rovnice/icon-192.png",
   "sort": -6,
   "screenshots": [
     "/screenshots/rovnice-web.2/higgs.jpg",
     "/screenshots/rovnice-web.2/vlny.jpg",
-    "/screenshots/rovnice-web.1/rovnice.jpg",
+    "/screenshots/rovnice-web.3/objev.jpg",
+    "/screenshots/rovnice-web.3/rozbor.jpg",
     "/screenshots/rovnice-web.2/telefon.jpg"
   ]
 }

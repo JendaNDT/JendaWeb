@@ -48,6 +48,10 @@ void main(){vec3 d=uB-uA;float l=length(d),e=clamp(min(a.x,1.-a.x)*l/.14,0.,1.),
 void main(){if(uClip.z>0.&&fract(vT*uClip.z)>.58)discard;float a=uCol.a;if(uClip.y>.5){bool g=vP.x>uClip.x;if(g!=(uClip.y>1.5))discard;if(g)a*=uClip.w;}
 vec3 N=normalize(vN),V=normalize(uEye-vP);float d=max(dot(N,L),0.),f=max(dot(N,V),0.);vec3 c=uCol.rgb*(.38+.3*(N.y*.5+.5)+.5*d);c+=env(reflect(-V,N),uSky)*pow(1.-f,4.)*.4+pow(max(dot(N,normalize(L+V)),0.),40.)*.45;if(uClip.y>.5)c+=vec3(1.,.9,.6)*exp(-pow((vP.x-uClip.x)/.03,2.));o=vec4(c,a);}`);
   const pv = [], PA = 96, PC = 10; for (let i = 0; i <= PA; i++) for (let j = 0; j <= PC; j++) pv.push(i / PA, j / PC * TAU); G.pipeM = E.mesh(pv, 2, E.gridIdx(PA, PC)); const rv = []; for (let i = 0; i < 2; i++) for (let j = 0; j <= 22; j++) rv.push(i, j / 22 * TAU); G.ringM = E.mesh(rv, 2, E.gridIdx(1, 22));
+  G.box = E.prog(`layout(location=0)in vec3 a;uniform mat4 uVP;uniform vec3 uC,uH;out vec3 vP;void main(){vP=uC+a*uH;gl_Position=uVP*vec4(vP,1.);}`,
+    `in vec3 vP;uniform vec3 uEye,uSky,uCol;out vec4 o;${E.ENV}
+void main(){vec3 N=normalize(cross(dFdx(vP),dFdy(vP))),V=normalize(uEye-vP);if(dot(N,V)<0.)N=-N;vec3 c=uCol*(.42+.26*(N.y*.5+.5)+.55*max(dot(N,L),0.))+env(reflect(-V,N),uSky)*pow(1.-max(dot(N,V),0.),4.)*.35;o=vec4(c,1.);}`);
+  G.boxM = E.mesh([-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1, -1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1], 3, [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3]);
   G.pane = E.prog(`uniform mat4 uVP;uniform vec4 uS;out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;gl_Position=uVP*vec4(uS.x,uS.y+q.x*uS.z,q.y*uS.w,1.);}`,
     `in vec2 q;uniform float uDark;out vec4 o;void main(){vec2 e=abs(q);float m=max(e.x,e.y),b=smoothstep(.965,.985,m);vec2 g=q*5.;vec2 l=1.-smoothstep(vec2(0.),vec2(1.3),abs(fract(g-.5)-.5)/fwidth(g));float s=smoothstep(.0,.5,.5-abs(q.x+q.y*.6-.35));o=vec4(vec3(1.),.13+.12*max(l.x,l.y)+.6*b+.10*s);}`);
   G.boo = E.prog(`layout(location=0)in vec2 a;uniform mat4 uVP;uniform vec4 uS;uniform vec3 uU,uV;uniform float uTime;out vec3 vN;out vec3 vP;
@@ -76,6 +80,7 @@ E.rope = (a, b, hot) => { const d = add(b, a, -1), l = Math.hypot(...d); if (l <
 E.shell = (c, R, al) => { const u = E.use(G.shell); gl.uniform4f(u.uS, ...c, R); gl.uniform1f(u.uA, al); gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); E.drawMesh(G.sph); gl.cullFace(gl.BACK); E.drawMesh(G.sph); gl.disable(gl.CULL_FACE); };
 /* trubka: wave = [výchylka, hustota vln, fáze], tap = kužel, clip = [x, 1 jen před / 2 jen za, čárkování, průhlednost za] */
 E.pipe = (a, b, R, col, { wave = [0, 1, 0], tap = 0, clip = [0, 0, 0, 0], up = null, alpha = 1, low = 0 } = {}) => { const d = norm(add(b, a, -1)), U = up || norm(cross(d, Math.abs(d[2]) > .95 ? [0, 1, 0] : [0, 0, 1])), V = cross(d, U), u = E.use(G.pipe); gl.uniform3fv(u.uA, a); gl.uniform3fv(u.uB, b); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uV, V); gl.uniform3fv(u.uW, wave); gl.uniform1f(u.uR, R); gl.uniform1f(u.uTap, tap); gl.uniform4f(u.uCol, ...col, alpha); gl.uniform4fv(u.uClip, clip); E.drawMesh(low ? G.ringM : G.pipeM); };
+E.box = (c, h, col) => { const u = E.use(G.box); gl.uniform3fv(u.uC, c); gl.uniform3fv(u.uH, h); gl.uniform3fv(u.uCol, col); E.drawMesh(G.boxM); };
 E.pane = (x, y, h, w) => { const u = E.use(G.pane); gl.uniform4f(u.uS, x, y, h, w); gl.bindVertexArray(G.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
 E.boo = (p, s, al) => { const u = E.use(G.boo), h = norm([E.ax.s[0], 0, E.ax.s[2]]); gl.uniform4f(u.uS, ...p, s); gl.uniform3fv(u.uU, h); gl.uniform3fv(u.uV, cross(h, [0, 1, 0])); gl.uniform1f(u.uA, al); E.drawMesh(G.booM); };
 E.pie = (p, r, q, C, low) => { const u = E.use(G.pie); gl.uniform4f(u.uS, ...p, r); gl.uniform3fv(u.uP, q); gl.uniform3fv(u.uC0, C[0]); gl.uniform3fv(u.uC1, C[1]); gl.uniform3fv(u.uC2, C[2]); gl.uniform3fv(u.uRt, E.ax.s); gl.uniform3fv(u.uUp, E.ax.u); E.drawMesh(low ? G.low : G.sph); };
@@ -115,16 +120,17 @@ function icon() { const k = E.mode === 'free' ? 'again' : E.playing ? 'pause' : 
 function cap() { const s = S.story[E.step], h = E.mode === 'story' ? `<b>${s.h}</b>${s.t}` : `<b>Teď ty</b>${S.freeText}`; if (h !== shown) $('cap').innerHTML = shown = h; $('acts').hidden = E.mode !== 'free'; $('say').classList.toggle('fr', E.mode === 'free'); $('hint').hidden = E.mode !== 'free' || S.used || !S.hint; $('hint').textContent = S.hint; }
 const camGoal = c => Object.assign(goal, { x: 0, y: 0, z: 0 }, c);
 E.go = i => { E.mode = 'story'; E.step = i; E.st = 0; S.story[i].go(); camGoal(S.story[i].cam(0)); cap(); icon(); };
-E.free = () => { E.mode = 'free'; S.free(); cap(); icon(); if (S.slider) slider(); };
-function slider() { $('sl').value = S.slider.get(); $('slo').textContent = S.slider.text(S.slider.get()); }
-E.slider = () => S.slider && E.mode === 'free' && slider();
+E.free = () => { E.mode = 'free'; S.free(); cap(); icon(); slider(); };
+const SL = () => S.sliders || (S.slider ? [S.slider] : []);
+function slider() { SL().forEach((q, i) => { $('sl' + (i || '')).value = q.get(); $('slo' + (i || '')).textContent = q.text(q.get()); }); }
+E.slider = () => E.mode === 'free' && slider();
 E.setScene = id => {
   S = E.scenes.find(s => s.id === id) || E.scenes[0]; E.S = S; act = {}; shown = ''; grab = null;
   document.getElementById('tri').dataset.sec = S.sec; $('ttl').textContent = S.title;
   $('eq').innerHTML = S.pieces.map(([i, x, t]) => { let m; try { m = katex.renderToString(x); } catch (e) { m = '<code>' + x + '</code>'; } return `<div class="p" id="t-p-${i}">${m}<span class="s">${t}</span></div>`; }).join('');
   $('run').innerHTML = [0, 1, 2, 3].map(i => `<div><span class="n"><i id="t-c${i}"></i><em id="t-n${i}"></em></span><b id="t-r${i}"></b><span class="m" id="t-m${i}"></span></div>`).join('');
   $('seg').innerHTML = S.story.map((s, i) => `<button data-i="${i}" aria-label="Část ${i + 1}: ${s.h}"><i></i></button>`).join('');
-  $('acts').innerHTML = (S.slider ? `<label class="sl">${S.slider.label} <b id="t-slo"></b><input id="t-sl" type="range" min="${S.slider.min}" max="${S.slider.max}" step="${S.slider.step}"></label>` : '') + S.acts.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('') + '<button class="l st" data-a="-pribeh">Příběh znovu</button>' + (E.next ? `<button class="l" data-go="anim-${E.next.id}">Další: ${E.next.chip}</button>` : '<button class="l" data-go="rovnice">Celá rovnice</button>');
+  $('acts').innerHTML = SL().map((q, i) => `<label class="sl">${q.label} <b id="t-slo${i || ''}"></b><input id="t-sl${i || ''}" type="range" min="${q.min}" max="${q.max}" step="${q.step}"></label>`).join('') + S.acts.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('') + '<button class="l st" data-a="-pribeh">Příběh znovu</button>' + (E.next ? `<button class="l" data-go="${E.next.go || 'anim-' + E.next.id}">Další: ${E.next.chip}</button>` : '<button class="l" data-go="rovnice">Celá rovnice</button>');
   $('terms').innerHTML = (E.terms || []).map(t => `<button data-term="${t.id}">${t.n} (ř. ${t.a})</button>`).join(''); $('ok').innerHTML = S.ok.map(x => `<li>${x}</li>`).join(''); $('no').innerHTML = S.no.map(x => `<li>${x}</li>`).join(''); cv.setAttribute('aria-label', S.alt); colors(); S.reset(); if (E.au) voices();
   E.go(calm ? S.calmStep : 0); if (calm) E.playing = false; icon(); Object.assign(cam, goal);
 };
@@ -152,7 +158,7 @@ function frame(now) {
 const pos = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 function bind() {
   $('acts').onclick = e => { const a = e.target.dataset.a; if (!a) return; E.playing = true; if (a === '-pribeh') return E.go(0); S.act(a); E.buzz(10); };
-  $('acts').oninput = e => { if (e.target.id === 't-sl') { E.playing = true; S.slider.set(+e.target.value); $('slo').textContent = S.slider.text(+e.target.value); } };
+  $('acts').oninput = e => { const m = e.target.id.match(/^t-sl(\d?)$/); if (m) { const q = SL()[+m[1]]; E.playing = true; q.set(+e.target.value); $('slo' + m[1]).textContent = q.text(+e.target.value); } };
   $('seg').onclick = e => { const b = e.target.closest('button'); if (b) { E.playing = true; E.go(+b.dataset.i); } };
   $('play').onclick = () => { if (E.mode === 'free') { E.playing = true; E.go(0); } else { E.playing = !E.playing; if (E.au) E.to(E.au.m.gain, E.sOn && E.playing ? .5 : 0); icon(); } };
   $('snd').onclick = () => { try { E.au ||= audio(); E.sOn = !E.sOn; if (E.sOn) E.au.A.resume(); voices(); E.to(E.au.m.gain, E.sOn ? .5 : 0); $('snd').setAttribute('aria-pressed', E.sOn); E.buzz(15); } catch (e) { E.sOn = false; $('snd').hidden = true; } };
@@ -161,7 +167,7 @@ function bind() {
   cv.addEventListener('pointermove', e => { if (!grab) return; const [x, y] = pos(e); if (grab.hit) return S.move(x, y); if (E.mode === 'story' && Math.hypot(x - grab.x, y - grab.y) > 12) { E.free(); grab.az = goal.az = cam.az; grab.el = goal.el; } if (E.mode === 'free') { goal.az = grab.az + (x - grab.x) * .008; goal.el = clamp(grab.el + (y - grab.y) * .005, S.minEl ?? .08, 1.35); } });
   for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { if (grab && grab.hit) S.up(); grab = null; });
 }
-const MAP = { pole: 'vlny', setkani: 'setkani', kvarky: 'kvarky', higgs: 'higgs', rozpad: 'rozpad', neutrina: 'neutrina', duchove: 'duchove' };
+const MAP = { pole: 'vlny', setkani: 'setkani', kvarky: 'kvarky', higgs: 'higgs', rozpad: 'rozpad', neutrina: 'neutrina', duchove: 'duchove', objev: 'objev', vesmir: 'vesmir' };
 /* Umí tohle zařízení kapitolu ve 3D? Když ne, stránka ukáže plochou verzi. */
 E.has = id => !!gl && !E.broken && !!MAP[id];
 async function boot() {

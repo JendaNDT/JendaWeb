@@ -1,3 +1,12 @@
+## 2026-12-27 — Rovnice: rozbor po symbolech, kvíz a nové pokusy
+
+- **Sekce Rovnice:** nahoře zkrácená podoba „na hrnek“ (klepnutí rozsvítí, co se v ní skrývá), každý kousek jde rozebrat po symbolech s barevným rozlišením (`rovnice/rozbor.js`, 692 symbolů), kvíz s osmi otázkami a přehled prošlých kousků.
+- **Sekce Pokusy:** každý pokus má vlastní obrazovku a adresu `#pokus-…`. Nové ve 3D: Objev Higgse (`3d/objev.js`, hmotnost se počítá ze čtyř stop, jistota v sigma) a Jiný vesmír (`3d/vesmir.js`, dva posuvníky). Slož částici má sbírku 12 částic.
+- V prohlížeči uživatele se nově ukládá jen: prošlé kousky, nejlepší výsledek kvízu a sbírka částic (`rovnice-prosel`, `rovnice-kviz`, `rovnice-sbirka`).
+- `engine.js` umí víc posuvníků a kvádry. Bez WebGL 2 se místo 3D pokusů otevře Slož částici.
+- Karta: nový text (pět pokusů, kvíz) a dva snímky v `screenshots/rovnice-web.3/`.
+- Ověřeno: všechny testy z `BUILD.md`, hmotnost ze stop sedí na víc než deset desetinných míst, 60 zkušebních objevů (medián 195 srážek), žádný falešný poplach z 200 běhů bez Higgse. Skutečný telefon nezkoušen.
+
 ## 2026-12-27 — Rovnice: všech sedm kapitol ve 3D
 
 - Na žádost autora převedeny i zbylé kapitoly: Setkání (nákres v čase se skleněnou deskou „teď“), Rozpad (jeden posuvník času pro celý děj), Neutrina (detektor, který losuje podle vzorce) a Duchové. Soubory `rovnice/3d/setkani.js`, `rozpad.js`, `neutrina.js`, `duchove.js`.

@@ -22,6 +22,8 @@ const APP_SCREENSHOT_CAPTIONS = {
   '/screenshots/rovnice-web.2/higgs.jpg': { cs:'Higgsovo pole ve 3D: v údolí mají částice hmotnost a letí různě rychle.', en:'The Higgs field in 3D: in the valley, particles have mass and move at different speeds.' },
   '/screenshots/rovnice-web.2/vlny.jpg': { cs:'Závod fotonu s hmotnou částicí, spočítaný přímo z rovnice pole.', en:'A photon races a massive particle, computed directly from the field equation.' },
   '/screenshots/rovnice-web.2/telefon.jpg': { cs:'Na telefonu: trubice mezi kvarky praskla a vznikl neutron a pion.', en:'On a phone: the tube between quarks snapped into a neutron and a pion.' },
+  '/screenshots/rovnice-web.3/objev.jpg': { cs:'Pokus: hrbolek u 125 GeV v grafu z vlastních srážek je Higgsův boson.', en:'An experiment: the bump at 125 GeV in your own collision data is the Higgs boson.' },
+  '/screenshots/rovnice-web.3/rozbor.jpg': { cs:'Kousek rovnice rozebraný po jednotlivých symbolech.', en:'A piece of the equation taken apart symbol by symbol.' },
   '/screenshots/rovnice-web.1/rovnice.jpg': { cs:'Celá rovnice po kouscích, na každý jde klepnout.', en:'The whole equation in pieces you can tap.' },
   '/screenshots/rovnice-web.1/telefon.jpg': { cs:'Na telefonu: kvark z protonu samotný nevytáhneš.', en:'On a phone: a quark never comes out of the proton alone.' },
   '/paperlings/game.png': { cs:'Origami postavičky v první misi Paperlings.', en:'Origami characters in the first Paperlings mission.' },
