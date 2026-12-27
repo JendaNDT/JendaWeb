@@ -150,12 +150,7 @@ window.GISCUS_CONFIG = {
 
 // Build log — monthly highlights for the public stats section
 window.BUILD_LOG = [
-  { date:'2026-06', cs:'Vydal jsem Celtic Code (album, 6 skladeb)',     en:'Released Celtic Code (album, 6 tracks)' },
-  { date:'2026-05', cs:'Vývoj redesignu jenda.dev a nových case study', en:'Redesign of jenda.dev and new case studies' },
-  { date:'2026-04', cs:'Spuštění BetaBudgetZen + 280 commitů',         en:'Launched BetaBudgetZen + 280 commits' },
-  { date:'2026-03', cs:'Experiment: hudební AI vizualizace v real-time',  en:'Experiment: real-time music AI visualization' },
-  { date:'2026-02', cs:'PolyGlot 2.0 — spaced repetition na 4 jazyky',   en:'PolyGlot 2.0 — spaced repetition for 4 languages' },
-  { date:'2026-01', cs:'Nový rok, nový setup — 18 commitů denně',       en:'New year, new setup — 18 commits per day' },
+  { date:'2026-06', cs:'Vydal jsem Celtic Code (album, 2 skladby)', en:'Released Celtic Code (album, 2 tracks)' },
 ];
 
 // Public stats — displayed in PublicStats section
@@ -245,7 +240,7 @@ window.STRINGS = {
     err_email:'Zadej platný e-mail',
     err_msg:'Napiš mi alespoň krátkou zprávu',
     mode_auto:'Auto', mode_light:'Světlý', mode_dark:'Tmavý',
-    cs_label:'Případová studie',
+    cs_label:'Studie konceptu',
     cs_back:'Zpět na hlavní stranu',
     cs_problem:'Problém',
     cs_approach:'Řešení',
@@ -260,7 +255,7 @@ window.STRINGS = {
     stats_albums:'vydaných alb',
     stats_apps:'aplikací v provozu',
     stats_tracks:'skladeb celkem',
-    stats_studies:'případových studií',
+    stats_studies:'studií a konceptů',
     stats_recent:'Poslední měsíce',
     compare_title:'Kterou si vybrat?',
     compare_desc:'Srovnej moje 3 nejoblíbenější aplikace',
@@ -325,7 +320,7 @@ window.STRINGS = {
     err_email:'Please enter a valid email',
     err_msg:'Please write a short message',
     mode_auto:'Auto', mode_light:'Light', mode_dark:'Dark',
-    cs_label:'Case study',
+    cs_label:'Concept study',
     cs_back:'Back to home',
     cs_problem:'Problem',
     cs_approach:'Approach',
@@ -340,7 +335,7 @@ window.STRINGS = {
     stats_albums:'albums released',
     stats_apps:'apps running',
     stats_tracks:'tracks total',
-    stats_studies:'case studies',
+    stats_studies:'studies and concepts',
     stats_recent:'Recent months',
     compare_title:'Which one to pick?',
     compare_desc:'Compare my 3 most popular apps',

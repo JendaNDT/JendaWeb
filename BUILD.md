@@ -18,6 +18,7 @@ node tests/multipart-downloads.cjs
 node tests/lost-signal.cjs
 node tests/tower-defense.cjs
 node tests/rovnice.cjs
+node tests/catalog.cjs
 ```
 
 `python3 build_jsx.py` remains a compatibility entry point and invokes the same
@@ -54,3 +55,9 @@ network replies and caches. They do not send mail, play production audio, alter
 statistics, or prove behavior on a physical phone. Before publishing, also verify
 real keyboard input, both color modes, 320–430 px layouts, script-failure/retry,
 and an existing installed PWA update in a permitted browser test environment.
+
+Catalog images are served as smaller WebP copies next to the originals. After
+adding or replacing an icon, cover or screenshot, run `python3 tools/obrazky/zmensi.py`
+(needs Pillow) and then the build. An image without a copy still works, only larger.
+Every newly published app also needs a category in `APP_CATEGORIES` in `shared.jsx`,
+otherwise it is missing from the catalog filters; `tests/catalog.cjs` checks this.

@@ -101,7 +101,7 @@ function SearchOverlay({ lang, onClose, onPlay }) {
     app: lang === 'cs' ? 'Aplikace' : 'App',
     album: lang === 'cs' ? 'Album' : 'Album',
     track: lang === 'cs' ? 'Skladba' : 'Track',
-    'case-study': lang === 'cs' ? 'Případová studie' : 'Case study',
+    'case-study': lang === 'cs' ? 'Koncept' : 'Concept',
   };
   const typeColor = {
     app: 'var(--a1)',

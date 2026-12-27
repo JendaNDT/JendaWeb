@@ -1,3 +1,14 @@
+## 2026-12-27 — Koncepty bez ohlasů, lehčí obrázky, nový katalog (čeká na nasazení)
+
+- **Studie:** všech 20 stránek má štítek Koncept a větu, že aplikace není ke stažení. Oddíl Výsledek s vymyšlenými ohlasy je pryč. V hledání a v deníku se jim říká koncepty. Štítky typu „2024 · 3 týdny“ zůstaly.
+- **Obrázky:** 41 úsporných kopií `.webp` vedle originálů (17,1 → 2,5 MB), vyrábí je `tools/obrazky/zmensi.py`. Seznam je v `shared.jsx` (`WEBP_IMAGES`), převod adresy dělá `webImage`. Databáze dál odkazuje na originály a odkaz „Originál“ v galerii vede na ně.
+- **Katalog:** první jsou BomberMan, Fyzika pastelkou a Škoda Racer (`featuredAppSlugs`), dál platí pořadí z adminu. Na úvod šest aplikací a tlačítko „Zobrazit všechny aplikace“. Filtr nebo hledání ukáže vždy všechny shody.
+- **Filtry:** Hry, Učení, Nástroje a Hned v prohlížeči místo platforem (platformu najde hledání). Místo „PWA“ a „Web“ se ukazuje Webová aplikace a Webová hra. **Každou novou aplikaci je potřeba přidat do `APP_CATEGORIES` v `shared.jsx`.**
+- **Mobil:** nižší karty, čísla v deníku po dvou vedle sebe. Stránka má se stejnými daty 9 019 místo 15 002 px.
+- **Vyhledávače a sdílení:** v `sitemap.xml` přibyly Rovnice, Ostrov v oblacích, Lost Signal a RT Asistent. Obě hry mají popis a obrázek `nahled.jpg`. Kvůli tomu se změnil `index.html` her a jeho otisk v `manifest.json` Ostrova; samotné hry jsou beze změny.
+- **Drobnosti:** tmavé pruhy pod poli formuláře, ikona Facebooku, „2 skladby“ v deníku (databáze upravena rovnou, záložní deník v `data.js` srovnán s ní).
+- Ověřeno: `build_site.cjs` + `--check`, všechny testy z `BUILD.md` vč. nového `tests/catalog.cjs`, Chromium na 1366, 412 a 320 px bez chyb a bez vodorovného posouvání. Skutečný telefon a Safari nezkoušeny.
+
 ## 2026-12-27 — Rovnice: nové rozmístění nabídek
 
 - **Počítač (od 1100 px šířky a 560 px výšky):** jedna boční nabídka vlevo, kapitoly přímo pod svou částí. V Rovnici je zvlášť Celá rovnice, Kvíz a skupina „Rozsviť v rovnici“. U 3D je vpravo místo prázdné plochy klikací seznam částí příběhu.

@@ -659,7 +659,6 @@ function scrollToSection(id) {
 
 // Presentation uses the same availability rules for cards, filters and counters.
 const isLiveApp = app => !!(app.link && app.link.trim() && app.link.trim() !== '#');
-const appSupportsPlatform = (app, platform) => String(app.platform || '').split(' / ').includes(platform);
 function downloadParts(link) {
   if (typeof link !== 'string' || !link.startsWith('[')) return null;
   try {
@@ -723,7 +722,19 @@ const appCopy = (app, lang) => {
   const parts = text.split(/\n\s*\n|\s+(?=(?:Verze|Version) \d)/).filter(Boolean);
   return { intro: parts[0] || '', details: parts.slice(1).join('\n\n') };
 };
-const featuredAppSlugs = ['georeminder', 'engitab'];
+// Three most downloaded releases lead the catalog; the rest follows the order set in admin.
+const featuredAppSlugs = ['bomberman', 'fyzika-pastelkou', 'skoda-racer'];
+const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
+const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
+  : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
+// Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
+const APP_CATEGORIES = {
+  games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  learning: ['fyzika-pastelkou', 'zivy-sesit', 'rovnice-standardniho-modelu'],
+  tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
+};
+const appMatchesFilter = (app, filter) => filter === 'all' || (filter === 'browser' ? isBrowserApp(app)
+  : !!APP_CATEGORIES[filter]?.includes(slugify(app.name)));
 
 
 // ── Storage keys ────────────────────────────────────────────────────────
@@ -814,6 +825,8 @@ function SocialIco({ id, size = 22 }) {
     return <svg {...svgProps} viewBox="0 0 32 32"><path d="M0 20.25c0 2.07 1.564 3.75 3.5 3.75.26 0 .516-.03.76-.083L4.27 24H28.5C30.43 24 32 22.43 32 20.5c0-1.77-1.328-3.228-3.047-3.46A8.499 8.499 0 0022 10a8.48 8.48 0 00-5.86 2.34A5.5 5.5 0 0011 11a5.49 5.49 0 00-4.898 3.013A4.003 4.003 0 000 17.75v2.5z"/></svg>;
   if (id === 'instagram')
     return <svg {...svgProps}><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>;
+  if (id === 'facebook')
+    return <svg {...svgProps}><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.099 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.026 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.931-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.099 24 12.073z"/></svg>;
   if (id === 'bandcamp')
     return <svg {...svgProps}><path d="M0 18.75l7.437-13.5H24l-7.438 13.5z"/></svg>;
   return <span style={{ fontSize: size * 0.55, fontWeight: 700 }}>{id[0].toUpperCase()}</span>;
@@ -847,6 +860,55 @@ const fmtTime = (s) => {
   return `${m}:${x < 10 ? '0' : ''}${x}`;
 };
 
+// Smaller WebP copies made by tools/obrazky/zmensi.py. Unknown addresses (new
+// releases, CMS uploads) stay as they are, so nothing breaks before a copy exists.
+// webp:start
+const WEBP_IMAGES = new Set([
+  '/artwork/celtic-code-v1.png',
+  '/artwork/relax-v1.png',
+  '/icons/ballista.png',
+  '/icons/bomberman-2.0.5.png',
+  '/icons/engitab.png',
+  '/icons/fyzika-pastelkou.png',
+  '/icons/georeminder-ci196.png',
+  '/icons/skoda-racer.png',
+  '/icons/vandrak.png',
+  '/icons/zivy-sesit.png',
+  '/paperlings/game.png',
+  '/paperlings/icon.png',
+  '/screenshots/bomberman-2.1.1/battle.png',
+  '/screenshots/bomberman-2.2.0/achievement-progress-cs.png',
+  '/screenshots/bomberman-2.2.0/map-vote.png',
+  '/screenshots/bomberman-2.2.0/team-battle.png',
+  '/screenshots/bomberman-2.3.0/save-overwrite-cs.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/editor.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/experiment.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/magnifier.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/repeat.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/water-oil.png',
+  '/screenshots/lost-signal-web.1/mission-01.png',
+  '/screenshots/rocker/metronome-desktop-v1.jpg',
+  '/screenshots/rovnice-web.2/higgs.jpg',
+  '/screenshots/rovnice-web.2/telefon.jpg',
+  '/screenshots/rovnice-web.2/vlny.jpg',
+  '/screenshots/rovnice-web.3/objev.jpg',
+  '/screenshots/rovnice-web.3/rozbor.jpg',
+  '/screenshots/showcase/ballista-dark-v1.png',
+  '/screenshots/showcase/engitab-dark-v1.png',
+  '/screenshots/showcase/georeminder-dark-v1.png',
+  '/screenshots/showcase/nekourim-dark-v1.png',
+  '/screenshots/showcase/rt-asistent-v1.jpg',
+  '/screenshots/showcase/vandrak-dark-v1.png',
+  '/screenshots/zivy-sesit-0.18/cesta.jpg',
+  '/screenshots/zivy-sesit-0.18/duha.jpg',
+  '/screenshots/zivy-sesit-0.18/kapaliny.jpg',
+  '/screenshots/zivy-sesit-0.18/mapa.jpg',
+  '/screenshots/zivy-sesit-0.18/stroj.jpg',
+  '/screenshots/zivy-sesit-0.18/trida.jpg',
+]);
+// webp:end
+const webImage = src => WEBP_IMAGES.has(src) ? src.replace(/\.(?:png|jpe?g)$/, '.webp') : src;
+
 // Local artwork is shared by the catalog, hero, track list and player.
 // An explicit CMS cover remains authoritative for future releases.
 function albumCover(album) {
@@ -856,7 +918,7 @@ function albumCover(album) {
     relax: '/artwork/relax-v1.png',
     'celtic-code': '/artwork/celtic-code-v1.png',
   };
-  return covers[slugify(album.title)] || '';
+  return webImage(covers[slugify(album.title)] || '');
 }
 
 // Procedural fallback for albums that have no artwork yet.
@@ -1054,6 +1116,7 @@ function SectionDivider() {
 Object.assign(window, {
   THEMES, applyTheme, resolveMode, applyMode, tx, preferredScrollBehavior, scrollToSection,
   isLiveApp, isPlayableTrack, publishedAlbums, appCopy, featuredAppSlugs,
+  APP_CATEGORIES, appMatchesFilter, isBrowserApp, platformLabel,
   PLAYER_STORAGE_KEY, VOL_STORAGE_KEY,
   LIKES_TRACKS_KEY, LIKES_APPS_KEY,
   getLikedItems, isItemLiked, toggleLikedItem, apiToggleLike,
@@ -1061,7 +1124,7 @@ Object.assign(window, {
   PlayIco, PauseIco, NextIco, PrevIco, DlIco, CloseIco, VolIco, MuteIco,
   ShuffleIco, RepeatIco, RepeatOneIco, ShareIco, SearchIco,
   SunIco, MoonIco, AutoIco, SocialIco,
-  EqBars, seededBars, fmtTime, parseDur, trackArt, albumArt, parseLRC,
+  EqBars, seededBars, fmtTime, parseDur, trackArt, albumArt, webImage, parseLRC,
   Btn, SectionLabel, SubLabel, SectionDivider, useCountUp,
 });
 
@@ -1069,7 +1132,7 @@ Object.assign(window, {
 // FILE: gallery.jsx
 // ==========================================
 // Fullscreen app screenshots with keyboard, swipe, pinch and bounded panning.
-function ScreenshotGallery({ images, captions = [], initialIndex, title, lang, onClose }) {
+function ScreenshotGallery({ images, originals = images, captions = [], initialIndex, title, lang, onClose }) {
   const [index, setIndex] = React.useState(initialIndex);
   const [view, setView] = React.useState({ scale:1, x:0, y:0 });
   const [interacting, setInteracting] = React.useState(false);
@@ -1190,7 +1253,7 @@ function ScreenshotGallery({ images, captions = [], initialIndex, title, lang, o
       </div>
       <footer className="gallery-footer">
         {captions[index] && <p className="gallery-description" aria-live="polite" aria-atomic="true">{captions[index]}</p>}
-        <div className="gallery-caption"><span aria-live="polite" aria-atomic="true">{index+1} / {images.length}</span><span className="gallery-hint">{cs ? 'Přejetím listuj · Přibliž tlačítkem nebo dvěma prsty' : 'Swipe to browse · Zoom with buttons or two fingers'}</span><a href={images[index]} target="_blank" rel="noopener">{cs ? 'Originál ↗' : 'Original ↗'}</a></div>
+        <div className="gallery-caption"><span aria-live="polite" aria-atomic="true">{index+1} / {images.length}</span><span className="gallery-hint">{cs ? 'Přejetím listuj · Přibliž tlačítkem nebo dvěma prsty' : 'Swipe to browse · Zoom with buttons or two fingers'}</span><a href={originals[index]} target="_blank" rel="noopener">{cs ? 'Originál ↗' : 'Original ↗'}</a></div>
         {images.length>1 && <div className="gallery-thumbnails">
           {images.map((src,i) => <button type="button" key={src+i} aria-label={`${cs ? 'Ukázka' : 'Screenshot'} ${i+1}`} aria-current={i===index ? 'true' : undefined}
             onClick={() => { setIndex(i); setFailed(false); constrain({ scale:1,x:0,y:0 }); }}><img src={src} alt="" loading="lazy" /></button>)}
@@ -1628,6 +1691,8 @@ const APP_VISUALS = {
   'zivy-sesit': { src:'/screenshots/zivy-sesit-0.18/stroj.jpg', kind:'landscape', cs:'Nakresli to a pusť to.', en:'Draw it and set it going.' },
   'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
+  'ostrov-v-oblacich': { src:'/screenshots/tower-defense-web.3/ostrov.jpg', kind:'desktop', cs:'Postav věže a ubraň létající ostrov.', en:'Build towers and defend the flying island.' },
+  'lost-signal': { src:'/screenshots/lost-signal-web.1/mission-01.png', kind:'desktop', cs:'Tři hrdinové uvnitř rozbitého ovladače.', en:'Three heroes inside a broken remote.' },
   rocker: { src:'/screenshots/rocker/metronome-desktop-v1.jpg', kind:'desktop', cs:'Metronom pro tvoje cvičení.', en:'A metronome for your practice.' },
   bomberman: { src:'/screenshots/bomberman-2.1.1/battle.png', kind:'desktop', cs:'Bomby, bludiště a společná hra v LAN.', en:'Bombs, mazes and LAN multiplayer.' },
   'fyzika-pastelkou': { src:'/screenshots/fyzika-pastelkou-0.1.23/experiment.png', kind:'landscape', cs:'Kresli. Zkoušej. Objevuj.', en:'Draw. Try. Discover.' },
@@ -1638,6 +1703,8 @@ const APP_VISUALS = {
   vandrak: { src:'/screenshots/showcase/vandrak-dark-v1.png', kind:'phone', cs:'Výbava na každou výpravu.', en:'Tools for every outdoor trip.' },
   'rt-asistent': { src:'/screenshots/showcase/rt-asistent-v1.jpg', kind:'desktop', cs:'Radiografické výpočty přehledně.', en:'Radiography calculations, clearly.' },
 };
+
+const APPS_PREVIEW_COUNT = 6;
 
 // Captions follow the image URL, including when a catalog changes its order.
 const APP_SCREENSHOT_CAPTIONS = {
@@ -1761,15 +1828,15 @@ function AppCard({ app, lang, mode = 'live', onOpen }) {
        }}>
       {visual && <div className={`app-stage app-stage-${visual.kind}`}>
         <span className="app-stage-caption">{lang === 'cs' ? visual.cs : visual.en}</span>
-        {visual.src ? <img src={visual.src} alt={visual.kind === 'icon' ? '' : (lang === 'cs' ? `Ukázka aplikace ${app.name}` : `${app.name} screenshot`)}
+        {visual.src ? <img src={webImage(visual.src)} alt={visual.kind === 'icon' ? '' : (lang === 'cs' ? `Ukázka aplikace ${app.name}` : `${app.name} screenshot`)}
           loading="lazy" decoding="async" width={visual.kind === 'icon' ? 192 : visual.kind === 'phone' ? 1080 : 1920} height={visual.kind === 'phone' ? 1920 : visual.kind === 'icon' ? 192 : 1080} />
           : <span className="app-stage-letter" aria-hidden="true">{app.name[0]}</span>}
       </div>}
       <div className="app-card-body">
         <div className="app-card-heading">
-          {app.icon_url ? <img className="app-icon" src={app.icon_url} alt="" width="40" height="40" loading="lazy" />
+          {app.icon_url ? <img className="app-icon" src={webImage(app.icon_url)} alt="" width="40" height="40" loading="lazy" />
             : <span className="app-icon app-letter" aria-hidden="true">{app.name[0]}</span>}
-          <div><h3>{app.name}</h3><span className="app-platform">{app.platform}</span> <AppReleaseStage app={app} lang={lang} /></div>
+          <div><h3>{app.name}</h3><span className="app-platform">{platformLabel(app, lang)}</span> <AppReleaseStage app={app} lang={lang} /></div>
         </div>
         <p>{appCopy(app, lang).intro}</p>
         <AppDownloadCount app={app} lang={lang} />
@@ -1836,21 +1903,30 @@ function AppsSection({ lang, onOpen }) {
   const [filter, setFilter] = __useS('all');
   const [query, setQuery] = __useS('');
   const [showStudies, setShowStudies] = __useS(false);
+  const [showAll, setShowAll] = __useS(false);
   const [ref, vis] = useInView();
   const apps = window.APPS_DATA || [];
   const live = apps.filter(isLiveApp);
   const studies = apps.filter(a => !isLiveApp(a));
   const q = query.trim().toLocaleLowerCase();
-  const matches = a => (!q || [a.name, a.cs, a.en].some(t => String(t || '').toLocaleLowerCase().includes(q)))
-    && (filter === 'all' || appSupportsPlatform(a, filter));
+  const matches = a => (!q || [a.name, a.cs, a.en, a.platform, platformLabel(a, lang)].some(t => String(t || '').toLocaleLowerCase().includes(q)))
+    && appMatchesFilter(a, filter);
   const matchingLive = live.filter(matches);
   const matchingStudies = studies.filter(matches);
   const featured = featuredAppSlugs.map(slug => matchingLive.find(a => slugify(a.name) === slug)).filter(Boolean);
   const otherLive = matchingLive.filter(a => !featured.includes(a));
   const orderedLive = [...featured, ...otherLive];
+  // The full catalog starts short; a filter or a search always shows every match.
+  const canCollapse = filter === 'all' && !q && orderedLive.length > APPS_PREVIEW_COUNT;
+  const visibleLive = canCollapse && !showAll ? orderedLive.slice(0, APPS_PREVIEW_COUNT) : orderedLive;
+  const toggleAll = () => {
+    if (showAll) scrollToSection('apps');
+    setShowAll(!showAll);
+  };
   const pills = [
     { key: 'all', label: lang === 'cs' ? 'Vše' : 'All', count: live.length },
-    ...['PWA', 'Android', 'Windows', 'macOS'].map(key => ({ key, label: key, count: live.filter(a => appSupportsPlatform(a, key)).length })),
+    ...[['games', 'Hry', 'Games'], ['learning', 'Učení', 'Learning'], ['tools', 'Nástroje', 'Tools'], ['browser', 'Hned v prohlížeči', 'In your browser']]
+      .map(([key, cs, en]) => ({ key, label: lang === 'cs' ? cs : en, count: live.filter(a => appMatchesFilter(a, key)).length })),
   ];
   const cards = (items, mode = 'live') => <AppGrid items={items} mode={mode} lang={lang} onOpen={onOpen} />;
 
@@ -1876,11 +1952,16 @@ function AppsSection({ lang, onOpen }) {
             className="catalog-search" />
         </div>
 
-        {orderedLive.length > 0 ? cards(orderedLive) : (
+        {orderedLive.length > 0 ? cards(visibleLive) : (
           <p role="status" className="catalog-empty">
             {lang === 'cs' ? 'Tomuto hledání neodpovídá žádná dostupná aplikace.' : 'No available apps match your search.'}
           </p>
         )}
+
+        {canCollapse && <button className="catalog-more" aria-expanded={showAll} onClick={toggleAll}>
+          {showAll ? (lang === 'cs' ? 'Zobrazit méně' : 'Show fewer')
+            : (lang === 'cs' ? `Zobrazit všechny aplikace (${orderedLive.length})` : `Show all apps (${orderedLive.length})`)}
+        </button>}
 
         {matchingStudies.length > 0 && (
           <div className="catalog-disclosure">
@@ -2045,7 +2126,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
               overflow: 'hidden'
             }}>
               {app.icon_url ? (
-                <img src={app.icon_url} alt={app.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={webImage(app.icon_url)} alt={app.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 app.name[0]
               )}
@@ -2059,11 +2140,11 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
                   background: isPWA ? 'color-mix(in srgb, var(--a1) 14%, transparent)' : 'rgba(34,197,94,0.15)',
                   color: isPWA ? 'var(--a1)' : '#4ade80',
                   border: `1px solid ${isPWA ? 'color-mix(in srgb, var(--a1) 35%, transparent)' : 'rgba(34,197,94,0.3)'}`,
-                }}>{app.platform}</span>
+                }}>{platformLabel(app, lang)}</span>
                 <AppReleaseStage app={app} lang={lang} />
               </div>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                {!isLiveApp(app) ? (lang === 'cs' ? 'Studie / koncept' : 'Study / concept') : isPWA ? (lang === 'cs' ? 'Webová aplikace' : 'Web app') : (lang === 'cs' ? `Aplikace pro ${app.platform}` : `${app.platform} app`)}
+                {!isLiveApp(app) ? (lang === 'cs' ? 'Studie / koncept' : 'Study / concept') : isBrowserApp(app) ? (lang === 'cs' ? 'Spustíš přímo v prohlížeči' : 'Runs right in your browser') : (lang === 'cs' ? `Aplikace pro ${app.platform}` : `${app.platform} app`)}
               </div>
             </div>
           </div>
@@ -2164,7 +2245,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
                   background: '#070504', borderRadius: 10, overflow: 'hidden',
                   border: '1px solid var(--border)', height: 'clamp(240px, 48vh, 420px)'
                 }}>
-                  <img src={src} alt={screenshotCaptions[idx] || `${app.name} — ${lang === 'cs' ? 'ukázka' : 'screenshot'} ${idx + 1}`} loading="lazy" style={{
+                  <img src={webImage(src)} alt={screenshotCaptions[idx] || `${app.name} — ${lang === 'cs' ? 'ukázka' : 'screenshot'} ${idx + 1}`} loading="lazy" style={{
                     width: '100%', height: '100%', minHeight:0, flex:1, objectFit: 'contain'
                   }} />
                   {screenshotCaptions[idx] && <span className="app-screenshot-caption">{screenshotCaptions[idx]}</span>}
@@ -2193,7 +2274,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
         </div>
       </div>
     </div>
-    {galleryIndex !== null && <ScreenshotGallery images={screenshots} captions={screenshotCaptions} initialIndex={galleryIndex} title={app.name} lang={lang} onClose={closeGallery} />}</>
+    {galleryIndex !== null && <ScreenshotGallery images={screenshots.map(webImage)} originals={screenshots} captions={screenshotCaptions} initialIndex={galleryIndex} title={app.name} lang={lang} onClose={closeGallery} />}</>
   );
 }
 
@@ -4157,7 +4238,7 @@ function StatsSection({ lang }) {
       <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
         <SubLabel>{tx(lang,'stats_title')}</SubLabel>
 
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:14, marginBottom:42 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:14, marginBottom:42 }}>
           {[
             { num: albumsCount,  lbl: tx(lang,'stats_albums') },
             { num: appsCount,    lbl: tx(lang,'stats_apps') },
@@ -4431,7 +4512,7 @@ function SearchOverlay({ lang, onClose, onPlay }) {
     app: lang === 'cs' ? 'Aplikace' : 'App',
     album: lang === 'cs' ? 'Album' : 'Album',
     track: lang === 'cs' ? 'Skladba' : 'Track',
-    'case-study': lang === 'cs' ? 'Případová studie' : 'Case study',
+    'case-study': lang === 'cs' ? 'Koncept' : 'Concept',
   };
   const typeColor = {
     app: 'var(--a1)',

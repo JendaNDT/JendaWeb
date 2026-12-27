@@ -2,129 +2,153 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://jenda.cool/</loc>
-    <lastmod>2026-06-20</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://jenda.cool/rovnice/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jenda.cool/tower-defense/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jenda.cool/lost-signal/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jenda.cool/rt-asistent/</loc>
+    <lastmod>2026-09-17</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jenda.cool/paperlings/</loc>
+    <lastmod>2026-10-05</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://jenda.cool/case-studies/beatcraft.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/budgetzen.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/chordlens.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/colormood.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/dreamlog.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/focuswave.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/heartbeat.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/langbridge.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/meditapp.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/moodtrack.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/noteflow.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/pixelcam.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/polyglot.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/skywatch.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/soundsleep.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/spacetyper.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/stepsaga.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/taskflow.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/trailgps.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>https://jenda.cool/case-studies/vocaloop.html</loc>
-    <lastmod>2026-06-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.3</priority>
   </url>
-  <url><loc>https://jenda.cool/paperlings/</loc><lastmod>2026-10-05</lastmod></url>
 </urlset>

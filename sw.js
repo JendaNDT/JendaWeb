@@ -1,9 +1,9 @@
 // sw.js — Service worker for offline-first PWA
 // site-runtime:start
-const VERSION = "jw-v109-f20ac1d0ff2a64f8";
+const VERSION = "jw-v109-fc0096c6f0a529b9";
 const RUNTIME = [
-  "/site-assets/app.d4505afe12c748ff.js",
-  "/site-assets/data.150ea4f0be6ce598.js",
+  "/site-assets/app.c96990d9a326c0c6.js",
+  "/site-assets/data.6ee6daf6e295a382.js",
   "/site-assets/supabase-data.4d8170e487cb9876.js"
 ];
 // site-runtime:end
@@ -40,8 +40,8 @@ const SHELL = [
   '/icons/icon-maskable-192.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon-180.png',
-  '/icons/fyzika-pastelkou.png',
-  '/icons/georeminder-ci196.png',
+  '/icons/fyzika-pastelkou.webp',
+  '/icons/georeminder-ci196.webp',
 ];
 
 self.addEventListener('install', (e) => {

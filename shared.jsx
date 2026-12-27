@@ -110,7 +110,6 @@ function scrollToSection(id) {
 
 // Presentation uses the same availability rules for cards, filters and counters.
 const isLiveApp = app => !!(app.link && app.link.trim() && app.link.trim() !== '#');
-const appSupportsPlatform = (app, platform) => String(app.platform || '').split(' / ').includes(platform);
 function downloadParts(link) {
   if (typeof link !== 'string' || !link.startsWith('[')) return null;
   try {
@@ -174,7 +173,19 @@ const appCopy = (app, lang) => {
   const parts = text.split(/\n\s*\n|\s+(?=(?:Verze|Version) \d)/).filter(Boolean);
   return { intro: parts[0] || '', details: parts.slice(1).join('\n\n') };
 };
-const featuredAppSlugs = ['georeminder', 'engitab'];
+// Three most downloaded releases lead the catalog; the rest follows the order set in admin.
+const featuredAppSlugs = ['bomberman', 'fyzika-pastelkou', 'skoda-racer'];
+const isBrowserApp = app => app.platform === 'PWA' || app.platform === 'Web';
+const platformLabel = (app, lang) => app.platform === 'PWA' ? (lang === 'cs' ? 'Webová aplikace' : 'Web app')
+  : app.platform === 'Web' ? (lang === 'cs' ? 'Webová hra' : 'Browser game') : app.platform;
+// Catalog filters. Add every newly published app here; tests/catalog.cjs checks it.
+const APP_CATEGORIES = {
+  games: ['bomberman', 'skoda-racer', 'ostrov-v-oblacich', 'paperlings', 'lost-signal'],
+  learning: ['fyzika-pastelkou', 'zivy-sesit', 'rovnice-standardniho-modelu'],
+  tools: ['georeminder', 'engitab', 'rt-asistent', 'rocker', 'vandrak', 'ballista', 'nekourim', 'keepmind'],
+};
+const appMatchesFilter = (app, filter) => filter === 'all' || (filter === 'browser' ? isBrowserApp(app)
+  : !!APP_CATEGORIES[filter]?.includes(slugify(app.name)));
 
 
 // ── Storage keys ────────────────────────────────────────────────────────
@@ -265,6 +276,8 @@ function SocialIco({ id, size = 22 }) {
     return <svg {...svgProps} viewBox="0 0 32 32"><path d="M0 20.25c0 2.07 1.564 3.75 3.5 3.75.26 0 .516-.03.76-.083L4.27 24H28.5C30.43 24 32 22.43 32 20.5c0-1.77-1.328-3.228-3.047-3.46A8.499 8.499 0 0022 10a8.48 8.48 0 00-5.86 2.34A5.5 5.5 0 0011 11a5.49 5.49 0 00-4.898 3.013A4.003 4.003 0 000 17.75v2.5z"/></svg>;
   if (id === 'instagram')
     return <svg {...svgProps}><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>;
+  if (id === 'facebook')
+    return <svg {...svgProps}><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.099 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.413c0-3.026 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.931-1.956 1.886v2.264h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.099 24 12.073z"/></svg>;
   if (id === 'bandcamp')
     return <svg {...svgProps}><path d="M0 18.75l7.437-13.5H24l-7.438 13.5z"/></svg>;
   return <span style={{ fontSize: size * 0.55, fontWeight: 700 }}>{id[0].toUpperCase()}</span>;
@@ -298,6 +311,55 @@ const fmtTime = (s) => {
   return `${m}:${x < 10 ? '0' : ''}${x}`;
 };
 
+// Smaller WebP copies made by tools/obrazky/zmensi.py. Unknown addresses (new
+// releases, CMS uploads) stay as they are, so nothing breaks before a copy exists.
+// webp:start
+const WEBP_IMAGES = new Set([
+  '/artwork/celtic-code-v1.png',
+  '/artwork/relax-v1.png',
+  '/icons/ballista.png',
+  '/icons/bomberman-2.0.5.png',
+  '/icons/engitab.png',
+  '/icons/fyzika-pastelkou.png',
+  '/icons/georeminder-ci196.png',
+  '/icons/skoda-racer.png',
+  '/icons/vandrak.png',
+  '/icons/zivy-sesit.png',
+  '/paperlings/game.png',
+  '/paperlings/icon.png',
+  '/screenshots/bomberman-2.1.1/battle.png',
+  '/screenshots/bomberman-2.2.0/achievement-progress-cs.png',
+  '/screenshots/bomberman-2.2.0/map-vote.png',
+  '/screenshots/bomberman-2.2.0/team-battle.png',
+  '/screenshots/bomberman-2.3.0/save-overwrite-cs.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/editor.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/experiment.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/magnifier.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/repeat.png',
+  '/screenshots/fyzika-pastelkou-0.1.23/water-oil.png',
+  '/screenshots/lost-signal-web.1/mission-01.png',
+  '/screenshots/rocker/metronome-desktop-v1.jpg',
+  '/screenshots/rovnice-web.2/higgs.jpg',
+  '/screenshots/rovnice-web.2/telefon.jpg',
+  '/screenshots/rovnice-web.2/vlny.jpg',
+  '/screenshots/rovnice-web.3/objev.jpg',
+  '/screenshots/rovnice-web.3/rozbor.jpg',
+  '/screenshots/showcase/ballista-dark-v1.png',
+  '/screenshots/showcase/engitab-dark-v1.png',
+  '/screenshots/showcase/georeminder-dark-v1.png',
+  '/screenshots/showcase/nekourim-dark-v1.png',
+  '/screenshots/showcase/rt-asistent-v1.jpg',
+  '/screenshots/showcase/vandrak-dark-v1.png',
+  '/screenshots/zivy-sesit-0.18/cesta.jpg',
+  '/screenshots/zivy-sesit-0.18/duha.jpg',
+  '/screenshots/zivy-sesit-0.18/kapaliny.jpg',
+  '/screenshots/zivy-sesit-0.18/mapa.jpg',
+  '/screenshots/zivy-sesit-0.18/stroj.jpg',
+  '/screenshots/zivy-sesit-0.18/trida.jpg',
+]);
+// webp:end
+const webImage = src => WEBP_IMAGES.has(src) ? src.replace(/\.(?:png|jpe?g)$/, '.webp') : src;
+
 // Local artwork is shared by the catalog, hero, track list and player.
 // An explicit CMS cover remains authoritative for future releases.
 function albumCover(album) {
@@ -307,7 +369,7 @@ function albumCover(album) {
     relax: '/artwork/relax-v1.png',
     'celtic-code': '/artwork/celtic-code-v1.png',
   };
-  return covers[slugify(album.title)] || '';
+  return webImage(covers[slugify(album.title)] || '');
 }
 
 // Procedural fallback for albums that have no artwork yet.
@@ -505,6 +567,7 @@ function SectionDivider() {
 Object.assign(window, {
   THEMES, applyTheme, resolveMode, applyMode, tx, preferredScrollBehavior, scrollToSection,
   isLiveApp, isPlayableTrack, publishedAlbums, appCopy, featuredAppSlugs,
+  APP_CATEGORIES, appMatchesFilter, isBrowserApp, platformLabel,
   PLAYER_STORAGE_KEY, VOL_STORAGE_KEY,
   LIKES_TRACKS_KEY, LIKES_APPS_KEY,
   getLikedItems, isItemLiked, toggleLikedItem, apiToggleLike,
@@ -512,6 +575,6 @@ Object.assign(window, {
   PlayIco, PauseIco, NextIco, PrevIco, DlIco, CloseIco, VolIco, MuteIco,
   ShuffleIco, RepeatIco, RepeatOneIco, ShareIco, SearchIco,
   SunIco, MoonIco, AutoIco, SocialIco,
-  EqBars, seededBars, fmtTime, parseDur, trackArt, albumArt, parseLRC,
+  EqBars, seededBars, fmtTime, parseDur, trackArt, albumArt, webImage, parseLRC,
   Btn, SectionLabel, SubLabel, SectionDivider, useCountUp,
 });

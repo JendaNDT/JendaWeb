@@ -121,6 +121,12 @@ h2 {
 p { margin-bottom: 14px; color: var(--text); text-wrap: pretty; }
 p + p { margin-top: -2px; }
 
+.concept-note {
+  padding: 14px 18px; margin-bottom: 0;
+  border: 1px solid color-mix(in srgb, var(--a2) 40%, transparent);
+  border-radius: var(--r); background: var(--card); color: var(--muted);
+}
+
 ul { padding-left: 22px; margin-bottom: 14px; }
 li { margin-bottom: 6px; color: var(--text); }
 li::marker { color: var(--a1); }

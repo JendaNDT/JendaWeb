@@ -732,7 +732,9 @@
       .album-heading { display:flex; }
       .album-heading > span { margin-top:0; }
       .album-cover-mark { top:16px; left:16px; }
-      .app-stage { height:270px; }
+      .app-stage { height:220px; }
+      .app-card-body { padding:18px 20px; gap:12px; }
+      .app-card-action { padding-top:12px; }
     }
     @media (prefers-reduced-motion:reduce) {
       html { scroll-behavior:auto; }
@@ -751,10 +753,14 @@
     .app-slot { min-width:0; display:flex; }
     .app-slot > .app-card { width:100%; }
     .apps-grid .app-card p { font-size:15px !important; line-height:1.65 !important; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+    @media (max-width:480px) { .apps-grid .app-card p { -webkit-line-clamp:3; } }
 
     .apps-tools { display:flex; gap:16px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:32px; }
     .catalog-pill { padding:10px 16px; border:1px solid var(--border); border-radius:50px; color:var(--muted); font-size:14px; min-height:44px; }
     .catalog-pill[aria-pressed="true"] { background:var(--a1); color:var(--bg); border-color:var(--a1); }
+    .catalog-more { display:block; margin:28px auto 0; padding:14px 26px; min-height:48px; border:1px solid var(--border); border-radius:50px; background:var(--card); color:var(--text); font-size:15px; font-weight:600; }
+    .catalog-more:hover { border-color:var(--a1); }
+    @media (max-width:480px) { .catalog-more { width:100%; } }
     .catalog-search { min-width:0; width:280px; max-width:100%; padding:12px 16px; border-radius:24px; border:1px solid var(--border); background:var(--card); color:var(--text); font:inherit; }
     .catalog-heading { font-family:'Syne',sans-serif; font-size:20px; margin-bottom:20px; }
     .catalog-disclosure { margin-top:28px; border-top:1px solid var(--border); padding-top:12px; }
@@ -958,6 +964,7 @@
     }
     .field.err input, .field.err textarea { border-color: var(--error); }
     .field-err { font-size: 12px; color: var(--error); background: var(--bg); margin: 4px 2px 0; min-height: 14px; }
+    .field-err:empty { background: transparent; }
     .contact-status { color: var(--text); background: var(--bg); border-radius: 8px; }
     .contact-status:not(:empty) { padding: 12px; margin-bottom: 16px; }
     .contact-status-error { color: var(--error); }
@@ -1030,8 +1037,8 @@
           <div class="hero-stats" style="color:var(--muted); font-size:13px;">Načítám tvorbu…</div>
         </div>
         <div class="hero-sleeves" aria-hidden="true">
-          <div class="hero-sleeve hero-sleeve-1"><img src="/artwork/relax-v1.png" alt="" width="1024" height="1024"><span><strong>Relax</strong>↗</span></div>
-          <div class="hero-sleeve hero-sleeve-2"><img src="/artwork/celtic-code-v1.png" alt="" width="1024" height="1024"><span><strong>Celtic Code</strong>↗</span></div>
+          <div class="hero-sleeve hero-sleeve-1"><img src="/artwork/relax-v1.webp" alt="" width="1024" height="1024"><span><strong>Relax</strong>↗</span></div>
+          <div class="hero-sleeve hero-sleeve-2"><img src="/artwork/celtic-code-v1.webp" alt="" width="1024" height="1024"><span><strong>Celtic Code</strong>↗</span></div>
           <div class="hero-art-note">Vlastní hudba. Vlastní svět.</div>
         </div>
       </div>
@@ -1055,7 +1062,7 @@
     }
   </script>
   <!-- site-runtime:start -->
-  <meta name="jw-release" content="jw-v109-f20ac1d0ff2a64f8">
+  <meta name="jw-release" content="jw-v109-fc0096c6f0a529b9">
   <script>
 // Small startup guard, embedded into HTML by build_site.cjs (no extra request).
 (() => {
@@ -1100,9 +1107,9 @@
   };
 })();
 </script>
-  <script src="/site-assets/data.150ea4f0be6ce598.js" data-jw-required defer></script>
+  <script src="/site-assets/data.6ee6daf6e295a382.js" data-jw-required defer></script>
   <script src="/site-assets/supabase-data.4d8170e487cb9876.js" data-jw-required defer></script>
-  <script src="/site-assets/app.d4505afe12c748ff.js" data-jw-required defer></script>
+  <script src="/site-assets/app.c96990d9a326c0c6.js" data-jw-required defer></script>
   <!-- site-runtime:end -->
 </body>
 </html>

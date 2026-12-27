@@ -5,6 +5,8 @@ const APP_VISUALS = {
   'zivy-sesit': { src:'/screenshots/zivy-sesit-0.18/stroj.jpg', kind:'landscape', cs:'Nakresli to a pusť to.', en:'Draw it and set it going.' },
   'rovnice-standardniho-modelu': { src:'/screenshots/rovnice-web.2/higgs.jpg', kind:'desktop', cs:'Celý vesmír v jedné rovnici.', en:'The whole universe in one equation.' },
   paperlings: { src:'/paperlings/game.png', kind:'landscape', cs:'Proveď papírové postavičky domů.', en:'Guide the paper characters home.' },
+  'ostrov-v-oblacich': { src:'/screenshots/tower-defense-web.3/ostrov.jpg', kind:'desktop', cs:'Postav věže a ubraň létající ostrov.', en:'Build towers and defend the flying island.' },
+  'lost-signal': { src:'/screenshots/lost-signal-web.1/mission-01.png', kind:'desktop', cs:'Tři hrdinové uvnitř rozbitého ovladače.', en:'Three heroes inside a broken remote.' },
   rocker: { src:'/screenshots/rocker/metronome-desktop-v1.jpg', kind:'desktop', cs:'Metronom pro tvoje cvičení.', en:'A metronome for your practice.' },
   bomberman: { src:'/screenshots/bomberman-2.1.1/battle.png', kind:'desktop', cs:'Bomby, bludiště a společná hra v LAN.', en:'Bombs, mazes and LAN multiplayer.' },
   'fyzika-pastelkou': { src:'/screenshots/fyzika-pastelkou-0.1.23/experiment.png', kind:'landscape', cs:'Kresli. Zkoušej. Objevuj.', en:'Draw. Try. Discover.' },
@@ -15,6 +17,8 @@ const APP_VISUALS = {
   vandrak: { src:'/screenshots/showcase/vandrak-dark-v1.png', kind:'phone', cs:'Výbava na každou výpravu.', en:'Tools for every outdoor trip.' },
   'rt-asistent': { src:'/screenshots/showcase/rt-asistent-v1.jpg', kind:'desktop', cs:'Radiografické výpočty přehledně.', en:'Radiography calculations, clearly.' },
 };
+
+const APPS_PREVIEW_COUNT = 6;
 
 // Captions follow the image URL, including when a catalog changes its order.
 const APP_SCREENSHOT_CAPTIONS = {
@@ -138,15 +142,15 @@ function AppCard({ app, lang, mode = 'live', onOpen }) {
        }}>
       {visual && <div className={`app-stage app-stage-${visual.kind}`}>
         <span className="app-stage-caption">{lang === 'cs' ? visual.cs : visual.en}</span>
-        {visual.src ? <img src={visual.src} alt={visual.kind === 'icon' ? '' : (lang === 'cs' ? `Ukázka aplikace ${app.name}` : `${app.name} screenshot`)}
+        {visual.src ? <img src={webImage(visual.src)} alt={visual.kind === 'icon' ? '' : (lang === 'cs' ? `Ukázka aplikace ${app.name}` : `${app.name} screenshot`)}
           loading="lazy" decoding="async" width={visual.kind === 'icon' ? 192 : visual.kind === 'phone' ? 1080 : 1920} height={visual.kind === 'phone' ? 1920 : visual.kind === 'icon' ? 192 : 1080} />
           : <span className="app-stage-letter" aria-hidden="true">{app.name[0]}</span>}
       </div>}
       <div className="app-card-body">
         <div className="app-card-heading">
-          {app.icon_url ? <img className="app-icon" src={app.icon_url} alt="" width="40" height="40" loading="lazy" />
+          {app.icon_url ? <img className="app-icon" src={webImage(app.icon_url)} alt="" width="40" height="40" loading="lazy" />
             : <span className="app-icon app-letter" aria-hidden="true">{app.name[0]}</span>}
-          <div><h3>{app.name}</h3><span className="app-platform">{app.platform}</span> <AppReleaseStage app={app} lang={lang} /></div>
+          <div><h3>{app.name}</h3><span className="app-platform">{platformLabel(app, lang)}</span> <AppReleaseStage app={app} lang={lang} /></div>
         </div>
         <p>{appCopy(app, lang).intro}</p>
         <AppDownloadCount app={app} lang={lang} />
@@ -213,21 +217,30 @@ function AppsSection({ lang, onOpen }) {
   const [filter, setFilter] = __useS('all');
   const [query, setQuery] = __useS('');
   const [showStudies, setShowStudies] = __useS(false);
+  const [showAll, setShowAll] = __useS(false);
   const [ref, vis] = useInView();
   const apps = window.APPS_DATA || [];
   const live = apps.filter(isLiveApp);
   const studies = apps.filter(a => !isLiveApp(a));
   const q = query.trim().toLocaleLowerCase();
-  const matches = a => (!q || [a.name, a.cs, a.en].some(t => String(t || '').toLocaleLowerCase().includes(q)))
-    && (filter === 'all' || appSupportsPlatform(a, filter));
+  const matches = a => (!q || [a.name, a.cs, a.en, a.platform, platformLabel(a, lang)].some(t => String(t || '').toLocaleLowerCase().includes(q)))
+    && appMatchesFilter(a, filter);
   const matchingLive = live.filter(matches);
   const matchingStudies = studies.filter(matches);
   const featured = featuredAppSlugs.map(slug => matchingLive.find(a => slugify(a.name) === slug)).filter(Boolean);
   const otherLive = matchingLive.filter(a => !featured.includes(a));
   const orderedLive = [...featured, ...otherLive];
+  // The full catalog starts short; a filter or a search always shows every match.
+  const canCollapse = filter === 'all' && !q && orderedLive.length > APPS_PREVIEW_COUNT;
+  const visibleLive = canCollapse && !showAll ? orderedLive.slice(0, APPS_PREVIEW_COUNT) : orderedLive;
+  const toggleAll = () => {
+    if (showAll) scrollToSection('apps');
+    setShowAll(!showAll);
+  };
   const pills = [
     { key: 'all', label: lang === 'cs' ? 'Vše' : 'All', count: live.length },
-    ...['PWA', 'Android', 'Windows', 'macOS'].map(key => ({ key, label: key, count: live.filter(a => appSupportsPlatform(a, key)).length })),
+    ...[['games', 'Hry', 'Games'], ['learning', 'Učení', 'Learning'], ['tools', 'Nástroje', 'Tools'], ['browser', 'Hned v prohlížeči', 'In your browser']]
+      .map(([key, cs, en]) => ({ key, label: lang === 'cs' ? cs : en, count: live.filter(a => appMatchesFilter(a, key)).length })),
   ];
   const cards = (items, mode = 'live') => <AppGrid items={items} mode={mode} lang={lang} onOpen={onOpen} />;
 
@@ -253,11 +266,16 @@ function AppsSection({ lang, onOpen }) {
             className="catalog-search" />
         </div>
 
-        {orderedLive.length > 0 ? cards(orderedLive) : (
+        {orderedLive.length > 0 ? cards(visibleLive) : (
           <p role="status" className="catalog-empty">
             {lang === 'cs' ? 'Tomuto hledání neodpovídá žádná dostupná aplikace.' : 'No available apps match your search.'}
           </p>
         )}
+
+        {canCollapse && <button className="catalog-more" aria-expanded={showAll} onClick={toggleAll}>
+          {showAll ? (lang === 'cs' ? 'Zobrazit méně' : 'Show fewer')
+            : (lang === 'cs' ? `Zobrazit všechny aplikace (${orderedLive.length})` : `Show all apps (${orderedLive.length})`)}
+        </button>}
 
         {matchingStudies.length > 0 && (
           <div className="catalog-disclosure">
@@ -422,7 +440,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
               overflow: 'hidden'
             }}>
               {app.icon_url ? (
-                <img src={app.icon_url} alt={app.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={webImage(app.icon_url)} alt={app.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 app.name[0]
               )}
@@ -436,11 +454,11 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
                   background: isPWA ? 'color-mix(in srgb, var(--a1) 14%, transparent)' : 'rgba(34,197,94,0.15)',
                   color: isPWA ? 'var(--a1)' : '#4ade80',
                   border: `1px solid ${isPWA ? 'color-mix(in srgb, var(--a1) 35%, transparent)' : 'rgba(34,197,94,0.3)'}`,
-                }}>{app.platform}</span>
+                }}>{platformLabel(app, lang)}</span>
                 <AppReleaseStage app={app} lang={lang} />
               </div>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                {!isLiveApp(app) ? (lang === 'cs' ? 'Studie / koncept' : 'Study / concept') : isPWA ? (lang === 'cs' ? 'Webová aplikace' : 'Web app') : (lang === 'cs' ? `Aplikace pro ${app.platform}` : `${app.platform} app`)}
+                {!isLiveApp(app) ? (lang === 'cs' ? 'Studie / koncept' : 'Study / concept') : isBrowserApp(app) ? (lang === 'cs' ? 'Spustíš přímo v prohlížeči' : 'Runs right in your browser') : (lang === 'cs' ? `Aplikace pro ${app.platform}` : `${app.platform} app`)}
               </div>
             </div>
           </div>
@@ -541,7 +559,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
                   background: '#070504', borderRadius: 10, overflow: 'hidden',
                   border: '1px solid var(--border)', height: 'clamp(240px, 48vh, 420px)'
                 }}>
-                  <img src={src} alt={screenshotCaptions[idx] || `${app.name} — ${lang === 'cs' ? 'ukázka' : 'screenshot'} ${idx + 1}`} loading="lazy" style={{
+                  <img src={webImage(src)} alt={screenshotCaptions[idx] || `${app.name} — ${lang === 'cs' ? 'ukázka' : 'screenshot'} ${idx + 1}`} loading="lazy" style={{
                     width: '100%', height: '100%', minHeight:0, flex:1, objectFit: 'contain'
                   }} />
                   {screenshotCaptions[idx] && <span className="app-screenshot-caption">{screenshotCaptions[idx]}</span>}
@@ -570,7 +588,7 @@ function AppDetailModal({ app, lang, onClose, onShare }) {
         </div>
       </div>
     </div>
-    {galleryIndex !== null && <ScreenshotGallery images={screenshots} captions={screenshotCaptions} initialIndex={galleryIndex} title={app.name} lang={lang} onClose={closeGallery} />}</>
+    {galleryIndex !== null && <ScreenshotGallery images={screenshots.map(webImage)} originals={screenshots} captions={screenshotCaptions} initialIndex={galleryIndex} title={app.name} lang={lang} onClose={closeGallery} />}</>
   );
 }
 

@@ -133,7 +133,7 @@ function StatsSection({ lang }) {
       <div ref={ref} className={`fade-up${vis?' in-view':''}`} style={{ maxWidth:1100, margin:'0 auto' }}>
         <SubLabel>{tx(lang,'stats_title')}</SubLabel>
 
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:14, marginBottom:42 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(140px, 1fr))', gap:14, marginBottom:42 }}>
           {[
             { num: albumsCount,  lbl: tx(lang,'stats_albums') },
             { num: appsCount,    lbl: tx(lang,'stats_apps') },
