@@ -1,3 +1,8 @@
+## 2026-12-28 — Živý sešit 0.26.1
+
+- Nová verze aplikace v katalogu: APK, český a anglický popis a sedm nových snímků. Podrobnosti v `ZIVY_SESIT_RELEASE.md`.
+- Web sám se neměnil.
+
 ## 2026-12-27 — Delfíni skáčou častěji a všude (čeká na nasazení)
 
 - Dřív u 13 ze 14 ostrovů nevyskočili nikdy, protože hledání místa vyžadovalo moc volné vody. Teď se místo hledá přímo podle obrazovky (`jump` v `uvod3d/let.js`): ne pod textem, ne v ostrově, jeden konec skoku smí zmizet za ostrovem nebo kartou. Pokus uspěje zhruba v 50 až 100 % případů, jinak se za 0,6 s opakuje.
