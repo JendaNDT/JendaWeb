@@ -27,15 +27,15 @@ const ISLES = [
   { id:'rt-asistent', make:Q.rentgen, need:'rentgen', day:6, up:4.6, hw:8.6, hh:6.8, az:14, el:10, r:9, seed:211 },
   { id:'nekourim', make:Q.plice, need:'plice', day:6.35, up:4.8, hw:8.6, hh:6.8, az:-14, el:7, r:9, seed:239 },
   { id:'ballista', make:Q.strelnice, need:'balista', day:6.65, up:3.4, hw:9, hh:6.2, az:12, el:13, r:9.6, seed:223 },
-  { id:'paperlings', make:O.papir, day:7, up:4.4, hw:8.9, hh:5.8, az:-13, el:9, r:9, seed:97 },
-  { id:'rocker', make:Q.podium, day:7.3, up:5.2, hw:8.6, hh:7.6, az:16, el:8, r:9, seed:131 },
+  { id:'paperlings', make:O.papir, need:'papir', day:7, up:4.4, hw:8.9, hh:5.8, az:-13, el:9, r:9, seed:97 },
+  { id:'rocker', make:Q.podium, need:'podium', day:7.3, up:5.2, hw:8.6, hh:7.6, az:16, el:8, r:9, seed:131 },
 ].map((s, i) => { const side = i % 2 ? 1 : -1, x = -9 * side, z = -128 - 64 * i; return { ...s, side, at:[x, 0, z], look:[x, s.up, z] }; }), END = ISLES.at(-1).at[2];
 const STOPS = [
   { id:'uvod', make:O.napis, day:0, at:[0, 0, 0] },
   { id:'hudba', make:O.lode, day:1, at:[0, 0, -64], look:[.2, 5, -65], hw:10.6, hh:6.6, az:5, el:4, side:1 },
   ...ISLES,
   { id:'vse', all:1, day:8, swing:.62 },
-  { id:'kontakt', make:O.majak, day:9, at:[0, 0, END - 142], look:[0, 6.4, END - 142], hw:9, hh:8, az:-14, el:6, side:1, swing:.3, r:7.4, seed:71 },
+  { id:'kontakt', make:O.majak, need:'majak', day:9, at:[0, 0, END - 142], look:[0, 6.4, END - 142], hw:9, hh:8, az:-14, el:6, side:1, swing:.3, r:7.4, seed:71 },
 ];
 // Stupně kvality; mp = nejvíc milionů bodů: 8,3 je plné 4K, 3,7 je 2K, 2,1 je Full HD.
 const LV = [{ dpr:2, mp:8.4, refl:.5, sh:4096, ms:4, bloom:1 }, { dpr:1.5, mp:5.2, refl:.5, sh:2048, ms:4, bloom:1 }, { dpr:1.25, mp:3.7, refl:.4, sh:2048, ms:2, bloom:1 }, { dpr:1, mp:2.1, refl:.34, sh:1024, ms:2, bloom:1 }, { dpr:.9, mp:1.3, refl:0, sh:1024, ms:2, bloom:1 }, { dpr:.8, mp:.9, refl:0, sh:512, ms:2, bloom:0 }];

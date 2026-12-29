@@ -13,17 +13,10 @@ def window_(w, h, sh=None, box_=False):
     if box_: P += [box(w + .1, .1, .14, hexc('#a8683c'), .02, 1).move(0, -h / 2 - .08, .07)] + [orb(.055, hexc(c), n=6, m=5).move((i - 1.5) * w * .28, -h / 2 + .0, .1) for i, c in enumerate(('#ff6f7f', '#ffd166', '#ff8fb8', '#ffffff'))]
     return join(P)
 def door(c): return join([box(.4, .74, .07, W, .02, 1).move(0, .36, 0), box(.31, .66, .1, hexc(c), .02, 1).move(0, .34, 0), box(.2, .16, .11, GL, .01, 1).move(0, .52, 0), orb(.022, hexc('#ffd166'), n=6, m=4).move(.1, .34, .06), box(.56, .08, .26, hexc('#c9c2b6'), .02, 1).move(0, .02, .12)])
-def roof(w, d, h, c):  # sedlová střecha s řadami tašek
-    P = []; k = hexc(c); L = math.hypot(d / 2, h); a = math.atan2(h, d / 2); n = 5
-    for s in (-1, 1):
-        for i in range(n):
-            t = (i + .5) / n; y, z = h * (1 - t), s * d / 2 * t; m = max(4, round(w / .22))
-            for j in range(m): P.append(box(w / m * .97, .05, L / n * 1.25, mix(k * .82, np.clip(k * 1.18, 0, 1), U()), .012, 1).move(rx=s * (a + .07)).move(-w / 2 + (j + .5) * w / m, y + .02, z * 1.02))
-    P.append(tube([[-w / 2 - .02, h + .05, 0], [w / 2 + .02, h + .05, 0]], .055, k * .8, 6)); return join(P)
 def house(w, h, d, wall, rf, sh, dr='#7a4a2c', ch=1):
     wl = hexc(wall); P = [box(w, h, d, wl, .03, 1).tint(lambda v, c: mix(c * .9, c, smooth(-h / 2, 0, v[:, 1]))).move(0, h / 2, 0), box(w + .08, .16, d + .08, hexc('#b9b0a2'), .03, 1).move(0, .06, 0)]; rh = d * .46
     for s in (-1, 1): P.append(flat([(-d / 2, 0), (d / 2, 0), (0, rh)], .06, wl).move(ry=PI / 2).move(s * (w / 2 - .06) + (-.0 if s > 0 else 0), h - .02, 0))
-    P += [roof(w + .3, d + .36, rh + .1, rf).move(0, h - .06, 0), door(dr).move(-w * .22, .02, d / 2 + .02), window_(.34, .36, sh, True).move(w * .22, h * .56, d / 2 + .02), window_(.24, .24).move(ry=PI / 2).move(w / 2 + .02, h * .6, 0), window_(.22, .22).move(0, h + rh * .3, d / 2 + .0) if False else box(.01, .01, .01, wl, 0)]
+    P += [roof(w + .3, d + .36, rh + .1, rf, rng).move(0, h - .06, 0), door(dr).move(-w * .22, .02, d / 2 + .02), window_(.34, .36, sh, True).move(w * .22, h * .56, d / 2 + .02), window_(.24, .24).move(ry=PI / 2).move(w / 2 + .02, h * .6, 0), window_(.22, .22).move(0, h + rh * .3, d / 2 + .0) if False else box(.01, .01, .01, wl, 0)]
     if ch: P += [box(.24, .62, .24, hexc('#b8604a'), .02, 1).move(w * .26, h + rh * .82, -d * .16), box(.3, .08, .3, hexc('#8d4636'), .02, 1).move(w * .26, h + rh * .82 + .32, -d * .16)]
     return join(P)
 def shop(w, h, d, wall, trim, floors=1, name=None, awn=None):

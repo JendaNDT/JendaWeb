@@ -18,11 +18,11 @@ def bolt_(r, L, c): return join([hexa(r, r * .75, c), *[lathe([(r * .5, y), (r *
 def beam(L, w=.42): return join([box(L, .07, w, sd, .015, 1).move(0, w / 2, 0), box(L, .07, w, sd, .015, 1).move(0, -w / 2, 0), box(L, w, .08, st * .9, 0)])
 # podlaha
 for i in range(5):
-    for j in range(3): ID(box(2.24, .22, 2.16, mix(st, lt, U(.0, .35)), .04, 1), -4.56 + i * 2.28, -2.2 + j * 2.2, .22); [ID(orb(.055, lt, (1, .6, 1), 7, 5), -4.56 + i * 2.28 + a * .98, -2.2 + j * 2.2 + b * .94, .34) for a in (-1, 1) for b in (-1, 1)]
-for k in range(22): x = -5.5 + k * .524; ID(box(.5, .24, .22, yel if k % 2 else dk, .02, 1), x, 3.3, .22); (k < 13) and [ID(box(.22, .24, .5, yel if k % 2 else dk, .02, 1), s * 5.82, -3.1 + k * .524, .22) for s in (-1, 1)]
+    for j in range(3): ID(box(2.24, .22, 2.16, mix(st, lt, U(.0, .35)), .04, 1), -4.56 + i * 2.28, -2.2 + j * 2.2, .22); [ID(orb(.055, lt, (1, .6, 1), 6, 4), -4.56 + i * 2.28 + a * .98, -2.2 + j * 2.2 + b * .94, .34) for a in (-1, 1) for b in (-1, 1)]
+for k in range(22): x = -5.5 + k * .524; ID(box(.5, .24, .22, yel if k % 2 else dk, 0), x, 3.3, .22); (k < 13) and [ID(box(.22, .24, .5, yel if k % 2 else dk, .02, 1), s * 5.82, -3.1 + k * .524, .22) for s in (-1, 1)]
 # stěna z panelů mezi nosníky, na ní web točí kola
 for i in range(4):
-    for j in range(3): ID(box(2.0, 2.05, .2, mix(sd, st, U(.1, .45)), .05, 1), -2.1 + i * 2.02, -2.42, 1.4 + j * 2.1); [ID(orb(.05, lt, (1, 1, .6), 7, 5), -2.1 + i * 2.02 + a * .86, -2.3, 1.4 + j * 2.1 + b * .88) for a in (-1, 1) for b in (-1, 1)]
+    for j in range(3): ID(box(2.0, 2.05, .2, mix(sd, st, U(.1, .45)), .05, 1), -2.1 + i * 2.02, -2.42, 1.4 + j * 2.1); [ID(orb(.05, lt, (1, 1, .6), 6, 4), -2.1 + i * 2.02 + a * .86, -2.3, 1.4 + j * 2.1 + b * .88) for a in (-1, 1) for b in (-1, 1)]
 for x in (-3.3, 5.15): ID(beam(6.9, .6).move(rz=PI / 2), x, -2.45, 3.7); ID(box(1.0, .16, 1.0, st, .03, 1), x, -2.4, .4); [ID(hexa(.1, .1, lt), x + a * .36, -2.4 + b * .36, .48) for a in (-1, 1) for b in (-1, 1)]
 ID(beam(9.4, .56), .95, -2.45, 7.2); ID(box(1.6, .5, .1, yel, .03, 1), 3.4, -2.16, 7.2); ID(text('5 t', .4, dk, .01), 3.4, -2.1, 7.2)
 for x in (-3.3, 5.15): ID(flat([(0, 0), (1.3, 0), (0, 1.3)], .1, st), x + (-1 if x > 0 else 0) * 0, -2.5, 5.6, rz=0 if x < 0 else PI / 2)

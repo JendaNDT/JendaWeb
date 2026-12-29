@@ -16,12 +16,12 @@ I.add(join(P).move(0, y0, -1)); I.keep.append((0, -1, 1.5)); I.solid.append(lath
 def lobe():  # pravý lalok, levý udělá web zrcadlením
     core, leaves = [], []; g0, g1 = hexc('#2f7a3e'), hexc('#58ac4a')
     def edge(v): return 1.78 * (1.12 if v < 0 else 1 - v * .42)
-    for i in range(26):
-        v = -1 + 2 * (i + .5) / 26; a = i * 2.39996; r = math.sqrt(1 - v * v); x = max(-.86 - (.12 if v < -.1 else 0), math.cos(a) * r * edge(v) * .78); s = lathe([(math.sin(k / 6 * PI) + 1e-4, -math.cos(k / 6 * PI)) for k in range(7)], g0, 9); s.v *= (1 + fbm(s.v, 2, 2, i) * .2)[:, None] * U(.5, .64); s.c = mix(g0, g1, smooth(-.6, .8, s.v[:, 1])); core.append(s.move(x, v * 2.5, math.sin(a) * r * 1.02))
-    for i in range(760):
-        v = -1 + 2 * (i + .5) / 760; a = i * 2.39996; r = math.sqrt(1 - v * v)
+    for i in range(22):
+        v = -1 + 2 * (i + .5) / 22; a = i * 2.39996; r = math.sqrt(1 - v * v); x = max(-.86 - (.12 if v < -.1 else 0), math.cos(a) * r * edge(v) * .78); s = lathe([(math.sin(k / 6 * PI) + 1e-4, -math.cos(k / 6 * PI)) for k in range(7)], g0, 9); s.v *= (1 + fbm(s.v, 2, 2, i) * .2)[:, None] * U(.5, .64); s.c = mix(g0, g1, smooth(-.6, .8, s.v[:, 1])); core.append(s.move(x, v * 2.5, math.sin(a) * r * 1.02))
+    for i in range(600):
+        v = -1 + 2 * (i + .5) / 600; a = i * 2.39996; r = math.sqrt(1 - v * v)
         if math.sin(a) < -.72: continue
-        x = max(-1.18 - (.14 if v < -.1 else 0), math.cos(a) * r * edge(v) * 1.08); p = np.array([x, v * 2.98, math.sin(a) * r * 1.55]) * U(.93, 1.04); n = np.array([math.cos(a) * r, v * .7 + .3, math.sin(a) * r * 1.1]); n /= np.linalg.norm(n); pink = rng.random() < .13; l = leafy(3, U(.44, .62) * (.8 if pink else 1), hexc('#ff86b4') if pink else hexc('#3f9a44'), hexc('#ffd3e4') if pink else mix(hexc('#79cc50'), hexc('#c0ee78'), rng.random())); q = Vector((0, 1, 0)).rotation_difference(Vector(n + rng.normal(size=3) * .28).normalized()); l.move(ry=U(0, TAU)); l.v = l.v @ np.array(q.to_matrix()).T + p; l.n = np.tile(n, (len(l.v), 1)); leaves.append(l)
+        x = max(-1.18 - (.14 if v < -.1 else 0), math.cos(a) * r * edge(v) * 1.08); p = np.array([x, v * 2.98, math.sin(a) * r * 1.55]) * U(.93, 1.04); n = np.array([math.cos(a) * r, v * .7 + .3, math.sin(a) * r * 1.1]); n /= np.linalg.norm(n); pink = rng.random() < .13; l = leafy(3, U(.47, .65) * (.8 if pink else 1), hexc('#ff86b4') if pink else hexc('#3f9a44'), hexc('#ffd3e4') if pink else mix(hexc('#79cc50'), hexc('#c0ee78'), rng.random())); q = Vector((0, 1, 0)).rotation_difference(Vector(n + rng.normal(size=3) * .28).normalized()); l.move(ry=U(0, TAU)); l.v = l.v @ np.array(q.to_matrix()).T + p; l.n = np.tile(n, (len(l.v), 1)); leaves.append(l)
     a = normals(join(core)); b = join(leaves); b.n = np.concatenate([l.n for l in leaves]); o = join([a, b]); o.n = np.concatenate([a.n, b.n]); return o
 LB = lobe(); d = np.hypot(np.hypot(LB.v[:, 0] / 1.9, LB.v[:, 1] / 3.0), LB.v[:, 2] / 1.6); aoL = np.clip(.45 + .55 * smooth(.5, 1.0, d), 0, 1) * (.8 + .2 * smooth(-2.6, 1, LB.v[:, 1]))
 # cigareta: dva kusy, natržené konce s tabákem

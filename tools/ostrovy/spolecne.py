@@ -94,8 +94,8 @@ def normals(p, sharp=None):
     q = Part(v, F, col); q.n = np.array(nn); return q
 
 
-def weld(p, eps=1e-4):
-    k, ix, inv = np.unique(np.round(p.v / eps).astype(int), axis=0, return_index=True, return_inverse=True); return Part(p.v[ix], inv.reshape(-1)[p.f], p.c[ix])
+def weld(p, eps=1e-4, crisp=False):  # crisp: body různých barev nespojovat, přehyb zůstane ostrý
+    k, ix, inv = np.unique(np.round(np.column_stack([p.v / eps, p.c * 24 * crisp])).astype(int), axis=0, return_index=True, return_inverse=True); return Part(p.v[ix], inv.reshape(-1)[p.f], p.c[ix])
 
 
 class Light:

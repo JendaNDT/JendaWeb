@@ -7,6 +7,8 @@ def deck_block(isle, h, tilt, x, y, z, w, hh, d, ry=0, t=None, kind='block'):
     m = Matrix.Rotation(tilt, 3, 'X') @ Matrix.Rotation(ry, 3, 'Y'); e = m.to_euler('ZXY'); c, s = math.cos(tilt), math.sin(tilt); isle.block(x, h + y * c - z * s, y * s + z * c, w, hh, d, e.x, e.y, e.z, t, kind)
 def cyl(r0, r1, h, color, q=14, y=0): return lathe([(r0, y), (r1, y + h)], color, q)
 def rod(a, b, r, color, q=6): return tube(np.linspace(np.array(a, float), np.array(b, float), 2), r, color, q)
+def wire(a, b, r, color):  # tenká tyčka na dálku: tři stěny bez konců
+    a, b = np.array(a, float), np.array(b, float); d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); w = np.cross(d, u); q = [(u * math.cos(t) + w * math.sin(t)) * r * 1.15 for t in (0, TAU / 3, 2 * TAU / 3)]; return Part([a + o for o in q] + [b + o for o in q], [t for i in range(3) for j in [(i + 1) % 3] for t in ((i, j, i + 3), (j, j + 3, i + 3))], color)
 def orb(r, color, k=(1, 1, 1), n=16, m=10): p = lathe([(math.sin(i / m * PI) * r + 1e-4, -math.cos(i / m * PI) * r) for i in range(m + 1)], color, n); p.v = p.v * k; return p
 def disc(r, h, color, q=20): return lathe([(r, 0), (r, h), (.001, h + .001)], color, q)
 def flat(pts, d, color):
@@ -17,6 +19,17 @@ def flat(pts, d, color):
         A = (pts[b][0] - pts[a][0]) * (pts[c][1] - pts[a][1]) - (pts[c][0] - pts[a][0]) * (pts[b][1] - pts[a][1]); a, b, c = (a, b, c) if A > 0 else (a, c, b); f += [(a, b, c), (n + a, n + c, n + b)]
     for i in range(n): j = (i + 1) % n; f += [(i, n + i, j), (j, n + i, n + j)] if ccw else [(i, j, n + i), (j, n + j, n + i)]
     return Part(v, f, color)
+def tile(w, h, d, c, s=1):  # střešní taška: jen horní plocha a spodní hrana, zbytek není vidět
+    x, y, z = w / 2, h / 2, d / 2 * s; return Part([(-x, y, -z), (x, y, -z), (x, y, z), (-x, y, z), (-x, y, z), (x, y, z), (x, -y, z), (-x, -y, z)], np.array([(0, 2, 1), (0, 3, 2), (4, 6, 5), (4, 7, 6)])[:, ::s], c)
+def roof(w, d, h, c, rng, tw=.22, n=5):
+    """Sedlová střecha s řadami tašek, hřeben podél x ve výšce h."""
+    P = []; k = hexc(c); L = math.hypot(d / 2, h); a = math.atan2(h, d / 2)
+    for s in (-1, 1):
+        P.append(box(w * .98, .04, L, k * .6, 0).move(rx=s * a).move(0, h / 2 - .03, s * d / 4))
+        for i in range(n):
+            t = (i + .5) / n; m = max(4, round(w / tw))
+            for j in range(m): P.append(tile(w / m * .97, .05, L / n * 1.25, mix(k * .82, np.clip(k * 1.18, 0, 1), rng.random()), s).move(rx=s * (a + .07)).move(-w / 2 + (j + .5) * w / m, h * (1 - t) + .02, s * d / 2 * t * 1.02))
+    P.append(tube([[-w / 2 - .02, h + .05, 0], [w / 2 + .02, h + .05, 0]], .055, k * .8, 6)); return join(P)
 def text(txt, size, color, d=.02):
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = txt; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.resolution_u = 2; cu.extrude = d; o = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(o); m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm = bmesh.new(); bm.from_mesh(m); bpy.data.objects.remove(o); return from_bm(bm, color)
 def planks(w, h, d, n, c0, c1, rng, along='x', gap=.015):

@@ -105,9 +105,9 @@ let base = null; const shapes = new Map(); export const setBase = d => { base = 
 export const heightOf = (h, tilt) => { const k = Math.tan(tilt); return (x, z) => h - z * k; }; // výška louky, stejně počítá tools/ostrovy/priroda.py
 export const blend = (a, b) => { const A = new THREE.Color(a), B = new THREE.Color(b); return (t, ao = 1) => A.clone().lerp(B, t).multiplyScalar(.25 + .75 * ao); };
 // Terén, předměty a příroda jednoho ostrova. Barvy jdou změnit podle nálady místa.
-export function* nature(g, D, { ground = 1.6, stuff = {}, glowUp = .05, rock = '#ffffff', pine = ['#ffffff', '#e3efdc', '#d4ecdf'], oak = ['#ffffff', '#eef6d8', '#dcefdc'], leaf = ['#3b8446', '#b3dc72'], bush = '#ffffff', grass = ['#74bd55', '#a9d766'], petals = ['#ffffff', '#ffffff', '#ffffff'], block = ['#b9ab99', '#f0e6d3'], wood = ['#d8c4b0', '#ffffff'], sway = 1 } = {}) {
+export function* nature(g, D, { ground = 1.6, stuff = {}, glowUp = .05, feel = {}, rock = '#ffffff', pine = ['#ffffff', '#e3efdc', '#d4ecdf'], oak = ['#ffffff', '#eef6d8', '#dcefdc'], leaf = ['#3b8446', '#b3dc72'], bush = '#ffffff', grass = ['#74bd55', '#a9d766'], petals = ['#ffffff', '#ffffff', '#ffffff'], block = ['#b9ab99', '#f0e6d3'], wood = ['#d8c4b0', '#ffffff'], sway = 1 } = {}) {
   const n = D.n || {}, two = { vertexColors:true, side:THREE.DoubleSide }; g.add(part(D.land, mat({ vertexColors:true, roughness:.95 }, { grain:.2, bump:ground }), { castShadow:false })); // terén by na svahy vrhal čárkovaný stín sám na sebe
-  if (D.stuff) { yield; g.add(part(D.stuff, mat({ vertexColors:true, roughness:.62, ...stuff }, { rim:.7, self:glowUp }))); }
+  if (D.stuff) { yield; g.add(part(D.stuff, mat({ vertexColors:true, roughness:.62, ...stuff }, { rim:.7, self:glowUp, ...feel }))); }
   for (const k of ['rock0', 'rock1']) if (n[k]) { yield; g.add(field(shape(k), n[k], mat({ vertexColors:true, roughness:.93, shadowSide:THREE.FrontSide }, { grain:.3, bump:3.4 }), () => rock)); }
   for (const [k, pal] of [['pine', pine], ['oak', oak], ['palm', oak]]) if (n[k]) { yield; g.add(field(shape(k), n[k], mat({ ...two, roughness:.84 }, { sway:.005 * sway, rim:.6 }), (e, i) => pal[i % pal.length])); }
   if (n.bush) { yield; g.add(place(shape('bush'), n.bush, mat({ vertexColors:true, roughness:.95 }, { grain:.3 }), () => new THREE.Color(bush))); }

@@ -30,7 +30,7 @@ def tower(rf):
     P += [lathe([(.72, 2.7), (1.04, 3.05), (1.08, 3.3), (.9, 3.3), (.9, 3.22), (.01, 3.22)], mix(st1, st2, .6), 24)] + [box(.3, .32, .2, mix(st1, st2, U(.4, 1)), .03, 1).move(ry=PI / 2 - a).move(math.cos(a) * .98, 3.45, math.sin(a) * .98) for a in np.arange(10) / 10 * TAU]; P.append(cyl(.6, .62, .85, st2, 18, 3.2))
     for i in range(8):
         t = i / 8; R = 1.12 * (1 - t) ** 1.12 + .02; m = max(6, round(TAU * R / .34)); y0 = 4.02 + t * 2.3
-        for j in range(m): a = (j + (i % 2) * .5) / m * TAU; P.append(box(TAU * R / m * 1.02, .05, .42, mix(rf * .8, np.clip(rf * 1.15 + .05, 0, 1), U()), .015, 1).move(rx=1.08).move(ry=PI / 2 - a).move(math.cos(a) * (R - .08), y0 + .1, math.sin(a) * (R - .08)))
+        for j in range(m): a = (j + (i % 2) * .5) / m * TAU; P.append(tile(TAU * R / m * 1.02, .05, .42, mix(rf * .8, np.clip(rf * 1.15 + .05, 0, 1), U())).move(rx=1.08).move(ry=PI / 2 - a).move(math.cos(a) * (R - .08), y0 + .1, math.sin(a) * (R - .08)))
     P += [lathe([(1.1, 4.0), (.55, 4.95), (.02, 6.35)], rf * .75, 18), cyl(.035, .03, 1.0, hexc('#6d4427'), 6, 6.3), orb(.07, hexc('#ffc94a'), n=8, m=6).move(0, 7.32, 0), flat([(-.3, 0), (.3, 0), (.3, .62)] + [(math.cos(i / 8 * PI) * .3, .62 + math.sin(i / 8 * PI) * .3) for i in range(1, 8)] + [(-.3, .62)], .1, st2).move(0, .02, .86), flat([(-.22, 0), (.22, 0), (.22, .6)] + [(math.cos(i / 8 * PI) * .22, .6 + math.sin(i / 8 * PI) * .22) for i in range(1, 8)] + [(-.22, .6)], .13, hexc('#7a4a2c')).move(0, .02, .87)]; return normals(weld(join(P)), 52)
 TW = [tower('#7a4cf0'), tower('#e8482e')]; spots_ = [(-2.5, -1.2, 1.08), (2.3, -2.3, .92)]
 for x, z, s in spots_: I.keep.append((x, z, 1.35 * s)); I.solid.append(lathe([(1, 0), (.75, 2.7), (1.05, 3.2), (.02, 6.3)], (1, 1, 1), 10).move(k=s).move(x, Y(x, z), z))
@@ -65,7 +65,7 @@ BT = normals(weld(join(BT)), 30)
 def cloud(sd, n):
     r = np.random.default_rng(sd); P = [orb(1.15, (1, 1, 1), (1.1, .9, 1), 16, 10)]
     for i in range(n): a = r.uniform(0, TAU); e = r.uniform(.7, 1.75); k = r.uniform(.42, .85) * (1.25 - e * .3); P.append(orb(k, (1, 1, 1), n=14, m=9).move(math.cos(a) * e * 1.25, r.uniform(-.3, .5) * (1.6 - e * .5), math.sin(a) * e * .6))
-    p = fuse(P, .09, 1500, (1, 1, 1), 5); y = p.v[:, 1]; p.v[:, 1] = np.where(y < -.42, -.42 + (y + .42) * .22, y); p.c = mix(hexc('#d9c6de'), hexc('#ffffff'), smooth(-.5, .75, p.v[:, 1])); return normals(p)
+    p = fuse(P, .09, 1300, (1, 1, 1), 5); y = p.v[:, 1]; p.v[:, 1] = np.where(y < -.42, -.42 + (y + .42) * .22, y); p.c = mix(hexc('#d9c6de'), hexc('#ffffff'), smooth(-.5, .75, p.v[:, 1])); return normals(p)
 CL = [cloud(4, 11), cloud(12, 9)]
 def dragon():
     g1, g2, g3, y_, w = map(hexc, ('#3f9a52', '#8fd85e', '#2c7444', '#ffd166', '#fff0cc')); spine = bow([[0, .62, 1.55], [0, .5, 1.1], [0, .12, .55], [0, .0, -.1], [0, .04, -.8], [0, .2, -1.5], [0, .16, -2.2], [0, .42, -2.8]], 22); r = np.interp(np.linspace(0, 1, 22), [0, .1, .28, .45, .62, .82, 1], [.16, .2, .42, .5, .32, .14, .05]); body = [tube(spine, r, g1, 14), orb(.36, g1, (1, .92, 1.05), 16, 10).move(0, .72, 1.6), orb(.26, g1, (.95, .66, 1.15), 14, 9).move(0, .6, 1.95)]

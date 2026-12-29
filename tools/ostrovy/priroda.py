@@ -151,14 +151,14 @@ class Isle:
                 if s.free(x, z, .03) and s.y(x, z) > s.h - z * s.tt - .25: s.at[f'flower{kd if U() < .85 else int(s.rng.integers(3))}'].append([x, s.y(x, z) - .03, z, U(.95, 1.55), U(0, TAU), 1])
         for x, z, k in hosts: s.at['host'].append([x, s.y(x, z) - .04, z, k, U(0, TAU), 1])
         return s
-    def save(s, note, extra=None, far=1.8, sharp=52, sky=54):
+    def save(s, note, extra=None, far=1.8, sharp=52, sky=54, crisp=False):
         from zaklad import SHAPES
         ground = Part(s.land.v, s.land.f, s.land.c); big = [ground] + s.solid; lm = Part(SHAPES['bush'].v, SHAPES['bush'].f, (1, 1, 1)); cone = lathe([(.95, .5), (.6, 1.6), (.05, 3.4)], (1, 1, 1), 8); ball = lathe([(.01, 1.0), (1.05, 1.7), (1.0, 2.4), (.01, 3.2)], (1, 1, 1), 8); bx = box(1, 1, 1, (1, 1, 1), 0)
         big += [Part(lm.v * b[3:6] + b[:3], lm.f, (1, 1, 1)) for b in s.full['bush']]
         for k, g in (('pine', cone), ('oak', ball)): big += [g.copy().move(k=t[3]).move(*t[:3]) for t in s.at[k]]
         for k in ('block', 'crate', 'barrel'): big += [Part((bx.v + np.array([0, .5 * (k == 'barrel'), 0])) * b[3:6], bx.f, (1, 1, 1)).move(ry=b[7]).move(*b[:3]) for b in s.full[k] if max(b[3:6]) > .3]
         for i in (0, 1): r0 = SHAPES[f'rock{i}']; big += [Part(r0.v[::1], r0.f, (1, 1, 1)).move(k=t[3], ry=t[4]).move(*t[:3]) for t in s.at[f'rock{i}'] if t[3] > .5]
-        stuff = normals(weld(join(s.parts)), sharp) if s.parts else None; L = Light(big + ([Part(stuff.v, stuff.f, stuff.c)] if stuff else []), sky); d = {'land':pack(s.land, L.at(s.land.v, s.land.n) ** 1.12)}
+        stuff = normals(weld(join(s.parts), crisp=crisp), sharp) if s.parts else None; L = Light(big + ([Part(stuff.v, stuff.f, stuff.c)] if stuff else []), sky); d = {'land':pack(s.land, L.at(s.land.v, s.land.n) ** 1.12)}
         if stuff: d['stuff'] = pack(stuff, L.at(stuff.v, stuff.n, far) ** .95)
         n = {}
         for k, rows in s.at.items():
