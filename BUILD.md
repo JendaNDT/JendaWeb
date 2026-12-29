@@ -20,6 +20,7 @@ node tests/tower-defense.cjs
 node tests/rovnice.cjs
 node tests/catalog.cjs
 node tests/uvod3d.cjs
+node tests/vykon.cjs
 ```
 
 `python3 build_jsx.py` remains a compatibility entry point and invokes the same
@@ -83,3 +84,13 @@ too slow, the still image stays in the intro and the catalog follows without the
 change of the intro regenerate the stills: `node tools/uvod3d/snimky.cjs`, then
 `python3 tools/uvod3d/webp.py` (needs Playwright and Pillow), then run the build.
 `?uvodtest=0` to `?uvodtest=5` in the address starts a fixed quality step that draws only on request.
+
+Smoothness rules (`uvod3d/vykon.js`, `uvod3d/let.js`, checked by `tests/vykon.cjs`):
+
+- Quality starts in the middle and `governor` moves it by real frame times; the result is kept in
+  `localStorage`. `?vykon` shows a performance panel on the page, `&kvalita=0` to `5` locks the step.
+- Islands are generators: `yield` between statements lets `let.js` split the work between frames.
+- Programs must be compiled with a render target set (`into`). Compiled for the canvas they get a
+  different variant and the right one would be linked in the middle of the flight.
+- Per-material numbers go into the `uK` uniform in `dress`, not into the shader text.
+- The sea draws after the islands and the sky last, so hidden pixels cost nothing.

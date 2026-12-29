@@ -59,11 +59,16 @@ export function setDay(d, light, focus, { yaw = 0, low = 1, far = 0 } = {}) {
 
 // Dvě drobné textury spočítané při startu: šum pro mraky a terén, normály pro vlnky.
 function textures() {
-  const N = 256, r = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), lat = q => { const g = new Float32Array(q * q).map(() => r()); return (x, y) => { const X = Math.floor(x), Y = Math.floor(y), f = x - X, h = y - Y, a = f * f * (3 - 2 * f), b = h * h * (3 - 2 * h), at = (i, j) => g[((j % q + q) % q) * q + ((i % q + q) % q)]; return (at(X, Y) * (1 - a) + at(X + 1, Y) * a) * (1 - b) + (at(X, Y + 1) * (1 - a) + at(X + 1, Y + 1) * a) * b; }; };
-  const o = [4, 8, 16, 32, 64].map(q => [q, lat(q)]), d = new Uint8Array(N * N * 4);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = (i, m) => o[i][1](x / N * o[i][0], y / N * o[i][0]) * m, p = (y * N + x) * 4; d[p] = 255 * (v(0, .5) + v(1, .26) + v(2, .14) + v(3, .1)); d[p + 1] = 255 * (v(2, .5) + v(3, .3) + v(4, .2)); d[p + 2] = 255 * r(); d[p + 3] = 255; }
-  const W = Array.from({ length:46 }, () => { const k = 2 + Math.pow(r(), 1.7) * 25, a = r() * 6.2832, i = Math.round(Math.cos(a) * k), j = Math.round(Math.sin(a) * k), l = Math.hypot(i, j) || 1; return [i, j, 1 / Math.pow(l, .95), r() * 6.2832]; }), w = new Uint8Array(N * N * 4);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let gx = 0, gy = 0, h = 0; for (const [i, j, a, f] of W) { const q = (i * x + j * y) / N * 6.2832 + f, s = Math.cos(q) * a; gx += s * i; gy += s * j; h += Math.sin(q) * a; } const p = (y * N + x) * 4; w[p] = 127.5 + gx * 9; w[p + 1] = 127.5 + gy * 9; w[p + 2] = 127.5 + h * 38; w[p + 3] = 255; }
+  const N = 256, r = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), d = new Uint8Array(N * N * 4), w = new Uint8Array(N * N * 4);
+  // Šum po vrstvách: polohy a váhy v mřížce jsou pro řádky i sloupce stejné, stačí je spočítat jednou.
+  const o = [4, 8, 16, 32, 64].map(q => { const g = new Float32Array(q * q).map(() => r()), A = new Uint8Array(N), B = new Uint8Array(N), K = new Float64Array(N), v = new Float64Array(N * N); for (let x = 0; x < N; x++) { const e = x / N * q, X = Math.floor(e), f = e - X; A[x] = X; B[x] = (X + 1) % q; K[x] = f * f * (3 - 2 * f); }
+    for (let y = 0, p = 0; y < N; y++) { const a = A[y] * q, b = B[y] * q, k = K[y]; for (let x = 0; x < N; x++) { const e = K[x]; v[p++] = (g[a + A[x]] * (1 - e) + g[a + B[x]] * e) * (1 - k) + (g[b + A[x]] * (1 - e) + g[b + B[x]] * e) * k; } } return v; });
+  for (let i = 0, p = 0; i < N * N; i++, p += 4) { d[p] = 255 * (o[0][i] * .5 + o[1][i] * .26 + o[2][i] * .14 + o[3][i] * .1); d[p + 1] = 255 * (o[2][i] * .5 + o[3][i] * .3 + o[4][i] * .2); d[p + 2] = 255 * r(); d[p + 3] = 255; }
+  // Vlnky: každá vlna se na ploše opakuje po 256 krocích, proto místo milionů sinů stačí tabulka.
+  const gx = new Float64Array(N * N), gy = new Float64Array(N * N), h = new Float64Array(N * N), wavelets = Array.from({ length:46 }, () => { const k = 2 + Math.pow(r(), 1.7) * 25, a = r() * 6.2832, i = Math.round(Math.cos(a) * k), j = Math.round(Math.sin(a) * k), l = Math.hypot(i, j) || 1; return [i, j, 1 / Math.pow(l, .95), r() * 6.2832]; });
+  for (const [i, j, a, f] of wavelets) { const C = new Float64Array(N), D = new Float64Array(N); for (let n = 0; n < N; n++) { const q = n / N * 6.2831853 + f; C[n] = Math.cos(q) * a; D[n] = Math.sin(q) * a; }
+    for (let y = 0, p = 0; y < N; y++) for (let x = 0, n = j * y & 255; x < N; x++, p++, n = n + i & 255) { const s = C[n]; gx[p] += s * i; gy[p] += s * j; h[p] += D[n]; } }
+  for (let i = 0, p = 0; i < N * N; i++, p += 4) { w[p] = 127.5 + gx[i] * 9; w[p + 1] = 127.5 + gy[i] * 9; w[p + 2] = 127.5 + h[i] * 38; w[p + 3] = 255; }
   return [d, w].map(q => { const x = new THREE.DataTexture(q, N, N); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = 8; x.needsUpdate = true; return x; });
 }
 [P.nt.value, P.wt.value] = textures();
@@ -91,7 +96,7 @@ k=mix(k,cc,de*(.78-.25*star));k=mix(k,mix(deep,k,.3),below*env);
 gl_FragColor=vec4(k,1.);}` });
 
 export function makeWorld(R) {
-  const g = new THREE.Group(), dm = domeMat(), dome = new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), dm); dome.renderOrder = -2; dome.frustumCulled = false;
+  const g = new THREE.Group(), dm = domeMat(), dome = new THREE.Mesh(new THREE.SphereGeometry(700, 48, 32), dm); dome.renderOrder = 2; dome.frustumCulled = false; // obloha až po moři a moře až po ostrovech: zakrytá místa se pak vůbec nepočítají
   const S = 128, ring = 78, pos = [], idx = [];
   for (let i = 0; i <= ring; i++) { const r = 2.2 * (Math.pow(1.076, i) - 1); for (let j = 0; j < S; j++) { const a = j / S * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } }
   for (let i = 0; i < ring; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + (j + 1) % S; idx.push(a, b, a + S, b, b + S, a + S); }
@@ -124,14 +129,14 @@ col+=sunC*sunI*(pow(s,mix(1500.,150.,fr))*mix(26.,3.6,fr)+.22*pow(s,26.));col+=v
 col=mix(col,mix(hor*.9,vec3(1.),.5)*(.55+.45*max(top.b,hor.r)),fo*.86);
 float fg=smoothstep(80.*far,320.*far,d);col=mix(col,sky(normalize(vec3(-V.x,.012,-V.z))),fg);
 gl_FragColor=vec4(col,1.);}` }));
-  sea.frustumCulled = false; g.add(dome, sea, key, key.target, fill, fill.target, accent);
+  sea.frustumCulled = false; sea.renderOrder = 1; g.add(dome, sea, key, key.target, fill, fill.target, accent);
 
   // Odrazy: scéna se nakreslí zrcadlově do menšího obrázku a voda si z něj bere barvu.
   const vc = new THREE.PerspectiveCamera(), bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), look = new THREE.Vector3(), up = new THREE.Vector3(), pl = new THREE.Plane(), cp = new THREE.Vector4(), qv = new THREE.Vector4(); let rt = null;
   const clear = new THREE.Color(0, 0, 0);
   // Odlesky: pro každou zastávku malá mapa okolí její oblohy.
   const pm = new THREE.PMREMGenerator(R), es = new THREE.Scene(), ed = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 20), dm), cube = new THREE.WebGLCubeRenderTarget(128, { type:THREE.HalfFloatType, generateMipmaps:false }), cc = new THREE.CubeCamera(.1, 100, cube); es.add(ed);
-  return { group:g, fog, isles, boxes, sea, dome,
+  return { group:g, fog, isles, boxes, sea, dome, prepare:() => pm.compileCubemapShader(),
     envFor(u, l) { setDay(u, l); P.env.value = 1; const st = P.star.value; P.star.value = 0; cc.update(R, es); P.env.value = 0; P.star.value = st; return { map:pm.fromCubemap(cube.texture).texture, k:DAY[l][Math.round(u)].env }; },
     resize(w, h) { rt?.dispose(); rt = w ? new THREE.WebGLRenderTarget(w, h, { type:THREE.HalfFloatType }) : null; su.refl.value = rt?.texture || null; su.refOn.value = rt ? 1 : 0; },
     follow(cam) { dome.position.copy(cam.position); sea.position.set(cam.position.x, 0, cam.position.z); },
@@ -145,20 +150,21 @@ gl_FragColor=vec4(col,1.);}` }));
 
 // Teplý obrys od obzoru přidaný do běžných materiálů, případně kývání ve větru a jemná kresba povrchu.
 export function dress(m, { sway = 0, grain = 0, rim = 1, keep = 0, self = 0 } = {}) {
-  m.customProgramCacheKey = () => `j${sway}|${grain}|${rim}|${keep}|${self}`;
+  // Síla efektů jde do grafiky jako číslo, ne jako text programu. Jinak by skoro každý materiál potřeboval vlastní program a jeho překlad scénu zasekne.
+  const K = { value:new THREE.Vector4(sway, grain, rim, self) }; m.customProgramCacheKey = () => `j${+!!sway}${+!!grain}${+!!keep}`;
   m.onBeforeCompile = s => {
-    s.uniforms.uRim = RIM; s.uniforms.uT = U.t; s.uniforms.uN = P.nt;
-    s.vertexShader = 'uniform float uT;varying vec3 vWp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uRim = RIM; s.uniforms.uK = K; s.uniforms.uT = U.t; s.uniforms.uN = P.nt;
+    s.vertexShader = 'uniform float uT;uniform vec4 uK;varying vec3 vWp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 vec4 wq=modelMatrix*instanceMatrix*vec4(transformed,1.);
 #else
 vec4 wq=modelMatrix*vec4(transformed,1.);
 #endif
-${sway ? `float sw=max(position.y,0.);sw*=sw;transformed.x+=${sway.toFixed(3)}*sw*(sin(uT*1.7+wq.x*.8+wq.z*.5)+.5*sin(uT*3.1+wq.z));transformed.z+=${(sway * .6).toFixed(3)}*sw*sin(uT*1.3+wq.x);` : ''}vWp=wq.xyz;`);
-    s.fragmentShader = 'uniform vec3 uRim;uniform sampler2D uN;varying vec3 vWp;\n' + s.fragmentShader
+${sway ? 'float sw=max(position.y,0.);sw*=sw*uK.x;transformed.x+=sw*(sin(uT*1.7+wq.x*.8+wq.z*.5)+.5*sin(uT*3.1+wq.z));transformed.z+=.6*sw*sin(uT*1.3+wq.x);' : ''}vWp=wq.xyz;`);
+    s.fragmentShader = 'uniform vec3 uRim;uniform vec4 uK;uniform sampler2D uN;varying vec3 vWp;\n' + s.fragmentShader
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${keep ? 'normal=normalize(vNormal);' : ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${grain ? `{float gn=texture2D(uN,vWp.xz*.23+vWp.y*.17).g*.6+texture2D(uN,vWp.xz*.9+vWp.y*.6).g*.4;diffuseColor.rgb*=1.+${grain.toFixed(2)}*(gn-.5)*2.;}` : ''}`)
-      .replace('#include <opaque_fragment>', `outgoingLight+=uRim*(.2+diffuseColor.rgb)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*${rim.toFixed(2)}+diffuseColor.rgb*${self.toFixed(2)};\n#include <opaque_fragment>`);
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${grain ? `{float gn=texture2D(uN,vWp.xz*.23+vWp.y*.17).g*.6+texture2D(uN,vWp.xz*.9+vWp.y*.6).g*.4;diffuseColor.rgb*=1.+uK.y*(gn-.5)*2.;}` : ''}`)
+      .replace('#include <opaque_fragment>', `outgoingLight+=uRim*(.2+diffuseColor.rgb)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*uK.z+diffuseColor.rgb*uK.w;\n#include <opaque_fragment>`);
   };
   return m;
 }

@@ -19,7 +19,7 @@ function outputs() {
   const names = Object.keys(assets);
   // 3D svět je samostatný modul spojený ze souborů v uvod3d/. Stahuje se až po stránce, proto není v PWA shellu.
   const part = name => JSON.stringify('./' + name) + '(exports,require){' + Babel.transform(read('uvod3d/' + name), {sourceType:'module', plugins:['transform-modules-commonjs'], comments:false, compact:true, minified:true}).code + '}';
-  const sea = 'import*as THREE from"/vendor/three-0.160.1.module.min.js";const P={' + ['svet.js','efekty.js','modely.js','pismo.js','ostrovy.js','ostrovy2.js','zvirata.js','zivot.js','let.js'].map(part).join(',') + '},C={},T={__esModule:true,...THREE},Q=n=>n[0]==="/"?T:C[n]||(C[n]={},P[n](C[n],Q),C[n]);export const mount=(...a)=>Q("./let.js").mount(...a);\n';
+  const sea = 'import*as THREE from"/vendor/three-0.160.1.module.min.js";const P={' + ['svet.js','efekty.js','modely.js','pismo.js','ostrovy.js','ostrovy2.js','zvirata.js','zivot.js','vykon.js','let.js'].map(part).join(',') + '},C={},T={__esModule:true,...THREE},Q=n=>n[0]==="/"?T:C[n]||(C[n]={},P[n](C[n],Q),C[n]);export const mount=(...a)=>Q("./let.js").mount(...a);\n';
   const stills = fs.readdirSync(path.join(root, 'uvod3d')).filter(name => name.endsWith('.webp')).sort().map(name => name + hash(fs.readFileSync(path.join(root, 'uvod3d', name))));
   const seaUrl = 'site-assets/uvod3d.' + hash(sea) + '.js'; assets[seaUrl] = sea;
   const boot = read('boot.js');

@@ -1,3 +1,13 @@
+## 2026-12-29 — Plynulejší 3D svět (čeká na nasazení)
+
+- **Hlavní příčina sekání:** grafické programy se předem chystaly pro jiný cíl, než do jakého se kreslí, takže se ty správné překládaly až za letu. Při průletu jich bylo 48, teď 0. Celkem jich je 59 místo 118.
+- **Stavba ostrovů** běží po malých kouscích mezi snímky (`function*` a `yield`), dřív byl každý ostrov jeden dlouhý blok. Ostrov, který se nestihne dostavět, se vynoří z moře. Tvary mají o polovinu méně bodů, vzhled je stejný.
+- **Kreslení:** moře se počítá až po ostrovech a obloha nakonec, takže zakrytá místa nic nestojí (na zkušebním záběru o 37 % kratší snímek). Stíny a odraz se střídají po snímcích.
+- **Kvalita** začíná uprostřed (telefon bez odrazů), ubírá už při načítání, přidává jen s rezervou a web si ji pamatuje (`uvod3d/vykon.js`). Dřív začínal počítač vždy na nejvyšší a telefon na druhé nejvyšší.
+- **Ukazatel výkonu:** adresa s `?vykon`, případně `&kvalita=0` až `5`. Nic neodesílá.
+- Zrušené dva zbytečné přednačtené soubory (`data.js`, `supabase-data.js`), stránka používá jiné.
+- Ověřeno v Chromiu se softwarovým kreslením: obraz shodný se starou verzí, počítač i mobil. Skutečná grafická karta, telefon a Safari čekají na čísla z ukazatele.
+
 ## 2026-12-28 — Nový náhled odkazu na web
 
 - Odkaz na jenda.cool ukazoval na sociálních sítích starý obrázek („5 apps, 5 tracks, 5 albums“). Nový `nahled-webu.jpg` (1200 × 630) je skutečná úvodní 3D scéna v nejvyšší kvalitě (`?uvodtest=0`) s textem „Moje aplikace, hry a hudba“, bez počtů, aby nezastaral. Používá ho `index.html` i 20 konceptů.
