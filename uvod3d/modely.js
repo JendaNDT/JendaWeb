@@ -93,8 +93,28 @@ export function unpack(d) {
 // Rozmístění: řádky [x, y, z, velikost, otočení, sedmá hodnota podle druhu, stínění].
 export const spots = d => { const a = new Uint16Array(raw(d.d)), c = d.lo.length; return Array.from({ length:d.n }, (_, i) => d.lo.map((lo, k) => lo + a[k * d.n + i] / 65535 * (d.hi[k] - lo))); };
 // Kus z dat, louka kusů se stejným měřítkem a kvádry s vlastními rozměry a sklonem. shade = barva ztmavená podle stínění místa.
-export const part = (d, m, o) => Object.assign(mesh(unpack(d), m), o), shade = (k, a = 1) => new THREE.Color(k).multiplyScalar(.25 + .75 * a);
-export function field(d, at, m, tint, o) { const list = spots(at); return many(unpack(d), m, list.map(e => e.slice(0, 6)), { colors:i => tint(list[i], i), ...o }); }
+const geoOf = d => d.isBufferGeometry ? d : unpack(d);
+export const part = (d, m, o) => Object.assign(mesh(geoOf(d), m), o), shade = (k, a = 1) => new THREE.Color(k).multiplyScalar(.25 + .75 * a);
+export function field(d, at, m, tint, o) { const list = spots(at); return many(geoOf(d), m, list.map(e => e.slice(0, 6)), { colors:i => tint(list[i], i), ...o }); }
 export function place(d, at, m, tint, { cast = true } = {}) { // řádky [x, y, z, šířka, výška, hloubka, sklon, natočení, náklon, odstín, stínění]
-  const list = spots(at), o = new THREE.InstancedMesh(unpack(d), m, list.length), q = new THREE.Object3D(); q.rotation.order = 'YXZ'; list.forEach((e, i) => { q.position.set(e[0], e[1], e[2]); q.scale.set(e[3], e[4], e[5]); q.rotation.set(e[6], e[7], e[8]); q.updateMatrix(); o.setMatrixAt(i, q.matrix); o.setColorAt(i, tint(e[9], e[10])); }); o.castShadow = cast; o.receiveShadow = true; return o;
+  const list = spots(at), o = new THREE.InstancedMesh(geoOf(d), m, list.length), q = new THREE.Object3D(); q.rotation.order = 'YXZ'; list.forEach((e, i) => { q.position.set(e[0], e[1], e[2]); q.scale.set(e[3], e[4], e[5]); q.rotation.set(e[6], e[7], e[8]); q.updateMatrix(); o.setMatrixAt(i, q.matrix); o.setColorAt(i, tint(e[9], e[10])); }); o.castShadow = cast; o.receiveShadow = true; return o;
+}
+
+// Společná příroda (uvod3d/data/zaklad.js): každý tvar se rozbalí jednou a používají ho všechny ostrovy.
+let base = null; const shapes = new Map(); export const setBase = d => { base = d; }, hasBase = () => !!base, shape = k => { if (!shapes.has(k)) shapes.set(k, unpack(base[k])); return shapes.get(k); };
+export const heightOf = (h, tilt) => { const k = Math.tan(tilt); return (x, z) => h - z * k; }; // výška louky, stejně počítá tools/ostrovy/priroda.py
+export const blend = (a, b) => { const A = new THREE.Color(a), B = new THREE.Color(b); return (t, ao = 1) => A.clone().lerp(B, t).multiplyScalar(.25 + .75 * ao); };
+// Terén, předměty a příroda jednoho ostrova. Barvy jdou změnit podle nálady místa.
+export function* nature(g, D, { ground = 1.6, stuff = {}, rock = '#ffffff', pine = ['#ffffff', '#e3efdc', '#d4ecdf'], oak = ['#ffffff', '#eef6d8', '#dcefdc'], leaf = ['#3b8446', '#b3dc72'], bush = '#ffffff', grass = ['#74bd55', '#a9d766'], petals = ['#ffffff', '#ffffff', '#ffffff'], block = ['#b9ab99', '#f0e6d3'], wood = ['#d8c4b0', '#ffffff'], sway = 1 } = {}) {
+  const n = D.n || {}, two = { vertexColors:true, side:THREE.DoubleSide }; g.add(part(D.land, mat({ vertexColors:true, roughness:.95 }, { grain:.2, bump:ground }), { castShadow:false })); // terén by na svahy vrhal čárkovaný stín sám na sebe
+  if (D.stuff) { yield; g.add(part(D.stuff, mat({ vertexColors:true, roughness:.62, ...stuff }, { rim:.7 }))); }
+  for (const k of ['rock0', 'rock1']) if (n[k]) { yield; g.add(field(shape(k), n[k], mat({ vertexColors:true, roughness:.93, shadowSide:THREE.FrontSide }, { grain:.3, bump:3.4 }), () => rock)); }
+  for (const [k, pal] of [['pine', pine], ['oak', oak], ['palm', oak]]) if (n[k]) { yield; g.add(field(shape(k), n[k], mat({ ...two, roughness:.84 }, { sway:.005 * sway, rim:.6 }), (e, i) => pal[i % pal.length])); }
+  if (n.bush) { yield; g.add(place(shape('bush'), n.bush, mat({ vertexColors:true, roughness:.95 }, { grain:.3 }), () => new THREE.Color(bush))); }
+  if (n.leaf) { yield; g.add(fine(place(shape('leaf'), n.leaf, mat({ ...two, roughness:.82 }, { sway:.004, rim:.5 }), blend(...leaf), { cast:false }))); }
+  if (n.tuft) { yield; const a = new THREE.Color(grass[0]), b = new THREE.Color(grass[1]); g.add(fine(field(shape('tuft'), n.tuft, mat({ ...two, roughness:.9 }, { sway:.5, rim:.4, keep:1 }), e => shade(a, e[6]).lerp(shade(b, e[6]), clamp(e[5], 0, 1)), { cast:false }), true)); }
+  for (const i of [0, 1, 2]) if (n['flower' + i]) { yield; g.add(fine(field(shape('flower' + i), n['flower' + i], mat({ ...two, roughness:.7 }, { sway:.22, rim:.5, self:.12 }), e => shade(petals[i], e[6]), { cast:false }))); }
+  if (n.host) { yield; g.add(field(shape('host'), n.host, mat({ ...two, roughness:.82 }, { sway:.01, rim:.5 }), e => shade('#ffffff', e[6]), { cast:false })); }
+  if (n.block) { yield; g.add(place(shape('block'), n.block, mat({ vertexColors:true, roughness:.94 }, { grain:.24, bump:2.2, rim:.7 }), blend(...block))); }
+  for (const k of ['crate', 'barrel']) if (n[k]) { yield; g.add(place(shape(k), n[k], mat({ vertexColors:true, roughness:.8 }, { grain:.16 }), blend(...wood))); }
 }

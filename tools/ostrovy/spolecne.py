@@ -80,14 +80,17 @@ def normals(p, sharp=None):
     """Hladké normály; hrany ostřejší než sharp (ve stupních) se rozdělí, aby zůstaly vidět."""
     fv = p.v[p.f]; fn = np.cross(fv[:, 1] - fv[:, 0], fv[:, 2] - fv[:, 0]); area = np.linalg.norm(fn, axis=1); keep = area > 1e-9; p.f, fn, area = p.f[keep], fn[keep], area[keep]; u = fn / area[:, None]
     if sharp is None: n = np.zeros_like(p.v); [np.add.at(n, p.f[:, i], fn) for i in range(3)]; p.n = n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; return p
-    c = math.cos(math.radians(sharp)); key = {}; at = [[] for _ in range(len(p.v))]
-    for i, f in enumerate(p.f): [at[k].append(i) for k in f]
-    v, col, nn, F = [], [], [], np.zeros_like(p.f); groups = {}
-    for i, f in enumerate(p.f):
-        for s, k in enumerate(f):
-            near = [j for j in at[k] if u[j] @ u[i] > c]; m = fn[near].sum(0); m /= max(np.linalg.norm(m), 1e-9); g = (k, *np.round(m, 2))
-            if g not in groups: groups[g] = len(v); v.append(p.v[k]); col.append(p.c[k]); nn.append(m)
-            F[i, s] = groups[g]
+    c = math.cos(math.radians(sharp)); at = [[] for _ in range(len(p.v))]
+    for i, f in enumerate(p.f): [at[k].append((i, s)) for s, k in enumerate(f)]
+    v, col, nn, F = [], [], [], np.zeros_like(p.f)
+    for k, faces in enumerate(at):  # plochy, které na sebe hladce navazují, sdílejí jeden bod
+        left = list(faces)
+        while left:
+            grp = [left.pop()]; todo = list(grp)
+            while todo: q = u[todo.pop()[0]]; near = [x for x in left if u[x[0]] @ q > c]; left = [x for x in left if x not in near]; grp += near; todo += near
+            m = sum(fn[x[0]] for x in grp); l = np.linalg.norm(m); m = m / l if l > 1e-12 else u[grp[0][0]]
+            for i, s in grp: F[i, s] = len(v)
+            v.append(p.v[k]); col.append(p.c[k]); nn.append(m)
     q = Part(v, F, col); q.n = np.array(nn); return q
 
 

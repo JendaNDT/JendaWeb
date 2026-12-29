@@ -3,7 +3,7 @@
 // takže překreslení obsahu po načtení databáze svět nespustí znovu.
 import { THREE, U, beat, key, accent, shine, makeWorld, setDay } from './svet.js';
 import { makePost, sparks, smoke } from './efekty.js';
-import { begin, setDensity } from './modely.js';
+import { begin, setDensity, setBase, hasBase } from './modely.js';
 import * as O from './ostrovy.js';
 import * as Q from './ostrovy2.js';
 import { ptaci, delfini } from './zivot.js';
@@ -17,10 +17,10 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils, UP = THREE.Object3D.DEFAULT
 const ISLES = [
   { id:'zivy-sesit', make:O.sesit, need:'sesit', day:2, up:5.6, hw:8.2, hh:6.6, az:-15, el:5, r:8.7, seed:37 },
   { id:'shadowling', make:Q.zahrada, need:'shadowling', day:2.5, up:5, hw:8.9, hh:7, az:13, el:8, r:9.2, seed:257 },
-  { id:'bomberman', make:O.bomba, day:2.85, up:2.6, hw:9, hh:5.8, az:-22, el:15, r:9.4, seed:11 },
-  { id:'skoda-racer', make:O.trat, day:3.2, up:2.6, hw:9.7, hh:5.6, az:19, el:15, r:10.2, seed:23 },
-  { id:'engitab', make:Q.dilna, day:3.6, up:3.6, hw:8.4, hh:6, az:-15, el:10, r:9, seed:179 },
-  { id:'vandrak', make:Q.tabor, day:4, up:3.8, hw:8.8, hh:6.4, az:14, el:10, r:9.4, seed:163 },
+  { id:'bomberman', make:O.bomba, need:'bomba', day:2.85, up:2.6, hw:9, hh:5.8, az:-22, el:15, r:9.4, seed:11 },
+  { id:'skoda-racer', make:O.trat, need:'trat', day:3.2, up:2.6, hw:9.7, hh:5.6, az:19, el:15, r:10.2, seed:23 },
+  { id:'engitab', make:Q.dilna, need:'dilna', day:3.6, up:3.6, hw:8.4, hh:6, az:-15, el:10, r:9, seed:179 },
+  { id:'vandrak', make:Q.tabor, need:'tabor', day:4, up:3.8, hw:8.8, hh:6.4, az:14, el:10, r:9.4, seed:163 },
   { id:'georeminder', make:Q.mestecko, day:4.5, up:3.4, hw:8.6, hh:6, az:-18, el:19, r:9.2, seed:191 },
   { id:'rovnice-standardniho-modelu', make:O.higgs, day:5, up:4.2, hw:8.3, hh:5.4, az:14, el:17, r:7.2, seed:53 },
   { id:'ostrov-v-oblacich', make:O.oblaka, day:5.7, up:7.8, hw:9, hh:8, az:-15, el:5 },
@@ -80,7 +80,7 @@ function create(fail) {
   async function better() { swap = true; smooth(); await slices(again(), () => 3); swap = false; todo = true; }
   // Počká, až grafika opravdu dokreslí.
   const drawn = async () => { const gl = R.getContext(), s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; s && i < 120 && !dead && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await pause(8); if (s) gl.deleteSync(s); };
-  const fetchFor = async s => { if (!s.need || s.data) return true; try { s.data = (await OSTROV(s.need)).DATA; return true; } catch (e) { console.warn('[3D] ostrov ' + s.id, e); s.lost = true; return false; } }; // bez dat ostrov chybí, stránka jede dál
+  const fetchFor = async s => { if (!s.need || s.data) return true; try { const [own, all] = await Promise.all([OSTROV(s.need), hasBase() ? null : OSTROV('zaklad')]); if (all) setBase(all.DATA); s.data = own.DATA; return true; } catch (e) { console.warn('[3D] ostrov ' + s.id, e); s.lost = true; return false; } }; // bez dat ostrov chybí, stránka jede dál
   async function raise(s) {
     work = s.id; if (!await fetchFor(s) || dead) return; const near = () => Math.abs(V.indexOf(s) - want()) < 1.2, room = () => !live ? 14 : near() ? 8 : 4, o = await slices(steps(s), room); if (!o) return; const parts = [...o.g.children];
     await slices(load(s.root, parts), room); await compiled(); if (dead) return; await slices(touchUp(s.root, parts), room); if (dead) return; put(s, o); if (live && !paused && near()) s.rise = 0; work = '';
@@ -197,7 +197,8 @@ function create(fail) {
   async function rest() {
     if (working) return; working = true; built = false; while (intro && T < 2 && want() < .25 && !dead) await pause(120); if (dead) return;
     if (!birds.o) { work = 'zvířata'; const l = light > .5 ? 1 : 0, f = await slices(life(l), () => 4); if (!f) return; const parts = f.flatMap(o => o.g.children); f.forEach(o => { o.g.visible = false; scene.add(o.g); }); await slices(load(null, parts), () => 4); await compiled(); if (dead) return; await slices((function* () { for (const o of f) for (const c of [...o.g.children]) { preview(o.g, c); yield; } })(), () => 4); if (dead) return; flock(f); work = ''; }
-    const next = () => { const y = want(); return V.filter(q => q.make && !q.o && !q.lost).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y))[0]; }; for (let s; (s = next());) { await raise(s); if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
+    const next = () => { const y = want(); return V.filter(q => q.make && !q.o && !q.lost).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y))[0]; }; for (let s; (s = next());) { try { await raise(s); } catch (e) { console.warn('[3D] ostrov ' + s.id, e); s.lost = true; work = ''; if (s.root) s.root.visible = false; } // vadný ostrov se vynechá, let pokračuje
+      if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
     built = true; working = false; full ||= performance.now(); gov.rest();
   }
   // Ukazatel výkonu: adresa s ?vykon, případně &kvalita=0 až 5 kvalitu zamkne.
