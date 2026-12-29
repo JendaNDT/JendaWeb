@@ -1,6 +1,6 @@
 // sw.js — Service worker for offline-first PWA
 // site-runtime:start
-const VERSION = "jw-v109-ca5ce4abf20833fd";
+const VERSION = "jw-v109-c8f89de8b163fc28";
 const RUNTIME = [
   "/site-assets/app.7bf7c0ab82397455.js",
   "/site-assets/data.d0f8928d2b2e9378.js",

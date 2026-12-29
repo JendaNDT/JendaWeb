@@ -1,3 +1,12 @@
+## 2026-12-29 — Všechny ostrovy a maják z Blenderu (zkušební verze)
+
+- Po Živém sešitu a Shadowlingu jsou stejně propracované i ostatní: BomberMan, Škoda Racer, EngiTab, Vandrák, GeoReminder, Rovnice, Ostrov v oblacích, RT Asistent, Nekouřím, Ballista, Paperlings, Rocker a maják s domkem, molem a loďkou. Lodě s hudbou, jméno na začátku a zvířata zůstaly.
+- Klepnutí na ostrovy dělá totéž co dřív, vyzkoušeno na všech, počítač i mobil.
+- Společná příroda (kameny, stromy, tráva, květiny, bedny, sudy) se stahuje jednou, asi 67 kB. Každý ostrov má svá data (stlačená 95 až 236 kB) a stahuje se, až když se staví. Žádný soubor nepřesáhne 650 kB.
+- **Oprava:** jedna varianta stínů se překládala až za letu, teď se všechny chystají předem. Při průletu 0 pozdních programů na počítači i mobilu.
+- **Náročnost** (jen procesor, na skutečném zařízení nezměřeno): snímek je proti živé verzi asi o 50 % dražší na počítači a o 23 % na mobilu, nejvíc Škoda Racer a Rovnice. Kvalita se přizpůsobuje sama.
+- **Čeká:** čísla z telefonu (`?vykon`), kontrola v Safari a souhlas se zveřejněním.
+
 ## 2026-12-29 — Ukázka: ostrov Shadowling z Blenderu (zkušební verze)
 
 - Zahrada podle obrázků ze hry: věž z kvádrů s taškovou střechou, ochozem a zlatou sovou, oblouk s břečťanem a ozubeným Jádrem úsvitu, cypřiše, kvetoucí keře, dlážděná pěšinka, zídka a lampa v klobouku.

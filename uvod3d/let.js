@@ -60,6 +60,8 @@ function create(fail) {
   // obraz (samples, viz fit) a flat je bez vyhlazení jako odraz v moři.
   const warm = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType, samples:LQ[gov.lv].ms }), flat = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType }), into = (f, to = warm) => { const keep = R.getRenderTarget(); R.setRenderTarget(to); f(); R.setRenderTarget(keep); };
   const smooth = () => { const q = LQ[gov.lv], dpr = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.mp * 1e6 / (w * h))), ms = w * h * dpr * dpr > 5e6 ? Math.min(2, q.ms) : q.ms; if (warm.samples !== ms) { warm.dispose(); warm.samples = ms; } return [dpr, ms]; };
+  // Všechny druhy stínů (jeden kus, víc kusů, víc barevných kusů × strana) se překládají předem. three.js si je jinak žádá podle pořadí kreslení, klidně až za letu.
+  const deep = new THREE.Group(), cube = new THREE.BoxGeometry(1, 1, 1); for (const side of [THREE.BackSide, THREE.DoubleSide, THREE.FrontSide]) { const m = new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking, side }), i = new THREE.InstancedMesh(cube, m, 1), c = new THREE.InstancedMesh(cube, m, 1); c.setColorAt(0, new THREE.Color()); deep.add(new THREE.Mesh(cube, m), i, c); }
   const pause = ms => new Promise(r => setTimeout(r, ms)), after = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))), compiled = async () => { while (!dead && !R.info.programs.every(p => p.isReady())) await pause(12); };
   // Jedno drobné nakreslení předem nahraje tvary a obrázky do grafiky. Na obrazovce není vidět.
   function preview(top, part, shadows = true) { // bez top zahřeje moře a oblohu
@@ -211,7 +213,7 @@ function create(fail) {
     async start() {
       light = isLight(); const y = u = want();
       if (test !== null) { await Promise.all(V.map(fetchFor)); for (const s of V) if (!s.lost) build(s); const it = life(light); let r; do r = it.next(); while (!r.done); flock(r.value); built = true; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
-      into(() => { R.compile(scene, cam); W.prepare(); }); post.prepare(into); layout(); // obloha, moře a efekty se překládají už během stavby
+      into(() => { R.compile(scene, cam); const f = scene.fog; scene.fog = null; R.compile(deep, cam, scene); scene.fog = f; W.prepare(); }); post.prepare(into); layout(); // obloha, moře a efekty se překládají už během stavby, stíny bez mlhy
       for (const s of V.filter(s => s.make).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y)).slice(0, 2)) { await raise(s); if (dead) return; } layout(); await compiled(); if (dead) return;
       intro = !paused && u < .2; if (intro) hero.o.intro = 1;
       // Zkouška naprázdno: první úplné snímky bývají nejpomalejší, proto se nakreslí dřív, než je scéna vidět.

@@ -98,7 +98,10 @@ Smoothness rules (`uvod3d/vykon.js`, `uvod3d/let.js`, checked by `tests/vykon.cj
 - The sea draws after the islands and the sky last, so hidden pixels cost nothing.
 
 Islands modelled in Blender live in `tools/ostrovy/` (`spolecne.py` = shared shapes, baked corner shading and
-packing; `sesit.py` = the notebook island, `shadowling.py` = the garden from the game). `python tools/ostrovy/sesit.py` (needs `pip install bpy numpy`)
+packing; `priroda.py` = terrain class `Isle` with rocks, trees, grass and flowers; `veci.py` = reusable props;
+`zaklad.py` = nature shapes shared by all islands, run it first when they change; then one script per island).
+Island numbers (`r`, `seed`, `h`, `tilt`, `plat`) must match `let.js` and the island function. Keep each data file under 650 kB
+(tested). `nature(g, D, …)` in `modely.js` draws the shared part, the island function adds what moves. `python tools/ostrovy/sesit.py` (needs `pip install bpy numpy`)
 writes `uvod3d/data/sesit.js`; the build publishes it as `site-assets/ostrov-sesit.<hash>.js` and the page
 downloads it only when the island is being built. In `ISLES` such an island has `need:'sesit'`; when the file
 cannot be loaded, the island is skipped and the rest works. Grass and flowers go through `fine()` in
