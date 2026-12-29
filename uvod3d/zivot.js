@@ -5,9 +5,10 @@ import { clamp, smoothstep, lerp, V, mat, mesh, group } from './modely.js';
 import { ZVIRATA } from './zvirata.js';
 const TAU = Math.PI * 2, PI = Math.PI;
 const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+const LINEAR = Float32Array.from({ length:256 }, (_, i) => new THREE.Color().setRGB(i / 255, 0, 0, THREE.SRGBColorSpace).r);
 function shape(d) {
-  const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(new Int16Array(bytes(d.p)), 3, true), pos = new Float32Array(p.count * 3), col = new Uint8Array(bytes(d.c)), c = new THREE.Color(), rgb = new Float32Array(col.length);
-  for (let i = 0; i < p.count; i++) { pos[i * 3] = p.getX(i) * d.s; pos[i * 3 + 1] = p.getY(i) * d.s; pos[i * 3 + 2] = p.getZ(i) * d.s; c.setRGB(col[i * 3] / 255, col[i * 3 + 1] / 255, col[i * 3 + 2] / 255, THREE.SRGBColorSpace); rgb.set([c.r, c.g, c.b], i * 3); }
+  const g = new THREE.BufferGeometry(), p = new THREE.BufferAttribute(new Int16Array(bytes(d.p)), 3, true), pos = new Float32Array(p.count * 3), col = new Uint8Array(bytes(d.c)), rgb = new Float32Array(col.length);
+  const q = p.array; for (let i = 0; i < pos.length; i++) { pos[i] = Math.max(q[i] / 32767, -1) * d.s; rgb[i] = LINEAR[col[i]]; }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.n)), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(rgb, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.i)), 1)); return g;
 }
 // Přidá do materiálu ohyb: nejdřív normály, pak polohy.
@@ -18,8 +19,8 @@ function bend(m, key, head, normal, position, uniforms) {
 
 // Křídlo se ohýbá v rameni (uF.x) a v zápěstí (uF.y), při zdvihu se ruka stáhne dozadu (uF.z).
 const WING = 'uniform vec3 uF;mat2 rt(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}\n', AT = 'float wx=position.x-.07,wb=smoothstep(.36,.6,wx),wr=smoothstep(-.06,.06,wx),wa=uF.x*wr+uF.y*wb;';
-export function ptaci() {
-  const g = new THREE.Group(), body = shape(ZVIRATA.trup), wing = shape(ZVIRATA.kridlo), bm = mat({ name:'racek', vertexColors:true, roughness:.72 }, { rim:.5, self:.06 });
+export function* ptaci() { // po krocích jako ostrovy
+  const g = new THREE.Group(), body = shape(ZVIRATA.trup); yield; const wing = shape(ZVIRATA.kridlo); yield; const bm = mat({ name:'racek', vertexColors:true, roughness:.72 }, { rim:.5, self:.06 });
   const B = Array.from({ length:7 }, (_, i) => {
     const uF = { value:V(.2, -.3, 0) }, wm = bend(mat({ name:'kridlo' + i, vertexColors:true, roughness:.78 }, { rim:.4, self:.06 }), 'w', WING, AT + 'objectNormal.xy=rt(wa)*objectNormal.xy;', 'vec2 wq1=rt(uF.x*wr)*vec2(wx,position.y-.03),wq2=rt(uF.x)*vec2(.48,0.)+rt(uF.x+uF.y)*vec2(wx-.48,position.y-.03);transformed.xy=vec2(.07,.03)+mix(wq1,wq2,wb);transformed.z-=uF.z*max(0.,wx-.4);', { uF });
     const r = mesh(wing, wm, 0, 0, 0, false), l = mesh(wing, wm, 0, 0, 0, false); l.scale.x = -1; r.frustumCulled = l.frustumCulled = false; const o = group(mesh(body, bm, 0, 0, 0, false), r, l); o.rotation.order = 'YXZ'; o.scale.setScalar(.94 + (i * 5 % 4) * .07); g.add(o);
@@ -35,8 +36,8 @@ export function ptaci() {
 
 // Delfíni skáčou po třech. Tělo se ve vzduchu prohne po oblouku a ocas dokmitá.
 const spray = (x, z, p) => { for (let i = 0; i < 22 * p; i++) { const a = Math.random() * TAU, s = (1 + Math.random() * 2.6) * p; smoke.emit(x + Math.cos(a) * .5, .15, z + Math.sin(a) * .5, Math.cos(a) * s, 2.4 + Math.random() * 4.6 * p, Math.sin(a) * s, '#fff6ec', .15 + Math.random() * .26, .6 + Math.random() * .55, { grav:12, drag:.4, grow:.7, a:.75 }); } };
-export function delfini() {
-  const g = new THREE.Group(), geo = shape(ZVIRATA.delfin), pod = Array.from({ length:3 }, (_, i) => {
+export function* delfini() {
+  const g = new THREE.Group(), geo = shape(ZVIRATA.delfin); yield; const pod = Array.from({ length:3 }, (_, i) => {
     const uB = { value:new THREE.Vector2() }, m = bend(mat({ name:'delfin' + i, phys:1, vertexColors:true, roughness:.3, clearcoat:.9, clearcoatRoughness:.12 }, { rim:.7 }), 'd', 'uniform vec2 uB;\n', 'float dt0=max(0.,-position.x-.2),ds=-2.*uB.x*position.x-2.*uB.y*dt0;objectNormal=normalize(vec3(objectNormal.x-ds*objectNormal.y,objectNormal.y,objectNormal.z));', 'transformed.y+=uB.y*dt0*dt0-uB.x*position.x*position.x;', { uB }), o = mesh(geo, m); o.frustumCulled = false; o.visible = false; o.rotation.order = 'YXZ'; o.scale.setScalar([1.15, 1, .84][i]); g.add(o); return { o, uB, d:i * .42, x:[0, -1.9, 1.7][i], z:[0, 2.1, 3.4][i], in:0, out:0 };
   }); let C = 99, P = V(0, 0, 0), dir = 1, ry = 0, hops = 1; const D = 1.75, L = 10;
   return { g, pod, busy:() => C < D * hops + 1.05, go(x, z, yaw, s, n = 1) { P.set(x, 0, z); ry = yaw; dir = s; hops = n; C = 0; pod.forEach(q => { q.in = q.out = 0; q.n = -1; }); }, tick(t, dt) { C += dt; pod.forEach((q, i) => {

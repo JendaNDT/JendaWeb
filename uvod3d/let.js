@@ -56,7 +56,8 @@ function create(fail) {
 
   // Grafické programy se musí chystat pro stejný cíl, do jakého se pak kreslí. Pro plátno by vznikla jiná varianta
   // a ta správná by se překládala až ve chvíli, kdy ostrov připluje. To obraz viditelně zasekne.
-  const warm = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType }), into = f => { const keep = R.getRenderTarget(); R.setRenderTarget(warm); f(); R.setRenderTarget(keep); };
+  // Telefony mají pro vyhlazené kreslení zvláštní podobu programu, proto má cíl i stejné vyhlazení (samples, viz fit).
+  const warm = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType, samples:LQ[gov.lv].ms }), into = f => { const keep = R.getRenderTarget(); R.setRenderTarget(warm); f(); R.setRenderTarget(keep); };
   const pause = ms => new Promise(r => setTimeout(r, ms)), after = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))), compiled = async () => { while (!dead && !R.info.programs.every(p => p.isReady())) await pause(12); };
   // Jedno drobné nakreslení předem nahraje tvary a obrázky do grafiky. Na obrazovce není vidět.
   function preview(top, part) {
@@ -89,7 +90,7 @@ function create(fail) {
   // Rozlišení, stíny a odrazy podle stupně kvality.
   function fit() {
     const q = LQ[gov.lv], dpr = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.mp * 1e6 / (w * h))); R.setPixelRatio(dpr); R.setSize(w, h, false); both = 2; gpu.clear();
-    const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); post.resize(W2, H2, W2 * H2 > 5e6 ? Math.min(2, q.ms) : q.ms, q.bloom); W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
+    const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); const ms = W2 * H2 > 5e6 ? Math.min(2, q.ms) : q.ms; post.resize(W2, H2, ms, q.bloom); if (warm.samples !== ms) { warm.dispose(); warm.samples = ms; } W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
   }
   function layout() {
     if (!host) return; w = host.clientWidth || 1; h = host.clientHeight || 1; tall = tallQ.matches; cam.aspect = w / h; cam.fov = tall ? 46 : 42; fit();
@@ -164,7 +165,7 @@ function create(fail) {
 
   // Racci, balony nad trasou a delfíni, kteří občas vyskočí tam, kde zrovna není ostrov.
   function* life(l) {
-    begin(birds.env[l] = W.envFor(1, l), birds.mats); birds.tone = l; yield; const a = ptaci(); yield; const b = Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); yield; return [a, b, delfini()];
+    begin(birds.env[l] = W.envFor(1, l), birds.mats); birds.tone = l; yield; const a = yield* ptaci(); yield; const b = yield* Q.balony([[-40, 22, -118, 1.7], [44, 27, -300, 1.9], [-46, 24, -500, 1.8], [42, 21, -700, 1.6], [-44, 28, -900, 2], [40, 23, END - 190, 1.7]]); yield; return [a, b, yield* delfini()];
   }
   const flock = f => { [birds.o, birds.air, birds.pod] = f; f.forEach(o => { o.g.visible = true; scene.add(o.g); }); dirty = 1; };
   // Delfíni skáčou asi po pěti až devíti sekundách, bez volné vody to za chvilku zkusí znovu.
@@ -186,8 +187,8 @@ function create(fail) {
   let working = false;
   async function rest() {
     if (working) return; working = true; built = false; while (intro && T < 2 && want() < .25 && !dead) await pause(120); if (dead) return;
-    if (!birds.o) { const l = light > .5 ? 1 : 0, f = await slices(life(l), () => 4); if (!f) return; const parts = f.flatMap(o => o.g.children); f.forEach(o => { o.g.visible = false; scene.add(o.g); }); await slices(load(null, parts), () => 4); await compiled(); if (dead) return; await slices((function* () { for (const o of f) for (const c of [...o.g.children]) { preview(o.g, c); yield; } })(), () => 4); if (dead) return; flock(f); }
-    for (let s; (s = V.filter(q => q.make && !q.o).sort((a, b) => Math.abs(V.indexOf(a) - want()) - Math.abs(V.indexOf(b) - want()))[0]);) { await raise(s); if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
+    if (!birds.o) { work = 'zvířata'; const l = light > .5 ? 1 : 0, f = await slices(life(l), () => 4); if (!f) return; const parts = f.flatMap(o => o.g.children); f.forEach(o => { o.g.visible = false; scene.add(o.g); }); await slices(load(null, parts), () => 4); await compiled(); if (dead) return; await slices((function* () { for (const o of f) for (const c of [...o.g.children]) { preview(o.g, c); yield; } })(), () => 4); if (dead) return; flock(f); work = ''; }
+    const next = () => { const y = want(); return V.filter(q => q.make && !q.o).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y))[0]; }; for (let s; (s = next());) { await raise(s); if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
     built = true; working = false; full ||= performance.now(); gov.rest();
   }
   // Ukazatel výkonu: adresa s ?vykon, případně &kvalita=0 až 5 kvalitu zamkne.

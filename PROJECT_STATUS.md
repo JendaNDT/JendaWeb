@@ -6,7 +6,8 @@
 - **Kvalita** začíná uprostřed (telefon bez odrazů), ubírá už při načítání, přidává jen s rezervou a web si ji pamatuje (`uvod3d/vykon.js`). Dřív začínal počítač vždy na nejvyšší a telefon na druhé nejvyšší.
 - **Ukazatel výkonu:** adresa s `?vykon`, případně `&kvalita=0` až `5`. Nic neodesílá.
 - Zrušené dva zbytečné přednačtené soubory (`data.js`, `supabase-data.js`), stránka používá jiné.
-- Ověřeno v Chromiu se softwarovým kreslením: obraz shodný se starou verzí, počítač i mobil. Skutečná grafická karta, telefon a Safari čekají na čísla z ukazatele.
+- **Naměřeno na skutečném telefonu** (Adreno 750): stálých 60 snímků za sekundu, scéna za 1,3 s, 8 krátkých záseků za průlet, nejdelší 166 ms v úvodu. Příprava zvířat a balonů se proto dodatečně rozdělila také na kousky.
+- Ověřeno v Chromiu se softwarovým kreslením: obraz shodný se starou verzí, počítač i mobil. Počítač s grafickou kartou a Safari zatím bez čísel.
 
 ## 2026-12-28 — Nový náhled odkazu na web
 
