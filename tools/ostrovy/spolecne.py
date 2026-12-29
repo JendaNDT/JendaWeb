@@ -102,6 +102,7 @@ class Light:
     def at(s, v, n, far=3.2, eps=.025, sky=.35):
         out = np.ones(len(v))
         for i, (p, m) in enumerate(zip(v, n)):
+            if m @ m < .25: continue  # bod bez plochy
             t = np.cross(m, (0, 1, 0) if abs(m[1]) < .9 else (1, 0, 0)); t /= np.linalg.norm(t); b = np.cross(m, t); o = Vector(p + m * eps); sm = 0.
             for d in s.d: q = d[0] * t + d[1] * b + d[2] * m; h = s.tree.ray_cast(o, Vector(q), far); sm += 1. if h[0] is None else (h[3] / far) ** .7 * .9
             out[i] = sm / len(s.d)
@@ -127,3 +128,50 @@ def spread(rows, lo, hi):
 
 def save(name, data, note):
     out = Path(__file__).resolve().parents[2] / 'uvod3d' / 'data' / (name + '.js'); out.parent.mkdir(exist_ok=True); out.write_text(f'// {note} Vygenerováno: tools/ostrovy/{name}.py, needitovat ručně.\nexport const DATA = {json.dumps(data, separators=(",", ":"))};\n', encoding='utf8'); import gzip; print(name, round(out.stat().st_size / 1024), 'kB, stlačeno', round(len(gzip.compress(out.read_bytes(), 9)) / 1024), 'kB')
+
+
+def polar(R, seed, rings, S=124):
+    """Síť ostrova z prstenců podle tvaru pobřeží, který zná i moře."""
+    ang = np.arange(S) / S * TAU; x, z = [0.], [0.]
+    for q in rings: rr = R * shore(ang, seed) * q; x += list(np.cos(ang) * rr); z += list(np.sin(ang) * rr)
+    f = [(0, 1 + (j + 1) % S, 1 + j) for j in range(S)]
+    for i in range(len(rings) - 1):
+        for j in range(S): a, b = 1 + i * S + j, 1 + i * S + (j + 1) % S; f += [(a, b, a + S), (b, b + S, a + S)]
+    return np.array(x), np.array(z), f
+
+
+def window(a, c, w): d = np.abs((np.asarray(a) - c + math.pi) % TAU - math.pi); return 1 - smooth(w * .45, w, d)
+
+
+def along(x, z, pts):
+    """Vzdálenost od lomené čáry (pěšinky)."""
+    best = np.full(np.shape(x), 99.)
+    for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]): t = np.clip(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); best = np.minimum(best, np.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)))
+    return best
+
+
+def bow(pts, n=24):
+    """Hladká křivka danými body."""
+    p = np.array(pts, float); p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]]); out = []
+    for u in np.linspace(0, len(pts) - 1, n): i = min(int(u), len(pts) - 2); t = u - i; a, b, c, d = p[i:i + 4]; out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return np.array(out)
+
+
+def fuse(parts, voxel, target, color, relax=6):
+    """Slije tvary do jedné hladké plochy (jako z modelíny) a zjednoduší ji."""
+    p = join(parts); me = bpy.data.meshes.new('f'); me.from_pydata(p.v.tolist(), [], p.f.tolist()); o = bpy.data.objects.new('f', me); bpy.context.scene.collection.objects.link(o); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voxel; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = relax; s.factor = .5
+    n = len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons) * 2; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, target / n); m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm = bmesh.new(); bm.from_mesh(m); bpy.data.objects.remove(o); return from_bm(bm, color)
+
+
+def spike(base, d, L, r, bend, color, q=9, n=9):
+    """Zahnutý osten: od base směrem d, na konci stočený o bend."""
+    d = np.array(d, float); d /= np.linalg.norm(d); b = np.array(bend, float); t = np.linspace(0, 1, n)[:, None]; return tube(np.array(base) + d * L * t + b * t ** 2.2, np.maximum(r * (1 - t[:, 0]) ** .85, .006), color, q)
+
+
+def leafy(n, size, c0, c1):
+    """Jeden list: špičatý ovál ohnutý podél žilky, leží v rovině xz a roste ve směru +x."""
+    v, c, f = [], [], []
+    for i in range(n):
+        t = i / (n - 1); w = math.sin(math.pi * t ** .8) * .36 * size; y = .1 * size * math.sin(t * math.pi) ; v += [(t * size, y - w * .28, -w), (t * size, y, 0), (t * size, y - w * .28, w)]; k = .35 + .65 * t; c += [mix(c0, c1, k), mix(c0, c1, k * .55), mix(c0, c1, k)]
+        if i: a = i * 3; f += [(a - 3, a - 2, a), (a - 2, a + 1, a), (a - 2, a - 1, a + 1), (a - 1, a + 2, a + 1)]
+    return Part(v, f, c)

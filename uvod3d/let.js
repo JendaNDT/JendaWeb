@@ -16,7 +16,7 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils, UP = THREE.Object3D.DEFAULT
 // swing = o kolik se kamera pootočí při čtení dlouhého oddílu, need = soubor s modelem z Blenderu (uvod3d/data).
 const ISLES = [
   { id:'zivy-sesit', make:O.sesit, need:'sesit', day:2, up:5.6, hw:8.2, hh:6.6, az:-15, el:5, r:8.7, seed:37 },
-  { id:'shadowling', make:Q.zahrada, day:2.5, up:5, hw:8.9, hh:7, az:13, el:8, r:9.2, seed:257 },
+  { id:'shadowling', make:Q.zahrada, need:'shadowling', day:2.5, up:5, hw:8.9, hh:7, az:13, el:8, r:9.2, seed:257 },
   { id:'bomberman', make:O.bomba, day:2.85, up:2.6, hw:9, hh:5.8, az:-22, el:15, r:9.4, seed:11 },
   { id:'skoda-racer', make:O.trat, day:3.2, up:2.6, hw:9.7, hh:5.6, az:19, el:15, r:10.2, seed:23 },
   { id:'engitab', make:Q.dilna, day:3.6, up:3.6, hw:8.4, hh:6, az:-15, el:10, r:9, seed:179 },

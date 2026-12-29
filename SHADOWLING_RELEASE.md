@@ -2,7 +2,7 @@
 
 - Katalog: `public.apps` id 39, stejný záznam je v záložním `data.js`.
 - Detail: https://jenda.cool/#app=shadowling
-- Ostrov v 3D letu: `zahrada` v `uvod3d/ostrovy2.js`.
+- Ostrov v 3D letu: `zahrada` v `uvod3d/ostrovy2.js`, model z `tools/ostrovy/shadowling.py` podle snímků ze hry (`screenshots/shadowling-0.8`).
 - Zdrojový kód hry a podpisový klíč jsou soukromé, tady je jen soubor ke stažení.
 
 ## 0.8.0 (27. 12. 2026), zkušební verze

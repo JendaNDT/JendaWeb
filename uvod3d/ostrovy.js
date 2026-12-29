@@ -2,7 +2,7 @@
 // Staví se po krocích: u každého yield může let.js stavbu přerušit, aby se mezitím stihl nakreslit další snímek.
 import { THREE, wave, mood } from './svet.js';
 import { sparks, smoke, splash, burst } from './efekty.js';
-import { clamp, smoothstep, lerp, ease, V, rand, mat, matte, satin, gloss, flat, lit, glow, canvasTex, rbox, sph, cyl, cone, torus, tube, lathe, kit, mesh, group, many, land, meadow, rocks, trees, unpack, spots, fine } from './modely.js';
+import { clamp, smoothstep, lerp, ease, V, rand, mat, matte, satin, gloss, flat, lit, glow, canvasTex, rbox, sph, cyl, cone, torus, tube, lathe, kit, mesh, group, many, land, meadow, rocks, trees, fine, part, field, shade } from './modely.js';
 import { GLYFY } from './pismo.js';
 const TAU = Math.PI * 2, PI = Math.PI;
 const deck = (h, tilt) => { const g = new THREE.Group(); g.position.y = h; g.rotation.x = tilt; return g; };
@@ -125,10 +125,8 @@ export function* trat(at) {
 
 export function* sesit(at, D) {
   // Terén, skály, stromky, květiny, molo z pravítka i školní potřeby jsou z Blenderu (tools/ostrovy/sesit.py).
-  const g = new THREE.Group(), part = (d, m, o = {}) => { const q = mesh(unpack(d), m); return Object.assign(q, o); }, rock = mat({ vertexColors:true, roughness:.93, shadowSide:THREE.FrontSide }, { grain:.3, bump:3.4 }); g.add(part(D.land, mat({ vertexColors:true, roughness:.95 }, { grain:.2, bump:2.6 }), { castShadow:false })); // terén by na šikmé svahy vrhal čárkovaný stín sám na sebe
+  const g = new THREE.Group(), rock = mat({ vertexColors:true, roughness:.93, shadowSide:THREE.FrontSide }, { grain:.3, bump:3.4 }); g.add(part(D.land, mat({ vertexColors:true, roughness:.95 }, { grain:.2, bump:1.7 }), { castShadow:false })); // terén by na šikmé svahy vrhal čárkovaný stín sám na sebe
   yield; g.add(part(D.stuff, mat({ vertexColors:true, roughness:.46 }, { rim:.8 })));
-  // Barva kusu: stínění místa, u trávy navíc odstín.
-  const shade = (k, a = 1) => { const s = .25 + .75 * a; return new THREE.Color(k).multiplyScalar(s); }, field = (d, at, m, tint, o) => { const list = spots(at), q = many(unpack(d), m, list.map(e => [e[0], e[1], e[2], e[3], e[4], e[5]]), { colors:i => tint(list[i], i), ...o }); return q; };
   yield; D.rocks.forEach((d, i) => g.add(field(d, D.rockAt[i], rock, () => '#ffffff')));
   yield; g.add(field(D.tree, D.treeAt, mat({ vertexColors:true, roughness:.86, side:THREE.DoubleSide }, { sway:.006, rim:.7 }), (e, i) => ['#ffffff', '#e6f2dc', '#d4ecdf'][i % 3]));
   yield; const soft = { sway:.5, rim:.4, keep:1 }, g1 = new THREE.Color('#74bd55'), g2 = new THREE.Color('#a9d766'); const lawn = fine(field(D.tuft, D.tuftAt, mat({ vertexColors:true, roughness:.9, side:THREE.DoubleSide }, soft), e => shade(g1, e[6]).lerp(shade(g2, e[6]), e[5]), { cast:false }), true); lawn.geometry.attributes.normal.array.forEach((v, i, a) => { a[i] = [0, .96, .28][i % 3]; }); g.add(lawn);

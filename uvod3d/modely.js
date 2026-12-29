@@ -92,3 +92,9 @@ export function unpack(d) {
 }
 // Rozmístění: řádky [x, y, z, velikost, otočení, sedmá hodnota podle druhu, stínění].
 export const spots = d => { const a = new Uint16Array(raw(d.d)), c = d.lo.length; return Array.from({ length:d.n }, (_, i) => d.lo.map((lo, k) => lo + a[k * d.n + i] / 65535 * (d.hi[k] - lo))); };
+// Kus z dat, louka kusů se stejným měřítkem a kvádry s vlastními rozměry a sklonem. shade = barva ztmavená podle stínění místa.
+export const part = (d, m, o) => Object.assign(mesh(unpack(d), m), o), shade = (k, a = 1) => new THREE.Color(k).multiplyScalar(.25 + .75 * a);
+export function field(d, at, m, tint, o) { const list = spots(at); return many(unpack(d), m, list.map(e => e.slice(0, 6)), { colors:i => tint(list[i], i), ...o }); }
+export function place(d, at, m, tint, { cast = true } = {}) { // řádky [x, y, z, šířka, výška, hloubka, sklon, natočení, náklon, odstín, stínění]
+  const list = spots(at), o = new THREE.InstancedMesh(unpack(d), m, list.length), q = new THREE.Object3D(); q.rotation.order = 'YXZ'; list.forEach((e, i) => { q.position.set(e[0], e[1], e[2]); q.scale.set(e[3], e[4], e[5]); q.rotation.set(e[6], e[7], e[8]); q.updateMatrix(); o.setMatrixAt(i, q.matrix); o.setColorAt(i, tint(e[9], e[10])); }); o.castShadow = cast; o.receiveShadow = true; return o;
+}

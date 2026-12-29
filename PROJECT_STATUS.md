@@ -1,3 +1,11 @@
+## 2026-12-29 — Ukázka: ostrov Shadowling z Blenderu (zkušební verze)
+
+- Zahrada podle obrázků ze hry: věž z kvádrů s taškovou střechou, ochozem a zlatou sovou, oblouk s břečťanem a ozubeným Jádrem úsvitu, cypřiše, kvetoucí keře, dlážděná pěšinka, zídka a lampa v klobouku.
+- Shadowling a sedm kamarádů s doplňky ze hry (květina, muchomůrka, kulich, klobouk, šála, papírová loďka). Jeden stojí na ochozu, jeden na oblouku.
+- Klepnutí dál přepíná den a noc. Ve dne květy kvetou, v noci se zavřou, rozsvítí se lampa, létají světlušky a objeví se fialové stupně k věži.
+- Model má stlačený asi 235 kB. Náročnost podobná jako u Živého sešitu (na procesoru o 40 až 45 % víc než živá verze).
+- **Naměřeno na Macu M4 s předchozí ukázkou (moře a Živý sešit):** 60 snímků, žádný zásek, nejvyšší kvalita 2924 × 1602, scéna za 0,9 s. Telefon s novou grafikou zatím nezměřen.
+
 ## 2026-12-29 — Ukázka hezčí grafiky: moře a Živý sešit (zkušební verze)
 
 - **Moře (všude):** u břehů prosvítá písečné dno se světelnými sítěmi, voda přechází z tyrkysové do hluboké, pěna má krajku a běží ke břehu.
