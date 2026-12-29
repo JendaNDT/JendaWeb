@@ -49,20 +49,22 @@ function create(fail) {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog;
   const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 2;
   const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
-  let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, live = false, dead = false, paused = false, held = false, built = false, cover = 0, todo = false, both = 2, turn = 0, work = '', born = 0, full = 0;
+  let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, live = false, dead = false, paused = false, held = false, built = false, cover = 0, todo = false, both = 2, turn = 0, work = '', note = '', swap = false, born = 0, full = 0;
   // Začíná se na střední kvalitě. Dál rozhoduje, jak rychle zařízení opravdu kreslí (vykon.js).
   const gov = governor({ count:LQ.length, start:2, kind:touch ? 'dotyk' : 'mys', fixed:asked === null ? null : clamp(+asked || 0, 0, LQ.length - 1) }), gpu = gpuTimer(R.getContext());
   let u = 0, t = 0, T = 0, last = 0, tickN = 0, dirty = 1, search = null, intro = false, px = 0, py = 0, mx = 0, my = 0, orb = 0, orbT = 0, lift = 0, shown = '', drag = null, moved = 0, raf = 0, cur = '';
 
   // Grafické programy se musí chystat pro stejný cíl, do jakého se pak kreslí. Pro plátno by vznikla jiná varianta
   // a ta správná by se překládala až ve chvíli, kdy ostrov připluje. To obraz viditelně zasekne.
-  // Telefony mají pro vyhlazené kreslení zvláštní podobu programu, proto má cíl i stejné vyhlazení (samples, viz fit).
-  const warm = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType, samples:LQ[gov.lv].ms }), into = f => { const keep = R.getRenderTarget(); R.setRenderTarget(warm); f(); R.setRenderTarget(keep); };
+  // Část zařízení (Mac, některé telefony) má navíc vlastní podobu pro každé vyhlazení. Proto má warm stejné vyhlazení jako
+  // obraz (samples, viz fit) a flat je bez vyhlazení jako odraz v moři.
+  const warm = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType, samples:LQ[gov.lv].ms }), flat = new THREE.WebGLRenderTarget(8, 8, { type:THREE.HalfFloatType }), into = (f, to = warm) => { const keep = R.getRenderTarget(); R.setRenderTarget(to); f(); R.setRenderTarget(keep); };
+  const smooth = () => { const q = LQ[gov.lv], dpr = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.mp * 1e6 / (w * h))), ms = w * h * dpr * dpr > 5e6 ? Math.min(2, q.ms) : q.ms; if (warm.samples !== ms) { warm.dispose(); warm.samples = ms; } return [dpr, ms]; };
   const pause = ms => new Promise(r => setTimeout(r, ms)), after = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))), compiled = async () => { while (!dead && !R.info.programs.every(p => p.isReady())) await pause(12); };
   // Jedno drobné nakreslení předem nahraje tvary a obrázky do grafiky. Na obrazovce není vidět.
-  function preview(top, part) {
-    const back = [], set = (o, k, v) => { if (o[k] !== v) { back.push([o, k, o[k]]); o[k] = v; } }; scene.children.forEach(o => set(o, 'visible', o === W.group || o === top)); set(W.sea, 'visible', false); set(W.dome, 'visible', false); part.parent.children.forEach(o => set(o, 'visible', o === part)); part.traverse(o => { set(o, 'visible', true); set(o, 'frustumCulled', false); });
-    R.shadowMap.needsUpdate = true; into(() => R.render(scene, cam)); both = Math.max(both, 1); for (const [o, k, v] of back.reverse()) o[k] = v;
+  function preview(top, part, shadows = true) { // bez top zahřeje moře a oblohu
+    const back = [], set = (o, k, v) => { if (o[k] !== v) { back.push([o, k, o[k]]); o[k] = v; } }; scene.children.forEach(o => set(o, 'visible', o === W.group || o === top)); set(W.sea, 'visible', !top); set(W.dome, 'visible', !top); if (part) { part.parent.children.forEach(o => set(o, 'visible', o === part)); part.traverse(o => { set(o, 'visible', true); set(o, 'frustumCulled', false); }); }
+    if (shadows && top) { R.shadowMap.needsUpdate = true; both = Math.max(both, 1); } into(() => R.render(scene, cam)); if (top && LQ[gov.lv].refl) into(() => R.render(scene, cam), flat); for (const [o, k, v] of back.reverse()) o[k] = v;
   }
   function* steps(s) {
     const l = light > .5 ? 1 : 0; begin(s.env[l] ||= W.envFor(s.day, l), s.mats); s.tone = l; yield; const g = new THREE.Group(); g.position.set(...s.at); const o = yield* s.make(g.position); g.add(o.g); g.updateMatrixWorld(true); g.visible = false; s.root = g; scene.add(g);
@@ -73,6 +75,11 @@ function create(fail) {
   // Práce rozdělená na malé kousky. Mezi nimi se vždy nakreslí snímek, takže se let ani posouvání nezasekne.
   async function slices(it, room) { for (let t0 = performance.now(), r; ;) { r = it.next(); if (r.done) return r.value; if (performance.now() - t0 > room()) { await (live && !document.hidden ? after() : pause(0)); if (dead) return null; t0 = performance.now(); } } }
   const load = function* (top, parts) { for (const c of parts) { into(() => R.compile(c, cam, scene)); yield; } }, touchUp = function* (top, parts) { for (const c of parts) { preview(top, c); yield; } };
+  // Lepší kvalita: nejdřív se po kouscích zahřeje všechno postavené, teprve pak se přepne.
+  function* again() { preview(null); yield; for (const s of V) if (s.o) for (const c of [...s.o.g.children]) { preview(s.root, c, false); yield; } if (birds.o) for (const o of [birds.o, birds.air, birds.pod]) for (const c of [...o.g.children]) { preview(o.g, c, false); yield; } }
+  async function better() { swap = true; smooth(); await slices(again(), () => 3); swap = false; todo = true; }
+  // Počká, až grafika opravdu dokreslí.
+  const drawn = async () => { const gl = R.getContext(), s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; s && i < 120 && !dead && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await pause(8); if (s) gl.deleteSync(s); };
   async function raise(s) {
     work = s.id; const near = () => Math.abs(V.indexOf(s) - want()) < 1.2, room = () => !live ? 14 : near() ? 8 : 4, o = await slices(steps(s), room); if (!o) return; const parts = [...o.g.children];
     await slices(load(s.root, parts), room); await compiled(); if (dead) return; await slices(touchUp(s.root, parts), room); if (dead) return; put(s, o); if (live && !paused && near()) s.rise = 0; work = '';
@@ -89,8 +96,8 @@ function create(fail) {
   const find = () => { const f = S.filter(s => document.querySelector(`[data-stop="${s.id}"]`)); if (f.length !== V.length || f.some((s, i) => s !== V[i])) V = f; };
   // Rozlišení, stíny a odrazy podle stupně kvality.
   function fit() {
-    const q = LQ[gov.lv], dpr = Math.min(devicePixelRatio || 1, q.dpr, Math.sqrt(q.mp * 1e6 / (w * h))); R.setPixelRatio(dpr); R.setSize(w, h, false); both = 2; gpu.clear();
-    const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); const ms = W2 * H2 > 5e6 ? Math.min(2, q.ms) : q.ms; post.resize(W2, H2, ms, q.bloom); if (warm.samples !== ms) { warm.dispose(); warm.samples = ms; } W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
+    const q = LQ[gov.lv], [dpr, ms] = smooth(); R.setPixelRatio(dpr); R.setSize(w, h, false); both = 2; gpu.clear();
+    const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); post.resize(W2, H2, ms, q.bloom); W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
   }
   function layout() {
     if (!host) return; w = host.clientWidth || 1; h = host.clientHeight || 1; tall = tallQ.matches; cam.aspect = w / h; cam.fov = tall ? 46 : 42; fit();
@@ -145,8 +152,9 @@ function create(fail) {
   function frame(now) {
     raf = 0; if (dead || !host || held || document.hidden) return; raf = requestAnimationFrame(frame); tickN++; const c = busy(), skip = c > .9 ? 3 : c > .55 ? 2 : 1; if (skip > 1 && tickN % skip) return; // za textem stačí méně snímků, šetří to baterii
     const ms = last ? now - last : 0, raw = Math.min((ms || 16) / 1000, .1); last = now; if (idle()) { gov.rest(); return; }
-    if (todo) { todo = false; fit(); } gpu.begin(); draw(raw); gpu.end(); if (!ms || paused || skip > 1) return; // změna kvality vždy před kreslením, jinak by plátno probliklo
-    const r = gov.frame(ms, { ready:built, calm:!drag && Math.abs(want() - u) < .01, gpu:gpu.ms }); if (r === 'konec') return kill('pomalé'); if (r) todo = true; meter?.frame(ms, cur, work);
+    if (todo) { todo = false; fit(); gov.rest(); note = 'změna kvality'; } gpu.begin(); draw(raw); gpu.end(); if (!ms || paused || skip > 1) return; // změna kvality vždy před kreslením, jinak by plátno probliklo
+    meter?.frame(ms, cur, note || (swap ? 'přidání kvality' : work && 'stavba ' + work)); note = ''; if (swap) return;
+    const was = gov.lv, r = gov.frame(ms, { ready:built, calm:!drag && Math.abs(want() - u) < .01, gpu:gpu.ms }); if (r === 'konec') return kill('pomalé'); if (r) { if (gov.lv < was) better(); else todo = true; }
   }
   const wake = () => { if (!raf && !dead && live && host && !held && !document.hidden && !test) { last = 0; gov.rest(); raf = requestAnimationFrame(frame); } };
   const ro = new ResizeObserver(() => { if (!host) return; if (host.clientWidth !== w || host.clientHeight !== h) layout(); else measure(); dirty = 1; wake(); }); document.addEventListener('visibilitychange', wake); new MutationObserver(() => { dirty = 1; wake(); }).observe(root, { attributes:true, attributeFilter:['data-mode'] });
@@ -195,7 +203,7 @@ function create(fail) {
   const meter = query.has('vykon') ? panel(() => { const x = R.getContext(), i = x.getExtension('WEBGL_debug_renderer_info'); return { lv:gov.lv, count:LQ.length, fixed:asked !== null, cap:gov.cap, size:`${cv.width} × ${cv.height}`, gpu:gpu.ms, done:V.filter(s => s.o).length, all:V.filter(s => s.make).length, live:born, full, card:String(x.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : x.RENDERER)) }; }) : null;
   const api = {
     get live() { return live; }, get dead() { return dead; },
-    attach(el, o) { opt = o; if (dead) return; ro.disconnect(); host = el; host.prepend(cv); find(); ships.o?.covers(o.albums); shown = ''; ro.observe(host); const m = document.querySelector('main'); if (m) ro.observe(m); layout(); cur = ''; if (live && V.some(s => s.make && !s.o)) rest(); wake(); },
+    attach(el, o) { opt = o; if (dead) return; if (live) note = 'nová data'; ro.disconnect(); host = el; host.prepend(cv); find(); ships.o?.covers(o.albums); shown = ''; ro.observe(host); const m = document.querySelector('main'); if (m) ro.observe(m); layout(); cur = ''; if (live && V.some(s => s.make && !s.o)) rest(); wake(); },
     detach(el) { if (host === el) { ro.disconnect(); host = null; } },
     pause(v) { paused = v; dirty = 1; wake(); }, hold(v) { held = v; dirty = 1; wake(); },
     async start() {
@@ -203,7 +211,9 @@ function create(fail) {
       if (test !== null) { for (const s of V) build(s); const it = life(light); let r; do r = it.next(); while (!r.done); flock(r.value); built = true; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
       into(() => { R.compile(scene, cam); W.prepare(); }); post.prepare(into); layout(); // obloha, moře a efekty se překládají už během stavby
       for (const s of V.filter(s => s.make).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y)).slice(0, 2)) { await raise(s); if (dead) return; } layout(); await compiled(); if (dead) return;
-      intro = !paused && u < .2; if (intro) { T = 0; hero.o.intro = 1; } live = true; born = performance.now(); const keep = paused; paused = false; draw(.001); paused = keep; dirty = 1; wake(); rest();
+      intro = !paused && u < .2; if (intro) hero.o.intro = 1;
+      // Zkouška naprázdno: první úplné snímky bývají nejpomalejší, proto se nakreslí dřív, než je scéna vidět.
+      const keep = paused; paused = false; preview(null); for (let i = 0; i < 4; i++) { draw(.001); await drawn(); if (dead) return; } T = 0; draw(.001); paused = keep; live = true; born = performance.now(); dirty = 1; wake(); rest();
     },
   };
   if (test !== null) { R.info.autoReset = false; window.__uvod = { birds, jump, S, R, cam, draw, api, get V() { return V; }, get u() { return u; }, step(k) { for (let i = 0; i < k; i++) { t += .04; T += .04; U.t.value = t; V.forEach((s, j) => s.o && Math.abs(j - want()) < 1.1 && s.o.tick(t, .04)); sparks.tick(.04); smoke.tick(.04); } }, set intro(v) { intro = v; hero.o.intro = +v; T = 0; }, hide(v) { V.forEach(s => { if (s.o) s.o.g.visible = !v; }); birds.o.g.visible = birds.air.g.visible = !v; if (v) { hero.o.foam.forEach(q => { q[2] = q[3] = -3; }); ships.o.foam.forEach(q => { q[2] = q[3] = -3; }); } } }; }

@@ -21,6 +21,7 @@ export function governor({ count, start, store = memory, kind = '', fixed = null
         if (lv === count - 1) return ready && mid > 50 && ++lost > 2 ? 'konec' : '';
         first ||= { lv, mid, top }; drops++; if (ready) top = Math.max(top, lv + 1); return go(Math.min(count - 1, lv + (mid > 60 ? 3 : mid > 36 ? 2 : 1)));
       }
+      if (gpu > mid * .9) gpu = 0; // plynulé snímky a přitom vytížená grafika: měření nesedí, lepší kvalita se zkusí opatrně
       bad = lost = 0; if (mid > (cap ? 35.5 : FAST) || worst > (cap ? 42 : 25) || !ready || !calm || lv <= top || gpu > 6.5) { good = 0; return ''; }
       return ++good < (gpu ? 4 : 12) ? '' : go(lv - 1);
     },
@@ -29,7 +30,8 @@ export function governor({ count, start, store = memory, kind = '', fixed = null
 
 // Kolik milisekund pracuje na snímku grafická karta. Umí to jen některé prohlížeče, jinak zůstane 0.
 export function gpuTimer(gl) {
-  const x = gl.getExtension('EXT_disjoint_timer_query_webgl2'); let q = null, open = false, ms = 0, n = 0;
+  // Na čipech Apple měření počítá i čekání, takže vychází nesmysl.
+  const i = gl.getExtension('WEBGL_debug_renderer_info'), apple = /apple|metal/i.test(gl.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), x = apple ? null : gl.getExtension('EXT_disjoint_timer_query_webgl2'); let q = null, open = false, ms = 0, n = 0;
   return { get ms() { return ms; }, clear() { ms = 0; },
     begin() { if (!x || q || ++n % 7) return; q = gl.createQuery(); gl.beginQuery(x.TIME_ELAPSED_EXT, q); open = true; },
     end() { if (open) { gl.endQuery(x.TIME_ELAPSED_EXT); open = false; return; } if (!q || !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return; const v = gl.getParameter(x.GPU_DISJOINT_EXT) ? 0 : gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (v > 0 && v < 1000) ms = ms ? ms * .8 + v * .2 : v; gl.deleteQuery(q); q = null; } };
@@ -43,7 +45,7 @@ export function panel(read) {
   const n1 = v => v.toFixed(1).replace('.', ','), show = () => {
     const s = read(), sum = F.reduce((a, b) => a + b, 0), sorted = [...F].sort((a, b) => a - b), at = k => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * k))] || 0;
     lines = [`Snímků za sekundu: ${F.length ? Math.round(1000 * F.length / sum) : '–'}  (nejhorší chvíle ${F.length ? Math.round(1000 / at(.98)) : '–'})`, `Snímek: běžně ${n1(at(.5))} ms, grafika ${s.gpu ? n1(s.gpu) + ' ms' : 'nejde změřit'}`,
-      `Zaseknutí nad 50 ms: ${count}${H.length ? '\n' + H.slice().sort((a, b) => b[0] - a[0]).slice(0, 4).map(h => `  ${Math.round(h[0])} ms · ${h[1]}${h[2] ? ' · stavba ' + h[2] : ''}`).join('\n') : ''}`,
+      `Zaseknutí nad 50 ms: ${count}${H.length ? '\n' + H.slice().sort((a, b) => b[0] - a[0]).slice(0, 4).map(h => `  ${Math.round(h[0])} ms · ${h[1]}${h[2] ? ' · ' + h[2] : ''}`).join('\n') : ''}`,
       `Kvalita: ${s.lv + 1}. ze ${s.count}${s.fixed ? ' (napevno)' : ''}${s.cap ? ', strop 30 snímků' : ''}, ${s.size}`, `Ostrovy hotové: ${s.done} z ${s.all}`, `Scéna za ${n1(s.live / 1000)} s${s.full ? `, vše za ${n1(s.full / 1000)} s` : ''}`, `Obrazovka: ${innerWidth} × ${innerHeight}, měřítko ${+devicePixelRatio.toFixed(2)}`, `Grafika: ${s.card}`].join('\n'); if (pre.textContent !== lines) pre.textContent = lines;
   };
   return { frame(ms, stop, work) { F.push(ms); let sum = F.reduce((a, b) => a + b, 0); while (sum > 5000 && F.length > 1) sum -= F.shift(); if (ms > 50) { count++; H.push([ms, stop, work]); if (H.length > 60) H.shift(); } const t = performance.now(); if (t - t0 > 500) { t0 = t; show(); } } };

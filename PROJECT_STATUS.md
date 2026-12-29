@@ -7,7 +7,9 @@
 - **Ukazatel výkonu:** adresa s `?vykon`, případně `&kvalita=0` až `5`. Nic neodesílá.
 - Zrušené dva zbytečné přednačtené soubory (`data.js`, `supabase-data.js`), stránka používá jiné.
 - **Naměřeno na skutečném telefonu** (Adreno 750): stálých 60 snímků za sekundu, scéna za 1,3 s, 8 krátkých záseků za průlet, nejdelší 166 ms v úvodu. Příprava zvířat a balonů se proto dodatečně rozdělila také na kousky.
-- Ověřeno v Chromiu se softwarovým kreslením: obraz shodný se starou verzí, počítač i mobil. Počítač s grafickou kartou a Safari zatím bez čísel.
+- **Naměřeno na Macu M4:** stálých 60 snímků, scéna za 2,5 s, záseky jen v úvodu (nejdelší 167 ms). Proto se grafika zahřívá i pro odraz v moři a první čtyři snímky se kreslí ještě před zobrazením scény. Měření grafiky na čipech Apple započítává i čekání, web ho proto pro volbu kvality nepoužívá a lepší stupeň opatrně zkusí.
+- Formátovače počtu a data stažení se tvoří jednou, ne pro každou aplikaci zvlášť.
+- Ověřeno v Chromiu se softwarovým kreslením: obraz shodný se starou verzí, počítač i mobil. Safari zatím bez čísel.
 
 ## 2026-12-28 — Nový náhled odkazu na web
 

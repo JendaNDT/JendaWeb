@@ -1885,6 +1885,8 @@ function AppReleaseStage({ app, lang }) {
   return app.release_stage === 'alpha' ? <span className="app-release-stage">{lang === 'cs' ? 'Alfa verze' : 'Alpha version'}</span> : null;
 }
 
+// Formátovače se vytvoří jednou. Vyrábět je znovu pro každou aplikaci brzdilo překreslení katalogu.
+const countFormat = { cs:new Intl.NumberFormat('cs-CZ'), en:new Intl.NumberFormat('en-US') }, countDate = { cs:new Intl.DateTimeFormat('cs-CZ'), en:new Intl.DateTimeFormat('en-GB') };
 function AppDownloadCount({ app, lang }) {
   const [count, setCount] = __useS(app.download_count ?? null);
   __useE(() => { setCount(app.download_count ?? null); }, [app.id, app.download_count]);
@@ -1895,8 +1897,8 @@ function AppDownloadCount({ app, lang }) {
   }, [app.id]);
   if (!appHasDownloads(app)) return null;
   const label = lang === 'cs' ? 'Zahájená stažení' : 'Downloads started';
-  const number = Number.isSafeInteger(count) && count >= 0 ? count.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US') : '—';
-  const date = app.download_count_started_at ? new Date(app.download_count_started_at).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB') : null;
+  const number = Number.isSafeInteger(count) && count >= 0 ? countFormat[lang === 'cs' ? 'cs' : 'en'].format(count) : '—';
+  const date = app.download_count_started_at ? countDate[lang === 'cs' ? 'cs' : 'en'].format(new Date(app.download_count_started_at)) : null;
   const explanation = lang === 'cs' ? 'Počet zahájení stažení souborů, ne dokončených stažení ani instalací.' : 'File download starts, not completed downloads or installations.';
   return <div className="app-download-count" title={explanation + (date ? (lang === 'cs' ? ' Měříme od ' : ' Counted since ') + date : '')}>
     <DlIco /><span>{label}: <strong>{number}</strong></span>

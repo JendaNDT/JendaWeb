@@ -91,6 +91,8 @@ Smoothness rules (`uvod3d/vykon.js`, `uvod3d/let.js`, checked by `tests/vykon.cj
   `localStorage`. `?vykon` shows a performance panel on the page, `&kvalita=0` to `5` locks the step.
 - Islands are generators: `yield` between statements lets `let.js` split the work between frames.
 - Programs must be compiled with a render target set (`into`). Compiled for the canvas they get a
-  different variant and the right one would be linked in the middle of the flight.
+  different variant and the right one would be linked in the middle of the flight. Metal and some phones also
+  prepare a separate state per sample count, so `preview` draws once with the picture's samples and once
+  without them for the reflection.
 - Per-material numbers go into the `uK` uniform in `dress`, not into the shader text.
 - The sea draws after the islands and the sky last, so hidden pixels cost nothing.
