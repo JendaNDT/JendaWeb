@@ -63,7 +63,10 @@ function textures() {
   // Šum po vrstvách: polohy a váhy v mřížce jsou pro řádky i sloupce stejné, stačí je spočítat jednou.
   const o = [4, 8, 16, 32, 64].map(q => { const g = new Float32Array(q * q).map(() => r()), A = new Uint8Array(N), B = new Uint8Array(N), K = new Float64Array(N), v = new Float64Array(N * N); for (let x = 0; x < N; x++) { const e = x / N * q, X = Math.floor(e), f = e - X; A[x] = X; B[x] = (X + 1) % q; K[x] = f * f * (3 - 2 * f); }
     for (let y = 0, p = 0; y < N; y++) { const a = A[y] * q, b = B[y] * q, k = K[y]; for (let x = 0; x < N; x++) { const e = K[x]; v[p++] = (g[a + A[x]] * (1 - e) + g[a + B[x]] * e) * (1 - k) + (g[b + A[x]] * (1 - e) + g[b + B[x]] * e) * k; } } return v; });
-  for (let i = 0, p = 0; i < N * N; i++, p += 4) { d[p] = 255 * (o[0][i] * .5 + o[1][i] * .26 + o[2][i] * .14 + o[3][i] * .1); d[p + 1] = 255 * (o[2][i] * .5 + o[3][i] * .3 + o[4][i] * .2); d[p + 2] = 255 * r(); d[p + 3] = 255; }
+  // Krajka: hranice nepravidelných buněk. Kreslí pěnu i světelné sítě na dně mělčiny.
+  const C = 14, cell = Array.from({ length:C * C }, () => [r(), r()]), lace = new Float64Array(N * N);
+  for (let y = 0, p = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x / N * C, Y = y / N * C, i = Math.floor(X), j = Math.floor(Y); let a = 9, b = 9; for (let v = -1; v < 2; v++) for (let u = -1; u < 2; u++) { const c = cell[(j + v + C) % C * C + (i + u + C) % C], q = (i + u + c[0] - X) ** 2 + (j + v + c[1] - Y) ** 2; if (q < a) { b = a; a = q; } else if (q < b) b = q; } lace[p++] = 1 - Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) * 1.7); }
+  for (let i = 0, p = 0; i < N * N; i++, p += 4) { d[p] = 255 * (o[0][i] * .5 + o[1][i] * .26 + o[2][i] * .14 + o[3][i] * .1); d[p + 1] = 255 * (o[2][i] * .5 + o[3][i] * .3 + o[4][i] * .2); d[p + 2] = 255 * r(); d[p + 3] = 255 * lace[i]; }
   // Vlnky: každá vlna se na ploše opakuje po 256 krocích, proto místo milionů sinů stačí tabulka.
   const gx = new Float64Array(N * N), gy = new Float64Array(N * N), h = new Float64Array(N * N), wavelets = Array.from({ length:46 }, () => { const k = 2 + Math.pow(r(), 1.7) * 25, a = r() * 6.2832, i = Math.round(Math.cos(a) * k), j = Math.round(Math.sin(a) * k), l = Math.hypot(i, j) || 1; return [i, j, 1 / Math.pow(l, .95), r() * 6.2832]; });
   for (const [i, j, a, f] of wavelets) { const C = new Float64Array(N), D = new Float64Array(N); for (let n = 0; n < N; n++) { const q = n / N * 6.2831853 + f; C[n] = Math.cos(q) * a; D[n] = Math.sin(q) * a; }
@@ -85,7 +88,7 @@ void main(){vec3 v=normalize(d);float below=smoothstep(0.,-.12,v.y);v.y=abs(v.y)
 vec2 q=v.xz/(v.y+.13)*vec2(.62,1.25);float n=cl(q),mask=smoothstep(.015,.09,v.y)*smoothstep(.95,.3,v.y);
 float de=smoothstep(.47,.72,n)*mask;vec3 L=sunI>.05?sunD:moonD;float lit=clamp((n-cl(q+normalize(L.xz+1e-4)*.16))*5.+.5,0.,1.);float to=pow(max(dot(v,L),0.),4.);
 vec3 cc=mix(mix(top,mid,.55),hor*1.15+sunC*sunI*.35,lit*.75+to*.25)+vec3(.5,.8,.75)*moonI*.12*lit;cc+=sunC*sunI*to*.5*(1.-de);
-float s=dot(v,sunD),m=dot(v,moonD);k+=mix(disc,vec3(1.,.8,.45),.35)*3.4*smoothstep(.99735,.9977,s)*smoothstep(.03,.4,sunI)*smoothstep(-.001,.001,d.y);
+float s=dot(v,sunD),m=dot(v,moonD);k+=mix(disc,vec3(1.,.8,.45),.35)*3.4*smoothstep(.99735,.9977,s)*smoothstep(.03,.4,sunI)*pow(clamp(d.y/length(d)/.05,0.,1.),1.7);
 float mo=smoothstep(.99868,.9989,m)*moonI,cr=.72+.4*texture2D(nt,(v.xy-moonD.xy)*3.2+.3).r;k=mix(k,vec3(1.25,1.42,1.34)*cr,mo);
 if(star>.01){vec3 a=abs(v);vec2 sp=vec2(atan(v.z,v.x)*70.,v.y*88.),id=floor(sp),f=fract(sp)-.5;vec4 r=texture2D(nt,(id+.5)/256.);vec4 r2=texture2D(nt,(id.yx+17.5)/256.);f-=(vec2(r2.b,r.b)-.5)*.6;float on=step(.9,r.b),sz=.05+.09*r2.b;
 k+=star*on*smoothstep(sz,0.,length(f))*(.5+1.6*pow(r2.b,4.))*(.7+.3*sin(t*2.+r.b*900.))*smoothstep(.03,.2,v.y)*(1.-mo)*mix(vec3(.75,.85,1.2),vec3(1.2,1.,.8),r2.b);
@@ -109,24 +112,35 @@ void main(){vec4 p=modelMatrix*vec4(position,1.);float a=p.x*.22+t*.9,b=p.z*.31-
 p.y+=amp*h;g=vec3(amp*vec2(.22*cos(a)+.06*cos(b)+.068*cos(e),.186*cos(b)+.068*cos(e)),h);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
     fragmentShader:`uniform vec4 isles[7],boxes[7];uniform float amp,far,refOn;uniform sampler2D wt,refl;uniform mat4 refM;varying vec3 w;varying vec3 g;${SKY}
 vec3 W(vec2 p){return texture2D(wt,p).xyz*2.-1.;}
-void main(){vec3 e=cameraPosition-w;float d=length(e);vec3 V=e/d;vec2 p=w.xz;
-vec3 a=W(p*vec2(.014,.031)+t*vec2(.006,.009)),b=W(p*vec2(.043,.076)+t*vec2(-.013,.011)),f=W(p*.163+t*vec2(.026,-.021)),q4=W(p*.41-t*vec2(.04,.05));
+vec2 gx,gy;vec4 N4(vec2 p,float k){return textureGrad(nt,p,gx*k,gy*k);} // uvnitř podmínky musí být míra zmenšení daná předem
+void main(){vec3 e=cameraPosition-w;float d=length(e);vec3 V=e/d;vec2 p=w.xz;gx=dFdx(p);gy=dFdy(p);
+vec2 pr=mat2(.83,.56,-.56,.83)*p;vec3 a=W(p*vec2(.016,.028)+t*vec2(.006,.009)),b=W(pr*vec2(.047,.066)+t*vec2(-.013,.011)),f=W(p*.163+t*vec2(.026,-.021)),q4=W(pr*.41-t*vec2(.04,.05));
 float nr=1./(1.+d*.02);float gz=1.-clamp(V.y*2.4,0.,1.);vec3 h=W(p*.092+vec2(-.3,.2)+t*vec2(-.012,-.016));vec2 n=a.xy*.4+b.xy*.42+h.xy*.34*(1.-gz*.7)+f.xy*.5*(.2+nr)+q4.xy*.4*nr*nr;float k=.32*(.8+amp)/(1.+d*mix(.002,.0125,gz));
 vec3 N=normalize(vec3(-g.x-n.x*k,1.,-g.y-n.y*k)),Q=reflect(-V,N);Q.y=abs(Q.y)+.004+.1*gz*smoothstep(6.,90.,d);Q=normalize(Q);
 float F=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 ref=sky(Q);
 if(refOn>.5){vec4 rc=refM*vec4(w.x,0.,w.z,1.);vec2 uv=rc.xy/rc.w,o=vec2(N.x*.075,N.z*.13)/(1.+d*.006);vec4 r=vec4(0.);
 for(int i=0;i<4;i++){float fi=float(i)-1.5;r+=texture2D(refl,clamp(uv+o*(1.+fi*.22)+vec2(0.,fi*.0045),.002,.998));}r*=.25;ref=ref*(1.-r.a)+r.rgb;}
 float crest=clamp(g.z*.28+a.z*.2+(h.z*.26+f.z*.12*nr)*(1.-gz*.6)+.36,0.,1.);vec3 body=mix(deep*.6,deep*1.7+vec3(0.,.045,.05),crest);float thin=pow(clamp(g.z*.5+.2+n.y*.35,0.,1.),2.)*nr;body+=(deep*2.2+vec3(0.,.07,.07))*thin*.55;body+=sunC*sunI*.16*thin*pow(max(dot(-V,sunD)*.5+.5,0.),3.);
-float fo=0.,sh=0.,lace=texture2D(nt,p*.19+n*.05+t*.004).g*.6+texture2D(nt,p*.55-n*.03-t*.006).g*.4;
-for(int i=0;i<7;i++){vec2 c=p-isles[i].xy;float l=length(c);if(l<isles[i].z*1.7){float an=atan(c.y,c.x),s=isles[i].w,x=l-isles[i].z*(1.+.06*sin(an*3.+s)+.045*sin(an*5.+s*2.1)+.025*sin(an*9.+s*3.7));
-sh=max(sh,smoothstep(5.,-.4,x));float ph=x*1.05+t*.55+lace*1.6,roll=pow(.5+.5*sin(ph),5.)*smoothstep(4.6,.6,x);float edge=smoothstep(.95,.05,abs(x-.15-.22*sin(t*.7+an*2.)));fo=max(fo,max(edge*1.25,roll*.85));}}
+// Břeh: x = vzdálenost od pobřeží směrem na moře, nejbližší ostrov rozhoduje.
+float fo=0.,X=99.,an=0.;vec2 fp=p+n*.5;float lace=texture2D(nt,fp*.105+t*vec2(.004,.003)).a*.62+texture2D(nt,pr*.23-n*.04-t*.006).a*.38,mist=texture2D(nt,p*.045+t*.002).r;
+for(int i=0;i<7;i++){vec2 c=p-isles[i].xy;float l=length(c);if(l<isles[i].z*2.2){float A=atan(c.y,c.x),s=isles[i].w,x=l-isles[i].z*(1.+.06*sin(A*3.+s)+.045*sin(A*5.+s*2.1)+.025*sin(A*9.+s*3.7));if(x<X){X=x;an=A;}}}
+if(X<12.){
+// Vlnky běží ke břehu: čelo je husté a za ním pěna řídne.
+float wob=mist*2.6+.35*sin(an*4.+t*.3),ph=fract(X*.21+t*.085+wob*.3),near=smoothstep(6.2,.3,X);float roll=smoothstep(.0,.1,ph)*pow(1.-ph,2.2)*near;
+float wash=.25+.4*sin(t*.62+an*3.+wob);float edge=smoothstep(.62,.0,abs(X-wash))*1.15+.42*smoothstep(wash+.1,wash-.3,X);
+fo=max(edge,roll*1.35);
+// Mělčina: dno prosvítá, voda pohlcuje nejdřív červenou.
+float deepth=max(X-.1,0.),z=.12*deepth+.035*deepth*deepth+.12*g.z*amp;z=max(z,0.);float path=z*(1.+.55/max(V.y,.2));vec2 bp=p+n*(.35+z*.5)-V.xz*z*.35;
+float net=min(N4(bp*.085+t*vec2(.009,.006),.085).a,N4(bp*.113-t*vec2(.007,.010),.113).a),weed=smoothstep(.5,.66,N4(bp*.036+.3,.036).r)*smoothstep(.25,1.1,z);
+float day=.42+.58*max(top.b,hor.r);vec3 lit0=mix(hor*.75+.12,vec3(1.),.55)*day;vec3 bed=mix(vec3(.86,.72,.47),vec3(.16,.3,.2),weed*.75)*(.62+.9*net*net*net*smoothstep(3.4,.2,z))*lit0;
+vec3 T=exp(-path*vec3(.95,.24,.2)*1.05);vec3 glowc=mix(deep*2.4+vec3(.0,.12,.12),vec3(.04,.68,.66)*day,.6);body=mix(mix(body,glowc,exp(-path*.42)*.9),bed,T);}
 for(int i=0;i<7;i++){vec2 c=abs(p-boxes[i].xy)-boxes[i].zw;float x=length(max(c,0.))+min(max(c.x,c.y),0.);if(x<2.4){fo=max(fo,smoothstep(1.,.0,abs(x-.1))*1.05+.5*smoothstep(2.4,.3,x)*pow(.5+.5*sin(x*3.4-t*1.6),3.));}}
-fo=smoothstep(.5,1.05,fo*(.1+lace*1.65));fo=max(fo,smoothstep(.74,.92,lace*.7+crest*.42)*.32*nr*step(.33,amp+beat));
-body=mix(body,mix(deep*2.6+vec3(.01,.1,.1),hor*.5+.1,.12),sh*.8);
-vec3 col=mix(body,ref,clamp(F*(1.-sh*.25),0.,1.));
+if(fo>.02){fo=min(fo,1.15);fo=smoothstep(1.02-fo*.74,1.36-fo*.7,lace*.8+N4(fp*.62+t*.01,.62).a*.24+mist*.2)*smoothstep(.02,.3,fo);}fo=max(fo,smoothstep(.70,.95,lace*.55+crest*.5)*.34*nr*step(.33,amp+beat));
+float sh=smoothstep(7.,.2,X);
+vec3 col=mix(body,ref,clamp(F*(1.-sh*.4),0.,1.));
 float s=max(dot(Q,sunD),0.),m=max(dot(Q,moonD),0.),fr=smoothstep(8.,190.,d);
 col+=sunC*sunI*(pow(s,mix(1500.,150.,fr))*mix(26.,3.6,fr)+.22*pow(s,26.));col+=vec3(.7,1.,.95)*moonI*(pow(m,mix(1300.,130.,fr))*mix(11.,1.5,fr)+.1*pow(m,24.));
-col=mix(col,mix(hor*.9,vec3(1.),.5)*(.55+.45*max(top.b,hor.r)),fo*.86);
+col=mix(col,mix(hor*.9,vec3(1.),.62)*(.6+.44*max(top.b,hor.r)),fo*.92);
 float fg=smoothstep(80.*far,320.*far,d);col=mix(col,sky(normalize(vec3(-V.x,.012,-V.z))),fg);
 gl_FragColor=vec4(col,1.);}` }));
   sea.frustumCulled = false; sea.renderOrder = 1; g.add(dome, sea, key, key.target, fill, fill.target, accent);
@@ -141,7 +155,7 @@ gl_FragColor=vec4(col,1.);}` }));
     resize(w, h) { rt?.dispose(); rt = w ? new THREE.WebGLRenderTarget(w, h, { type:THREE.HalfFloatType }) : null; su.refl.value = rt?.texture || null; su.refOn.value = rt ? 1 : 0; },
     follow(cam) { dome.position.copy(cam.position); sea.position.set(cam.position.x, 0, cam.position.z); },
     reflect(scene, cam) {
-      if (!rt) return; vc.position.set(cam.position.x, -cam.position.y, cam.position.z); look.set(0, 0, -1).applyQuaternion(cam.quaternion).add(cam.position); look.y *= -1; up.set(0, 1, 0).applyQuaternion(cam.quaternion); vc.up.set(up.x, -up.y, up.z); vc.lookAt(look); vc.near = cam.near; vc.far = cam.far; vc.updateMatrixWorld(); vc.matrixWorldInverse.copy(vc.matrixWorld).invert(); vc.projectionMatrix.copy(cam.projectionMatrix);
+      if (!rt) return; vc.position.set(cam.position.x, -cam.position.y, cam.position.z); look.set(0, 0, -1).applyQuaternion(cam.quaternion).add(cam.position); look.y *= -1; up.set(0, 1, 0).applyQuaternion(cam.quaternion); vc.up.set(up.x, -up.y, up.z); vc.lookAt(look); vc.near = cam.near; vc.far = cam.far; vc.updateMatrixWorld(); vc.matrixWorldInverse.copy(vc.matrixWorld).invert(); vc.projectionMatrix.copy(cam.projectionMatrix); vc.projectionMatrix.elements[8] *= -1; // zrcadlová kamera má prohozenou levou a pravou stranu, posun scény do boku proto taky
       refM.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
       pl.normal.set(0, 1, 0); pl.constant = .04; pl.applyMatrix4(vc.matrixWorldInverse); cp.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); const m = vc.projectionMatrix.elements; qv.set((Math.sign(cp.x) + m[8]) / m[0], (Math.sign(cp.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]); cp.multiplyScalar(2 / cp.dot(qv)); m[2] = cp.x; m[6] = cp.y; m[10] = cp.z + 1; m[14] = cp.w; vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
       sea.visible = dome.visible = false; const f = scene.fog; R.setRenderTarget(rt); R.setClearColor(clear, 0); R.clear(); R.render(scene, vc); R.setRenderTarget(null); sea.visible = dome.visible = true; scene.fog = f;
@@ -149,11 +163,11 @@ gl_FragColor=vec4(col,1.);}` }));
 }
 
 // Teplý obrys od obzoru přidaný do běžných materiálů, případně kývání ve větru a jemná kresba povrchu.
-export function dress(m, { sway = 0, grain = 0, rim = 1, keep = 0, self = 0 } = {}) {
+export function dress(m, { sway = 0, grain = 0, rim = 1, keep = 0, self = 0, bump = 0 } = {}) {
   // Síla efektů jde do grafiky jako číslo, ne jako text programu. Jinak by skoro každý materiál potřeboval vlastní program a jeho překlad scénu zasekne.
-  const K = { value:new THREE.Vector4(sway, grain, rim, self) }; m.customProgramCacheKey = () => `j${+!!sway}${+!!grain}${+!!keep}`;
+  const K = { value:new THREE.Vector4(sway, grain, rim, self) }, B = { value:bump }; m.customProgramCacheKey = () => `j${+!!sway}${+!!grain}${+!!keep}${+!!bump}`;
   m.onBeforeCompile = s => {
-    s.uniforms.uRim = RIM; s.uniforms.uK = K; s.uniforms.uT = U.t; s.uniforms.uN = P.nt;
+    s.uniforms.uRim = RIM; s.uniforms.uK = K; if (bump) s.uniforms.uRelief = B; s.uniforms.uT = U.t; s.uniforms.uN = P.nt;
     s.vertexShader = 'uniform float uT;uniform vec4 uK;varying vec3 vWp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 vec4 wq=modelMatrix*instanceMatrix*vec4(transformed,1.);
@@ -161,9 +175,10 @@ vec4 wq=modelMatrix*instanceMatrix*vec4(transformed,1.);
 vec4 wq=modelMatrix*vec4(transformed,1.);
 #endif
 ${sway ? 'float sw=max(position.y,0.);sw*=sw*uK.x;transformed.x+=sw*(sin(uT*1.7+wq.x*.8+wq.z*.5)+.5*sin(uT*3.1+wq.z));transformed.z+=.6*sw*sin(uT*1.3+wq.x);' : ''}vWp=wq.xyz;`);
-    s.fragmentShader = 'uniform vec3 uRim;uniform vec4 uK;uniform sampler2D uN;varying vec3 vWp;\n' + s.fragmentShader
-      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${keep ? 'normal=normalize(vNormal);' : ''}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${grain ? `{float gn=texture2D(uN,vWp.xz*.23+vWp.y*.17).g*.6+texture2D(uN,vWp.xz*.9+vWp.y*.6).g*.4;diffuseColor.rgb*=1.+uK.y*(gn-.5)*2.;}` : ''}`)
+    s.fragmentShader = 'uniform vec3 uRim;uniform vec4 uK;uniform sampler2D uN;varying vec3 vWp;\n' + (bump ? 'uniform float uRelief;\n' : '') + s.fragmentShader
+      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>\n${keep ? 'normal=normalize(vNormal);' : ''}${bump ? `{ // drobný reliéf povrchu ze šumu, bez dalších bodů
+vec2 bp=(vWp.xz+vWp.y*vec2(.83,.92))*.62;vec2 bg=(vec2(texture2D(uN,bp+vec2(.008,0.)).g,texture2D(uN,bp+vec2(0.,.008)).g)-texture2D(uN,bp).g)*1.7;vec3 bv=(viewMatrix*vec4(bg.x,0.,bg.y,0.)).xyz;normal=normalize(normal-uRelief*(bv-dot(bv,normal)*normal));}` : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${grain ? `{float gn=texture2D(uN,vWp.xz*.23+vWp.y*${bump ? '.21' : '.17'}).g*.6+texture2D(uN,vWp.xz*.9+vWp.y*${bump ? '.8' : '.6'}).g*.4;diffuseColor.rgb*=1.+uK.y*(gn-.5)*2.;}` : ''}`)
       .replace('#include <opaque_fragment>', `outgoingLight+=uRim*(.2+diffuseColor.rgb)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*uK.z+diffuseColor.rgb*uK.w;\n#include <opaque_fragment>`);
   };
   return m;

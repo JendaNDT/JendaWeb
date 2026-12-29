@@ -1,3 +1,12 @@
+## 2026-12-29 — Ukázka hezčí grafiky: moře a Živý sešit (zkušební verze)
+
+- **Moře (všude):** u břehů prosvítá písečné dno se světelnými sítěmi, voda přechází z tyrkysové do hluboké, pěna má krajku a běží ke břehu.
+- **Ostrov Živého sešitu z Blenderu:** skály s mechem, louka s květinami, molo z pravítka, plot z pastelek, guma, ořezávátko, papírová loďka, nová tužka a skleněná žárovka. Stínění koutů je spočítané předem. Model má stlačený asi 185 kB a stahuje se, až když se ostrov staví.
+- **Opravy starších chyb:** odraz v moři se kreslil posunutý na opačnou stranu a na okraji chyběl nebo se rozmazal; slunce na mobilu večer končilo rovnou čarou.
+- Úvodní obrázky jsou přegenerované s novým mořem.
+- **Náročnost** (měřeno na procesoru): Živý sešit asi o polovinu víc než dřív, ostatní místa o 15 až 20 %. Na skutečném zařízení zatím nezměřeno.
+- **Dál:** podle ohlasu a čísel z `?vykon` předělat stejně i ostatní ostrovy.
+
 ## 2026-12-29 — Plynulejší 3D svět (nasazeno)
 
 - **Hlavní příčina sekání:** grafické programy se předem chystaly pro jiný cíl, než do jakého se kreslí, takže se ty správné překládaly až za letu. Při průletu jich bylo 48, teď 0. Celkem jich je 59 místo 118.

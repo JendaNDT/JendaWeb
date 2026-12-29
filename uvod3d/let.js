@@ -3,7 +3,7 @@
 // takže překreslení obsahu po načtení databáze svět nespustí znovu.
 import { THREE, U, beat, key, accent, shine, makeWorld, setDay } from './svet.js';
 import { makePost, sparks, smoke } from './efekty.js';
-import { begin } from './modely.js';
+import { begin, setDensity } from './modely.js';
 import * as O from './ostrovy.js';
 import * as Q from './ostrovy2.js';
 import { ptaci, delfini } from './zivot.js';
@@ -13,9 +13,9 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils, UP = THREE.Object3D.DEFAULT
 // Zastávky. id odpovídá data-stop v HTML; chybí-li na stránce, let ji vynechá. Ostrovy se střídají vlevo a vpravo.
 // day = místo na denní dráze ve svet.js, up = výška, na kterou kamera míří, hw a hh = půlšířka a půlvýška záběru,
 // az a el = směr a výška pohledu, r a seed = velikost a tvar pobřeží, side = kde zůstane místo pro text,
-// swing = o kolik se kamera pootočí při čtení dlouhého oddílu.
+// swing = o kolik se kamera pootočí při čtení dlouhého oddílu, need = soubor s modelem z Blenderu (uvod3d/data).
 const ISLES = [
-  { id:'zivy-sesit', make:O.sesit, day:2, up:5.6, hw:8.2, hh:6.6, az:-15, el:5, r:8.7, seed:37 },
+  { id:'zivy-sesit', make:O.sesit, need:'sesit', day:2, up:5.6, hw:8.2, hh:6.6, az:-15, el:5, r:8.7, seed:37 },
   { id:'shadowling', make:Q.zahrada, day:2.5, up:5, hw:8.9, hh:7, az:13, el:8, r:9.2, seed:257 },
   { id:'bomberman', make:O.bomba, day:2.85, up:2.6, hw:9, hh:5.8, az:-22, el:15, r:9.4, seed:11 },
   { id:'skoda-racer', make:O.trat, day:3.2, up:2.6, hw:9.7, hh:5.6, az:19, el:15, r:10.2, seed:23 },
@@ -46,7 +46,7 @@ const PH = [{ dpr:2, mp:2.4, refl:.4, sh:2048, ms:4, bloom:1 }, { dpr:1.5, mp:1.
 function create(fail) {
   const cv = document.createElement('canvas'), query = new URLSearchParams(location.search), test = query.get('uvodtest'), touch = matchMedia('(pointer:coarse)').matches, LQ = touch && test === null ? PH : LV, asked = test ?? query.get('kvalita'); cv.className = 'sea-canvas'; cv.setAttribute('aria-hidden', 'true');
   const R = new THREE.WebGLRenderer({ canvas:cv, antialias:false, powerPreference:'high-performance' }); if (!R.capabilities.isWebGL2) throw new Error('WebGL 2'); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.NoToneMapping; R.debug.checkShaderErrors = test !== null; // kontrola chyb čeká na překlad, na webu zbytečně
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .5, 1200), W = makeWorld(R), post = makePost(R); scene.add(W.group, sparks.o, smoke.o); scene.fog = W.fog; cam.layers.enable(1); // vrstva 1 = tráva a květiny, zrcadlová kamera pro odraz ji nevidí
   const S = STOPS.map(s => Object.assign(s, { env:[], mats:[], tone:-1, pos:new THREE.Vector3(), q:new THREE.Quaternion(), pv:new THREE.Vector3(), off:[0, 0], p:0, a:0, b:0 })), hero = S[0], ships = S[1], birds = { day:1, env:[], mats:[], tone:-1 }; let leap = 2;
   const isLight = () => root.dataset.mode === 'light' ? 1 : 0; let light = isLight();
   let V = [], host = null, opt = {}, w = 1, h = 1, tall = false, live = false, dead = false, paused = false, held = false, built = false, cover = 0, todo = false, both = 2, turn = 0, work = '', note = '', swap = false, born = 0, full = 0;
@@ -67,7 +67,7 @@ function create(fail) {
     if (shadows && top) { R.shadowMap.needsUpdate = true; both = Math.max(both, 1); } into(() => R.render(scene, cam)); if (top && LQ[gov.lv].refl) into(() => R.render(scene, cam), flat); for (const [o, k, v] of back.reverse()) o[k] = v;
   }
   function* steps(s) {
-    const l = light > .5 ? 1 : 0; begin(s.env[l] ||= W.envFor(s.day, l), s.mats); s.tone = l; yield; const g = new THREE.Group(); g.position.set(...s.at); const o = yield* s.make(g.position); g.add(o.g); g.updateMatrixWorld(true); g.visible = false; s.root = g; scene.add(g);
+    const l = light > .5 ? 1 : 0; begin(s.env[l] ||= W.envFor(s.day, l), s.mats); s.tone = l; yield; const g = new THREE.Group(); g.position.set(...s.at); const o = yield* s.make(g.position, s.data); g.add(o.g); g.updateMatrixWorld(true); g.visible = false; s.root = g; scene.add(g);
     if (s === ships) o.covers(opt.albums || []); if (s === hero) o.intro = 0; else if (s !== ships) o.tick(0, 0); return o; // první krok nastaví i barvy, podle kterých se vybírá program
   }
   const put = (s, o) => { s.o = o; s.rise = 1; s.root.visible = true; dirty = 1; both = 2; };
@@ -80,8 +80,9 @@ function create(fail) {
   async function better() { swap = true; smooth(); await slices(again(), () => 3); swap = false; todo = true; }
   // Počká, až grafika opravdu dokreslí.
   const drawn = async () => { const gl = R.getContext(), s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; s && i < 120 && !dead && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await pause(8); if (s) gl.deleteSync(s); };
+  const fetchFor = async s => { if (!s.need || s.data) return true; try { s.data = (await OSTROV(s.need)).DATA; return true; } catch (e) { console.warn('[3D] ostrov ' + s.id, e); s.lost = true; return false; } }; // bez dat ostrov chybí, stránka jede dál
   async function raise(s) {
-    work = s.id; const near = () => Math.abs(V.indexOf(s) - want()) < 1.2, room = () => !live ? 14 : near() ? 8 : 4, o = await slices(steps(s), room); if (!o) return; const parts = [...o.g.children];
+    work = s.id; if (!await fetchFor(s) || dead) return; const near = () => Math.abs(V.indexOf(s) - want()) < 1.2, room = () => !live ? 14 : near() ? 8 : 4, o = await slices(steps(s), room); if (!o) return; const parts = [...o.g.children];
     await slices(load(s.root, parts), room); await compiled(); if (dead) return; await slices(touchUp(s.root, parts), room); if (dead) return; put(s, o); if (live && !paused && near()) s.rise = 0; work = '';
   }
   // Odlesky v materiálech patří ke konkrétní obloze, při změně režimu se vymění.
@@ -96,7 +97,7 @@ function create(fail) {
   const find = () => { const f = S.filter(s => document.querySelector(`[data-stop="${s.id}"]`)); if (f.length !== V.length || f.some((s, i) => s !== V[i])) V = f; };
   // Rozlišení, stíny a odrazy podle stupně kvality.
   function fit() {
-    const q = LQ[gov.lv], [dpr, ms] = smooth(); R.setPixelRatio(dpr); R.setSize(w, h, false); both = 2; gpu.clear();
+    const q = LQ[gov.lv], [dpr, ms] = smooth(); R.setPixelRatio(dpr); R.setSize(w, h, false); both = 2; setDensity((touch ? [1, .75, .55, .45, .35, .3] : [1, 1, .8, .6, .45, .35])[gov.lv]); gpu.clear();
     const W2 = Math.round(w * dpr), H2 = Math.round(h * dpr); post.resize(W2, H2, ms, q.bloom); W.resize(q.refl && Math.round(W2 * q.refl), Math.round(H2 * q.refl)); const sh = H2 < 1300 ? Math.min(2048, q.sh) : q.sh; if (key.shadow.mapSize.x !== sh) { key.shadow.mapSize.set(sh, sh); key.shadow.map?.dispose(); key.shadow.map = null; } sparks.m.uniforms.h.value = smoke.m.uniforms.h.value = H2 * 1.2;
   }
   function layout() {
@@ -134,7 +135,7 @@ function create(fail) {
     if (birds.o) tone(birds, en); const at = near.at || [cam.position.x, 0, cam.position.z]; foc.set(at[0], 2, at[2]); eu.setFromQuaternion(cam.quaternion, 'YXZ'); const day = s => s.day + (s.all ? s.p * .8 : 0);
     setDay(lerp(day(A), day(B), k), light * light * (3 - 2 * light), foc, { yaw:eu.y, low:tall ? lerp(.62, 1, clamp(u, 0, 1)) : 1, far:smoothstep(nearE, .05, .8) }); W.follow(cam);
     ships.o?.sail(clamp(u / Math.max(1, V.indexOf(ships)), 0, 1), intro ? 1 - Math.pow(1 - clamp((T - 1) / 8, 0, 1), 2.4) : 1); V.forEach((s, j) => { if (s.o && s.root.visible && (Math.abs(j - u) < 1.05 || all || s === ships)) s.o.tick(t, dt); });
-    [[hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3])));
+    [[near.o?.foam && near !== ships ? near : hero, 0], [ships, 5]].forEach(([s, b]) => s.o?.foam.forEach((q, j) => W.boxes[b + j].set(s.at[0] + q[0], q[4] && s.root.visible ? s.at[2] + q[1] : 9999, q[2], q[3]))); // místa 0 až 4 má nápis, dál na cestě kůly a loďky blízkého ostrova
     if (near.o) { const [x, y, z, c, p] = near.o.light(); accent.position.set(near.at[0] + x, y, near.at[2] + z); accent.color.set(c); accent.intensity = p * (1 - smoothstep(Math.abs(u - V.indexOf(near)), .2, .5)) * lerp(1, .45, light); } else accent.intensity = 0;
     if (birds.o) { const day = light > .5 || near === hero || near === ships || near.day > 6; birds.o.g.visible = day; if (day) { a3.set(0, 0, -30).applyQuaternion(cam.quaternion).add(cam.position); birds.o.g.position.set(a3.x, near.all ? 12 : 1, a3.z); birds.o.tick(t, dt); } }
     const out = clamp(u, 0, 1).toFixed(2); if (out !== shown) opt.hero?.style.setProperty('--sea-u', shown = out); // texty úvodu zmizí dřív, než kamera dopluje k lodím
@@ -196,19 +197,19 @@ function create(fail) {
   async function rest() {
     if (working) return; working = true; built = false; while (intro && T < 2 && want() < .25 && !dead) await pause(120); if (dead) return;
     if (!birds.o) { work = 'zvířata'; const l = light > .5 ? 1 : 0, f = await slices(life(l), () => 4); if (!f) return; const parts = f.flatMap(o => o.g.children); f.forEach(o => { o.g.visible = false; scene.add(o.g); }); await slices(load(null, parts), () => 4); await compiled(); if (dead) return; await slices((function* () { for (const o of f) for (const c of [...o.g.children]) { preview(o.g, c); yield; } })(), () => 4); if (dead) return; flock(f); work = ''; }
-    const next = () => { const y = want(); return V.filter(q => q.make && !q.o).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y))[0]; }; for (let s; (s = next());) { await raise(s); if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
+    const next = () => { const y = want(); return V.filter(q => q.make && !q.o && !q.lost).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y))[0]; }; for (let s; (s = next());) { await raise(s); if (dead) return; await pause(Math.abs(V.indexOf(s) - want()) < 2 ? 0 : 60); }
     built = true; working = false; full ||= performance.now(); gov.rest();
   }
   // Ukazatel výkonu: adresa s ?vykon, případně &kvalita=0 až 5 kvalitu zamkne.
   const meter = query.has('vykon') ? panel(() => { const x = R.getContext(), i = x.getExtension('WEBGL_debug_renderer_info'); return { lv:gov.lv, count:LQ.length, fixed:asked !== null, cap:gov.cap, size:`${cv.width} × ${cv.height}`, gpu:gpu.ms, done:V.filter(s => s.o).length, all:V.filter(s => s.make).length, live:born, full, card:String(x.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : x.RENDERER)) }; }) : null;
   const api = {
     get live() { return live; }, get dead() { return dead; },
-    attach(el, o) { opt = o; if (dead) return; if (live) note = 'nová data'; ro.disconnect(); host = el; host.prepend(cv); find(); ships.o?.covers(o.albums); shown = ''; ro.observe(host); const m = document.querySelector('main'); if (m) ro.observe(m); layout(); cur = ''; if (live && V.some(s => s.make && !s.o)) rest(); wake(); },
+    attach(el, o) { opt = o; if (dead) return; if (live) note = 'nová data'; ro.disconnect(); host = el; host.prepend(cv); find(); ships.o?.covers(o.albums); shown = ''; ro.observe(host); const m = document.querySelector('main'); if (m) ro.observe(m); layout(); cur = ''; if (live && V.some(s => s.make && !s.o && !s.lost)) rest(); wake(); },
     detach(el) { if (host === el) { ro.disconnect(); host = null; } },
     pause(v) { paused = v; dirty = 1; wake(); }, hold(v) { held = v; dirty = 1; wake(); },
     async start() {
       light = isLight(); const y = u = want();
-      if (test !== null) { for (const s of V) build(s); const it = life(light); let r; do r = it.next(); while (!r.done); flock(r.value); built = true; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
+      if (test !== null) { await Promise.all(V.map(fetchFor)); for (const s of V) if (!s.lost) build(s); const it = life(light); let r; do r = it.next(); while (!r.done); flock(r.value); built = true; hero.o.intro = 0; layout(); live = true; draw(.001); return; }
       into(() => { R.compile(scene, cam); W.prepare(); }); post.prepare(into); layout(); // obloha, moře a efekty se překládají už během stavby
       for (const s of V.filter(s => s.make).sort((a, b) => Math.abs(V.indexOf(a) - y) - Math.abs(V.indexOf(b) - y)).slice(0, 2)) { await raise(s); if (dead) return; } layout(); await compiled(); if (dead) return;
       intro = !paused && u < .2; if (intro) hero.o.intro = 1;

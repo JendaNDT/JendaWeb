@@ -16,6 +16,17 @@ const zoo = JSON.parse(read('uvod3d/zvirata.js').match(/export const ZVIRATA = (
 for (const [name, d] of Object.entries(zoo)) { const [p, n, c, i] = ['p', 'n', 'c', 'i'].map(k => Buffer.from(d[k], 'base64')), points = p.length / 6, tri = new Uint16Array(i.buffer.slice(i.byteOffset, i.byteOffset + i.length)); assert(points > 500 && points < 4000 && n.length === points * 3 && c.length === points * 3 && tri.length % 3 === 0, name); assert(tri.every(x => x < points), name); }
 assert.equal(Buffer.from(zoo.kridlo.w, 'base64').length, Buffer.from(zoo.kridlo.p, 'base64').length / 6);
 
+// Vlastní proměnné v grafických programech nesmí mít stejné jméno a jiný typ, jinak se předmět přestane kreslit (chyba je vidět jen v konzoli).
+const kinds = {}; for (const f of ['svet.js', 'zivot.js', 'modely.js']) for (const m of read('uvod3d/' + f).matchAll(/uniform (\w+) (u[A-Z]\w*(?:,u[A-Z]\w*)*);/g)) for (const n of m[2].split(',')) { assert(!kinds[n] || kinds[n] === m[1], `${n}: ${kinds[n]} a ${m[1]} (${f})`); kinds[n] = m[1]; } assert(Object.keys(kinds).length > 5);
+
+// Ostrovy z Blenderu: soubor existuje, je celý, web ho najde a nestahuje ho dopředu.
+const needs = [...read('uvod3d/let.js').matchAll(/id:'([a-z0-9-]+)'[^}]*need:'([a-z0-9-]+)'/g)].map(m => m[2]), table = JSON.parse(code.match(/OSTROV=n=>import\((\{.*?\})\[n\]\)/)[1]); assert.deepEqual(Object.keys(table).sort(), [...needs].sort(), 'model patří vždy k jedné zastávce');
+for (const [name, link] of Object.entries(table)) {
+  const text = read(link), d = JSON.parse(text.match(/export const DATA = (\{.*\});/)[1]); assert(size(link) < 650_000, link); assert(!sw.includes(link) && !html.includes(link), 'model se stahuje, až když je potřeba');
+  const check = (p, where) => { const [xyz, nor, col, ix] = ['p', 'm', 'c', 'i'].map(k => Buffer.from(p[k], 'base64')); assert.equal(xyz.length, p.n * 6, where); assert.equal(nor.length, p.n * 3, where); assert.equal(col.length, p.n * 4, where); const wide = p.w ? 4 : 2; assert.equal(ix.length % (wide * 3), 0, where); let v = 0; for (let i = 0; i < ix.length; i += wide) { v += wide === 4 ? ix.readInt32LE(i) : ix.readInt16LE(i); assert(v >= 0 && v < p.n, where + ': trojúhelník ukazuje mimo body'); } };
+  for (const [k, v] of Object.entries(d)) { if (v.p) check(v, name + '.' + k); if (Array.isArray(v)) v.forEach((q, i) => q.p && check(q, name + '.' + k + i)); for (const q of [v].flat()) if (q?.lo) assert.equal(Buffer.from(q.d, 'base64').length, q.n * q.lo.length * 2, name + '.' + k); }
+}
+
 // Každý ostrov v 3D scéně má svou aplikaci v letu a naopak; zastávky kamery existují v HTML.
 const nav = read('nav-hero.jsx'), app = read('app.jsx'), flight = read('uvod3d/let.js');
 const isles = [...nav.match(/const SEA_ISLES = \[([\s\S]*?)\n\];/)[1].matchAll(/\['([a-z0-9-]+)',/g)].map(m => m[1]), ids = s => [...s.matchAll(/\{ id:'([a-z0-9-]+)'/g)].map(m => m[1]), built = ids(flight.match(/const ISLES = \[([\s\S]*?)\n\]\.map/)[1]), stops = ids(flight.match(/const STOPS = \[([\s\S]*?)\n\];/)[1]);
