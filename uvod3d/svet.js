@@ -133,7 +133,7 @@ fo=max(edge,roll*1.35);
 float deepth=max(X-.1,0.),z=.12*deepth+.035*deepth*deepth+.12*g.z*amp;z=max(z,0.);float path=z*(1.+.55/max(V.y,.2));vec2 bp=p+n*(.35+z*.5)-V.xz*z*.35;
 float net=min(N4(bp*.085+t*vec2(.009,.006),.085).a,N4(bp*.113-t*vec2(.007,.010),.113).a),weed=smoothstep(.5,.66,N4(bp*.036+.3,.036).r)*smoothstep(.25,1.1,z);
 float day=.42+.58*max(top.b,hor.r);vec3 lit0=mix(hor*.75+.12,vec3(1.),.55)*day;vec3 bed=mix(vec3(.86,.72,.47),vec3(.16,.3,.2),weed*.75)*(.62+.9*net*net*net*smoothstep(3.4,.2,z))*lit0;
-vec3 T=exp(-path*vec3(.95,.24,.2)*1.05);vec3 glowc=mix(deep*2.4+vec3(.0,.12,.12),vec3(.04,.68,.66)*day,.6);body=mix(mix(body,glowc,exp(-path*.42)*.9),bed,T);}
+vec3 T=exp(-path*vec3(.95,.24,.2)*1.05);vec3 glowc=mix(deep*2.4+vec3(.0,.12,.12),vec3(.04,.68,.66)*day,.6);body=mix(body,mix(mix(body,glowc,exp(-path*.42)*.9),bed,T),smoothstep(12.,7.5,X));}
 for(int i=0;i<7;i++){vec2 c=abs(p-boxes[i].xy)-boxes[i].zw;float x=length(max(c,0.))+min(max(c.x,c.y),0.);if(x<2.4){fo=max(fo,smoothstep(1.,.0,abs(x-.1))*1.05+.5*smoothstep(2.4,.3,x)*pow(.5+.5*sin(x*3.4-t*1.6),3.));}}
 if(fo>.02){fo=min(fo,1.15);fo=smoothstep(1.02-fo*.74,1.36-fo*.7,lace*.8+N4(fp*.62+t*.01,.62).a*.24+mist*.2)*smoothstep(.02,.3,fo);}fo=max(fo,smoothstep(.70,.95,lace*.55+crest*.5)*.34*nr*step(.33,amp+beat));
 float sh=smoothstep(7.,.2,X);
