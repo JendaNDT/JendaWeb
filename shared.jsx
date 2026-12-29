@@ -362,12 +362,13 @@ const WEBP_IMAGES = new Set([
   '/screenshots/showcase/nekourim-dark-v1.png',
   '/screenshots/showcase/rt-asistent-v1.jpg',
   '/screenshots/showcase/vandrak-dark-v1.png',
-  '/screenshots/zivy-sesit-0.18/cesta.jpg',
-  '/screenshots/zivy-sesit-0.18/duha.jpg',
-  '/screenshots/zivy-sesit-0.18/kapaliny.jpg',
-  '/screenshots/zivy-sesit-0.18/mapa.jpg',
-  '/screenshots/zivy-sesit-0.18/stroj.jpg',
-  '/screenshots/zivy-sesit-0.18/trida.jpg',
+  '/screenshots/zivy-sesit-0.26/cerpadlo.jpg',
+  '/screenshots/zivy-sesit-0.26/cesta.jpg',
+  '/screenshots/zivy-sesit-0.26/led.jpg',
+  '/screenshots/zivy-sesit-0.26/mapa.jpg',
+  '/screenshots/zivy-sesit-0.26/prvky.jpg',
+  '/screenshots/zivy-sesit-0.26/stroj.jpg',
+  '/screenshots/zivy-sesit-0.26/vitr.jpg',
 ]);
 // webp:end
 const webImage = src => WEBP_IMAGES.has(src) ? src.replace(/\.(?:png|jpe?g)$/, '.webp') : src;

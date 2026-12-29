@@ -1,3 +1,13 @@
+## 2026-12-28 — Nový náhled odkazu na web
+
+- Odkaz na jenda.cool ukazoval na sociálních sítích starý obrázek („5 apps, 5 tracks, 5 albums“). Nový `nahled-webu.jpg` (1200 × 630) je skutečná úvodní 3D scéna v nejvyšší kvalitě (`?uvodtest=0`) s textem „Moje aplikace, hry a hudba“, bez počtů, aby nezastaral. Používá ho `index.html` i 20 konceptů.
+- Jiný název než `og-image.png` proto, aby sítě neukazovaly uložený starý obrázek. Facebook si stránku pamatuje, po nasazení je potřeba v jeho nástroji pro ladění sdílení dát načíst znovu.
+
+## 2026-12-28 — Živý sešit 0.26.1
+
+- Nová verze aplikace v katalogu: APK, český a anglický popis a sedm nových snímků. Podrobnosti v `ZIVY_SESIT_RELEASE.md`.
+- Web sám se neměnil.
+
 ## 2026-12-27 — Delfíni skáčou častěji a všude (nasazeno)
 
 - Dřív u 13 ze 14 ostrovů nevyskočili nikdy, protože hledání místa vyžadovalo moc volné vody. Teď se místo hledá přímo podle obrazovky (`jump` v `uvod3d/let.js`): ne pod textem, ne v ostrově, jeden konec skoku smí zmizet za ostrovem nebo kartou. Pokus uspěje zhruba v 50 až 100 % případů, jinak se za 0,6 s opakuje.
