@@ -1,4 +1,4 @@
-## 2026-12-29 — Plynulejší 3D svět (čeká na nasazení)
+## 2026-12-29 — Plynulejší 3D svět (nasazeno)
 
 - **Hlavní příčina sekání:** grafické programy se předem chystaly pro jiný cíl, než do jakého se kreslí, takže se ty správné překládaly až za letu. Při průletu jich bylo 48, teď 0. Celkem jich je 59 místo 118.
 - **Stavba ostrovů** běží po malých kouscích mezi snímky (`function*` a `yield`), dřív byl každý ostrov jeden dlouhý blok. Ostrov, který se nestihne dostavět, se vynoří z moře. Tvary mají o polovinu méně bodů, vzhled je stejný.
